@@ -7,7 +7,10 @@ a calm pace and, for single words, a pitch curve that fits the written tone.
   <vieneu venv>/bin/python scripts/make_audio.py --shard 0/4   (one per shard)
   <vieneu venv>/bin/python scripts/make_audio.py --collect
 
+  <vieneu venv>/bin/python scripts/make_audio.py --redo
+
 Existing files are kept, so only new texts are recorded. Delete a file to redo it.
+--redo records again whatever takes much longer than its words need: the voice said a part twice.
 """
 import argparse, hashlib, json, os, pathlib, sys, unicodedata
 
@@ -152,6 +155,23 @@ def record(shard, count, takes_word, takes_sentence):
     print(f"shard {shard}: {len(log)} recorded")
 
 
+def redo(takes=12):
+    from check_audio import LIMIT, active, check
+
+    want = {k: s - r for r, s, k in check() if r >= LIMIT}
+    if not want:
+        return print("every sentence is as long as its words need")
+    texts = {a["key"]: a["text"] for a in json.loads((WORK / "list.json").read_text("utf-8"))}
+    from vieneu import Vieneu
+
+    tts = Vieneu(backend="onnx")
+    for k, need in want.items():
+        tries = [finish(np.asarray(tts.infer(texts[k], voice=VOICES[k[0]]), dtype=np.float32)) for _ in range(takes)]
+        best = min(tries, key=lambda x: abs(active(x, SR) - need))
+        sf.write(OUT / filename(k), best, SR, format="MP3", bitrate_mode="VARIABLE", compression_level=0.6)
+        print(f"{k}: {active(best, SR):.2f} s, needs {need:.2f} s", flush=True)
+
+
 def collect():
     keys = [a["key"] for a in json.loads((WORK / "list.json").read_text("utf-8"))]
     missing = [k for k in keys if not (OUT / filename(k)).exists()]
@@ -166,11 +186,15 @@ if __name__ == "__main__":
     p.add_argument("--word-takes", type=int, default=8)
     p.add_argument("--sentence-takes", type=int, default=2)
     p.add_argument("--collect", action="store_true")
+    p.add_argument("--redo", action="store_true")
     o = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(exist_ok=True)
     if o.collect:
         collect()
+    elif o.redo:
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        redo()
     else:
         i, n = map(int, o.shard.split("/"))
         os.environ.setdefault("HF_HUB_OFFLINE", "1")

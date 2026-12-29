@@ -41,6 +41,7 @@ All audio is computer-generated with [VieNeu-TTS v3 Turbo](https://huggingface.c
 mkdir -p .audio-work && npx tsx scripts/audio-list.ts > .audio-work/list.json
 <VieNeu venv>/bin/python scripts/make_audio.py
 <VieNeu venv>/bin/python scripts/make_audio.py --collect
+<VieNeu venv>/bin/python scripts/make_audio.py --redo
 ```
 
 Only missing recordings are made. To redo one, delete its file first.
