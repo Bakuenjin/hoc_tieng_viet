@@ -85,3 +85,9 @@ test('a wrong "I" is noticed in a shortened sentence too', () => {
   const p = study(emptyProgress(), { type: 'say', topicId: 'c2r3', item: item('Con chưa ăn cơm ạ.'), tiles: [] }, { right: false, given: 'Cháu chưa ăn ạ' }, new Date(2027, 0, 1))
   assert.ok(p.spots['self:con'])
 })
+
+test('an answer may begin with yes', () => {
+  const all = acceptedBy(item('Con đói quá!'))
+  for (const s of ['Có ạ, con đói quá', 'Vâng, con đói quá!', 'Dạ có, con đói quá', 'co a, con doi qua']) assert.notEqual(judge(s, all), 'wrong', s)
+  for (const s of ['Có con đói quá', 'Không, con đói quá', 'Có ạ']) assert.equal(judge(s, all), 'wrong', s)
+})
