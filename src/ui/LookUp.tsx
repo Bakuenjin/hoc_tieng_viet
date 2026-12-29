@@ -22,7 +22,7 @@ export function LookUp() {
     <>
       <h1 className="title">Look up</h1>
       <div className="writing g1">
-        <input className="writeline print" type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search your words" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+        <input className="writeline" type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search your words" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
       </div>
       <p className="small pencil">Your words, in English or Vietnamese</p>
       {q ? (

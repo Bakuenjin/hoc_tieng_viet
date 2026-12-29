@@ -232,10 +232,16 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .laid .slip:nth-child(odd) { transform: rotate(-0.8deg); }
 .laid .slip:nth-child(even) { transform: rotate(0.8deg); }
 /* Reaches 20 px below the line: browsers cut off whatever leaves the field, like the tail of a g. */
-.writeline { display: block; width: 100%; height: 4.25rem; padding: 0; border: 0; border-radius: 0; background: none; appearance: none; font: 300 1.4375rem/4rem var(--hand); color: var(--ink); caret-color: var(--ink); outline: none; }
-.writeline { padding-top: 0.25rem; }
+.writeline { display: block; width: 100%; height: 4.25rem; padding: 0; border: 0; border-radius: 0; background: none; appearance: none; padding-top: 0.25rem; font: 400 1.125rem/4rem var(--print); color: var(--text); caret-color: var(--ink); outline: none; }
 .writing + .small { margin-top: var(--k); }
-.writeline.print { font: 400 1.125rem/4rem var(--print); color: var(--text); }
+/* Several lines: each is two boxes high, with one free box between them. A g reaches 18 px down and an Ổ 39 px up, so they never touch. */
+.lines {
+  height: calc((3 * var(--lines) - 1) * var(--k));
+  background:
+    linear-gradient(transparent calc(2 * var(--k) - 2px), var(--staff) 0 calc(2 * var(--k)), transparent 0) 0 0 / 100% calc(3 * var(--k)),
+    linear-gradient(transparent 0.375rem, var(--grid) 0 calc(0.375rem + 1px), transparent 0 0.75rem, var(--grid) 0 calc(0.75rem + 1px), transparent 0 1.125rem, var(--grid) 0 calc(1.125rem + 1px), transparent 0 1.875rem, var(--grid) 0 calc(1.875rem + 1px), transparent 0 2.25rem, var(--grid) 0 calc(2.25rem + 1px), transparent 0 2.625rem, var(--grid) 0 calc(2.625rem + 1px), transparent 0 4.5rem) 0 0 / 100% calc(3 * var(--k));
+}
+.lines textarea { display: block; width: calc(100% + 8px); height: calc(3 * var(--lines) * var(--k)); margin-left: -4px; padding: 0 4px; border: 0; border-radius: 0; background: none; appearance: none; resize: none; overflow: hidden; font: 300 1.4375rem/calc(3 * var(--k)) var(--hand); color: var(--ink); caret-color: var(--ink); outline: none; }
 .between { display: flex; justify-content: space-between; gap: var(--k); }
 
 .toneboxes { display: grid; grid-template-columns: repeat(2, calc(6 * var(--k))); grid-template-columns: repeat(2, min(6 * var(--k), round(down, (100% - var(--k)) / 2, var(--k)))); gap: var(--k); }

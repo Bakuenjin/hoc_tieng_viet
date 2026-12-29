@@ -93,6 +93,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: Linienfarbe mit Schrift in Bleistift.
 - Auswahl und Schalter sind Kästchen zum Abhaken.
 - Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis darunter hält ein Kästchen Abstand.
+- Lange Sätze gehen in der nächsten Zeile weiter. Jede Zeile ist 2 hoch, dazwischen bleibt ein Kästchen frei. „g“ hängt 18 px nach unten, „Ổ“ ragt 39 px nach oben, so berühren sie sich nie.
 
 ## 7. Icons (Blatt 5)
 
@@ -209,6 +210,7 @@ Fragen, die jedes Element besteht:
 | Wortzettel bleiben auf der Linie liegen, auch bei „Fehler finden“. Doppelstrich unter den Punkten | gebaut | 29.12.2026 |
 | Lernpfad, drei Laschen, Lektion in Teilen, Practise und Look up | gebaut | 29.12.2026 |
 | Aufgaben auf das Nötige gekürzt, Tafel „Turn it around“ | gebaut | 29.12.2026 |
+| Schreibfeld mit mehreren Zeilen, Tafel „Type“ | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { fromVietnameseKeyboard, telex } from '../lib/telex'
 
 /** Phones and tablets have their own Vietnamese keyboard, one switch away. Laptops usually do not. */
@@ -9,8 +9,8 @@ let hasOwnKeyboard = false
 
 export const typesTelex = () => isComputer() && !hasOwnKeyboard
 
-/** A line to write Vietnamese on. On a computer, plain keys become Vietnamese letters: aa is â, as is á. */
-export function ViInput({ field, value, onChange, label }: { field: RefObject<HTMLInputElement | null>; value: string; onChange: (v: string) => void; label: string }) {
+/** Lines to write Vietnamese on. A long sentence goes on in the next line. On a computer, plain keys become Vietnamese letters: aa is â, as is á. */
+export function ViInput({ field, value, onChange, label }: { field: RefObject<HTMLTextAreaElement | null>; value: string; onChange: (v: string) => void; label: string }) {
   const caret = useRef<number | null>(null)
   const change = useRef(onChange)
   change.current = onChange
@@ -38,5 +38,26 @@ export function ViInput({ field, value, onChange, label }: { field: RefObject<HT
     caret.current = null
   }, [field, value])
 
-  return <input ref={field} className="writeline" value={value} onChange={(e) => onChange(e.target.value)} lang="vi" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" aria-label={label} />
+  // As many lines as the text needs, also when the page gets narrower.
+  const [lines, setLines] = useState(1)
+  useLayoutEffect(() => {
+    const el = field.current
+    if (!el) return
+    const count = () => {
+      el.style.height = '0'
+      setLines(Math.max(1, Math.round(el.scrollHeight / parseFloat(getComputedStyle(el).lineHeight))))
+      el.style.height = ''
+    }
+    count()
+    void document.fonts.ready.then(count)
+    const width = new ResizeObserver(count)
+    width.observe(el.parentElement!)
+    return () => width.disconnect()
+  }, [field, value])
+
+  return (
+    <div className="writing lines g1" style={{ '--lines': lines } as CSSProperties}>
+      <textarea ref={field} rows={1} value={value} onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))} lang="vi" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" aria-label={label} />
+    </div>
+  )
 }

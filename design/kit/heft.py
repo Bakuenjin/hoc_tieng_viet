@@ -164,6 +164,9 @@ def lines(r, col, w, rows=2):
     """Writing line with the four fine school lines. Only where Vietnamese is written. Pale, so a dot below a letter stays readable on it."""
     H = rows * K; g = "".join(f'<path d="M0 {y+.5}H{w*K}" stroke="{c("grid")}"/>' for y in range(6, H, 6) if y % 24)
     return at(r, col, rows, w, f'<svg aria-hidden="true" width="{w*K}" height="{H}" viewBox="0 0 {w*K} {H}" style="display:block">{g}<path d="M0 {H-1}H{w*K}" stroke="{c("staff")}" stroke-width="2"/></svg>', "")
+def writing(r, col, w, texts):
+    """Several writing lines: each two high, one free box between them, so a g never touches the accent below."""
+    return "".join(lines(r + 3*i, col, w) + hand(r + 3*i, col, w, x) for i, x in enumerate(texts))
 def glued(x, y, w, inner, turn=0, bg="note", extra="", tape=False):
     """Stuck in: own paper, own shadow, free position in px."""
     tp = f'<span aria-hidden="true" style="position:absolute;left:50%;top:-10px;width:64px;height:20px;margin-left:-32px;background:rgba(214,206,238,.72)"></span>' if tape else ""

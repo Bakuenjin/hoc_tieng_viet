@@ -88,7 +88,7 @@ export function ProofPage() {
                   <p className="small pencil">{l.en}</p>
                   {flag && (
                     <div className="writing">
-                      <input className="writeline print" value={flag.note} onChange={(e) => update((q) => ({ ...q, flags: { ...q.flags, [key]: { ...flag, note: e.target.value } } }))} aria-label={`What would be better than ${l.vi}`} />
+                      <input className="writeline" value={flag.note} onChange={(e) => update((q) => ({ ...q, flags: { ...q.flags, [key]: { ...flag, note: e.target.value } } }))} aria-label={`What would be better than ${l.vi}`} />
                     </div>
                   )}
                 </div>

@@ -9,7 +9,7 @@ import { closest, correct, reason } from '../../lib/correct'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
-import { tokens } from '../../lib/vi'
+import { syllables, tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
@@ -79,7 +79,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const [chosen, setChosen] = useState<number[]>([])
   const [text, setText] = useState('')
   const [result, setResult] = useState<{ right: boolean; given: string; accents?: 'missing' | 'wrong' } | null>(null)
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
   const given = typing ? text : chosen.map((i) => tiles[i]).join(' ')
 
   useEffect(() => {
@@ -111,7 +111,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   // A transformation is about one rule, and the sentence names it. Nothing is said twice.
   const rule = type === 'change' && item.gap ? item.gap.why : roundById(topicId)?.pattern.remember
   const note = result && !(result.right && item.gap) && rule !== why ? rule : undefined
-  const mine: HandWord[] = result ? tokens(result.given).map((w, i) => ({ text: i === 0 ? cap(display(w)) : display(w), mark: fix?.struck.includes(i) ? 'struck' : undefined })) : []
+  // Typed text stays as it was written, with its capitals and full stops.
+  const typed = result?.given.trim().replace(/\s+/g, ' ') ?? ''
+  const asWritten = typing && typed.split(' ').length === syllables(typed).length
+  const mine: HandWord[] = (asWritten ? wordsOf(typed) : tokens(typed).map((w, i) => ({ shown: i === 0 ? cap(display(w)) : display(w) }))).map((w, i) => ({ text: w.shown, mark: fix?.struck.includes(i) ? 'struck' : undefined }))
 
   return (
     <Frame
@@ -182,9 +185,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
         </>
       ) : typing ? (
         <>
-          <div className="writing g1">
-            <ViInput field={field} value={text} onChange={setText} label="Your sentence in Vietnamese" />
-          </div>
+          <ViInput field={field} value={text} onChange={setText} label="Your sentence in Vietnamese" />
           <p className="small pencil">Accents are optional here.{typesTelex() && ' Telex works: as is á.'}</p>
         </>
       ) : (

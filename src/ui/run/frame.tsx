@@ -42,7 +42,7 @@ export function useDigits(count: number, choose: (i: number) => void, on: boolea
   useEffect(() => {
     if (!on) return
     const key = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey || e.altKey) return
       const i = Number(e.key) - 1
       if (i >= 0 && i < count) ref.current(i)
     }

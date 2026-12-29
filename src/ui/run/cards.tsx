@@ -157,7 +157,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<'type' | 'accent' | 'done'>('type')
   const [result, setResult] = useState({ right: false, given: '', boxes: false })
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
   const options = useMemo(() => spellingOptions(word.vi), [word])
   const newHere = secureWords(current()).length < HINT_UNTIL
 
@@ -206,9 +206,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
       <h1 className="title">{word.en}</h1>
       {phase === 'type' && (
         <>
-          <div className="writing g1">
-            <ViInput field={field} value={text} onChange={setText} label="Your answer in Vietnamese" />
-          </div>
+          <ViInput field={field} value={text} onChange={setText} label="Your answer in Vietnamese" />
           {newHere && <p className="small pencil">Plain letters are enough. The accent comes next.{typesTelex() && ' Telex works too.'}</p>}
         </>
       )}
