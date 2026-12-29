@@ -47,5 +47,6 @@ test('other common words count as well', () => {
 
 test('numbers in digits may be written in any usual way', () => {
   assert.ok(sameNumber('25.000', '25000') && sameNumber('7h30', '7:30') && sameNumber('07:30', '7:30') && sameNumber('20.11.', '20/11'))
+  assert.ok(sameNumber('02/09', '2/9') && sameNumber('2.9.', '2/9') && sameNumber('7h05', '7:05') && !sameNumber('9/2', '2/9') && !sameNumber('29', '7:30'))
   assert.ok(!sameNumber('', '5') && !sameNumber('15', '50'))
 })
