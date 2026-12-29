@@ -90,6 +90,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Klein:** unterstrichener Text.
 - **Nur Icon:** 2 mal 2 umrandet, mit kleinem Wort darunter, wo Platz ist.
 - **Wortzettel:** lose und leicht schief. Auf der Linie rasten sie ein und bleiben Zettel, bis geprüft wird. Erst das Ergebnis steht in Schreibschrift.
+- Antippen schickt einen Wortzettel ans Ende der Reihe oder zurück. Gezogen kommt er genau dorthin, wo man ihn loslässt, auch innerhalb der Reihe. Unter der Linie losgelassen, geht er zurück. Beides geht immer, Ziehen ist nie nötig.
 - **Kästchen zum Ankreuzen:** Das Wort steht 8 px neben seinem Kästchen, zum nächsten Kästchen bleibt deutlich mehr. Mehrere nebeneinander sind je 4 breit.
 - **Regel dahinter:** Was man antippen oder verschieben kann, ist ein Zettel. Was fertig ist, ist geschrieben. Durch einen Akzent läuft nie ein Strich.
 - **Auf gelben Zetteln:** dunkle Druckfarbe mit gelber Schrift. Violett wirkt auf Gelb schmutzig.
@@ -229,6 +230,7 @@ Fragen, die jedes Element besteht:
 | Kapitel-Übersicht, Tafel „Chapters“ | gebaut | 29.12.2026 |
 | Seiten enden mit einem ganzen Kästchen, Settings als eigene Lasche | gebaut | 29.12.2026 |
 | Bewegung und Klang, Stempel, Schalter in den Settings | gebaut | 29.12.2026 |
+| Wortzettel ziehen und umsortieren | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
@@ -252,6 +254,7 @@ Alles, was sich bewegt oder klingt, ist ein Stift, Papier oder die Hand der Lehr
 | Richtig | Haken, dann zwei schnelle Striche unter den Satz | 285 ms |
 | Falsch | Der Rotstift streicht durch, schreibt hinein, kreist ein, verschiebt. Die anderen Wörter machen Platz | meist unter 500, nie über 750 ms |
 | Wortzettel | Hebt sich, fliegt in einem Zug, landet. Die anderen rücken nach | 170 bis 280 ms, je nach Weg |
+| Wortzettel ziehen | Er liegt in der Hand, etwas größer und mit tieferem Schatten. Die anderen machen sofort Platz, wo er landen würde | folgt dem Finger |
 | Fortschritt | Das Kästchen wird mit dem Bleistift ausgemalt, sobald die nächste Aufgabe kommt | 260 ms |
 | Tonkurve | Wächst genau so lange, wie das Wort in der Aufnahme zu hören ist | wie die Stimme |
 | Lektion geschafft | Kästchen gelb ausmalen, abhaken, Linie zum nächsten Schritt, der öffnet sich | 1,1 s |

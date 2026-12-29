@@ -492,10 +492,10 @@ export function Hand({ words, double, pencil, fresh, late }: { words: HandWord[]
 }
 
 /** Slips lying in the sentence. What can be tapped or moved is a slip, what is finished is handwriting. */
-export const Laid = ({ words, line }: { words: { id?: number; text: string; label: string; onTap: (slip: HTMLElement) => void }[]; line?: boolean }) => (
+export const Laid = ({ words, line }: { words: { text: string; label: string; onTap: () => void }[]; line?: boolean }) => (
   <div className={`laid ${line ? 'online' : ''}`}>
     {words.map((w, i) => (
-      <button key={w.id ?? i} type="button" className={`slip ${(w.id ?? i) % 2 ? 'right' : 'left'}`} lang="vi" data-slip={w.id} aria-label={w.label} onClick={(e) => w.onTap(e.currentTarget)}>
+      <button key={i} type="button" className={`slip ${i % 2 ? 'right' : 'left'}`} lang="vi" aria-label={w.label} onClick={w.onTap}>
         {w.text}
       </button>
     ))}

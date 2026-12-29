@@ -13,11 +13,11 @@ import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
 import { normalize, plain, syllables, tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
-import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
-import { closeUp, fly, lying, type Lying } from '../motion'
+import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
 import { typesTelex, ViInput } from '../ViInput'
 import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
+import { Slips } from './slips'
 
 interface Props<T extends Exercise['type']> {
   exercise: Extract<Exercise, { type: T }>
@@ -117,23 +117,6 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   }
   const next = () => onDone({ right: !!result?.right, given: result?.given ?? '' })
   useEnter(result ? next : check)
-
-  // A slip flies from where it lay to where it goes.
-  const table = useRef<HTMLDivElement>(null)
-  const trip = useRef<{ id: number; from: Lying; others: Map<HTMLElement, DOMRect> } | null>(null)
-  const move = (id: number, slip: HTMLElement) => {
-    const others = [...table.current!.querySelectorAll<HTMLElement>('.laid .slip')].filter((n) => n !== slip)
-    trip.current = { id, from: lying(slip), others: new Map(others.map((n) => [n, n.getBoundingClientRect()])) }
-    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
-  }
-  useLayoutEffect(() => {
-    if (!trip.current || !table.current) return
-    const { id, from, others } = trip.current
-    trip.current = null
-    const slip = table.current.querySelector<HTMLElement>(`[data-slip="${id}"]:not(:disabled)`)
-    closeUp(others)
-    if (slip) fly(slip, from)
-  }, [chosen])
 
   const switchInput = () => {
     update((p) => ({ ...p, settings: { ...p.settings, typing: !typing } }))
@@ -261,28 +244,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           <p className="small pencil">Accents don't count here. Try them anyway.{typesTelex() && ' Telex works: as is á.'}</p>
         </>
       ) : (
-        <div ref={table}>
-          <div className="g1">
-            <Laid
-              line
-              words={chosen.map((i, k) => ({
-                id: i,
-                text: k === 0 ? cap(display(tiles[i])) : display(tiles[i]),
-                label: `Take ${tiles[i]} back`,
-                onTap: (slip) => move(i, slip),
-              }))}
-            />
-          </div>
-          <Snap>
-            <div className="slips">
-              {tiles.map((t, i) => (
-                <button key={i} type="button" className="slip" lang="vi" data-slip={i} disabled={chosen.includes(i)} onClick={(e) => move(i, e.currentTarget)}>
-                  {display(t)}
-                </button>
-              ))}
-            </div>
-          </Snap>
-        </div>
+        <Slips tiles={tiles} chosen={chosen} onChange={setChosen} />
       )}
     </Frame>
   )

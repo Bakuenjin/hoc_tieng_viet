@@ -131,9 +131,9 @@ export function lying(node: HTMLElement): Lying {
 /** Fast at first, then it settles. One movement from start to end: whatever changes its mind on the way looks shaky. */
 const SETTLE = 'cubic-bezier(.22,.75,.25,1)'
 
-/** A slip of paper is picked up, flies, and lands. `from` is where it lay before. */
-export function fly(node: HTMLElement, from: Lying) {
-  sound.lift()
+/** A slip of paper is picked up, flies, and lands. `from` is where it lay before. `dropped`: it was in the hand already. */
+export function fly(node: HTMLElement, from: Lying, dropped = false) {
+  if (!dropped) sound.lift()
   if (!moves()) return void sound.land(0)
   const to = lying(node)
   const dx = from.rect.left + from.rect.width / 2 - to.rect.left - to.rect.width / 2
@@ -144,8 +144,9 @@ export function fly(node: HTMLElement, from: Lying) {
   // Position and angle are properties of their own, so the slip keeps the transform it lies there with.
   node.animate([{ translate: `${dx}px ${dy}px`, rotate: `${from.angle - to.angle}deg` }, { translate: '0px 0px', rotate: '0deg' }], { duration: ms, easing: SETTLE }).onfinish = () => (node.style.zIndex = '')
   // In the hand it is a little nearer. The shadow is a layer of its own, that is smoother than changing it.
-  node.animate([{ scale: 1 }, { scale: 1.04, offset: 0.3 }, { scale: 1 }], { duration: ms, easing: 'ease-in-out' })
-  node.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', pseudoElement: '::before' })
+  const start = dropped ? 0 : 0.3
+  node.animate([...(dropped ? [] : [{ scale: 1 }]), { scale: 1.04, offset: start }, { scale: 1 }], { duration: ms, easing: 'ease-in-out' })
+  node.animate([...(dropped ? [] : [{ opacity: 0 }]), { opacity: 1, offset: start }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', pseudoElement: '::before' })
   sound.land(ms * 0.72)
 }
 
@@ -153,8 +154,10 @@ export function fly(node: HTMLElement, from: Lying) {
 export function closeUp(before: Map<HTMLElement, DOMRect>) {
   if (!moves()) return
   before.forEach((a, n) => {
+    // It may still be on its way from the last time.
+    for (const old of n.getAnimations()) if (old.id === 'shift') old.cancel()
     const b = n.getBoundingClientRect()
     const [dx, dy] = [a.left + a.width / 2 - b.left - b.width / 2, a.top - b.top]
-    if (dx || dy) n.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 180, easing: SETTLE })
+    if (dx || dy) n.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { id: 'shift', duration: 180, easing: SETTLE })
   })
 }

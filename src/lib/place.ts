@@ -26,3 +26,6 @@ export function boxesFor(results: boolean[], total: number, n: number): ('right'
   const upTo = (i: number) => Math.ceil((i * total) / n - 1e-9)
   return Array.from({ length: n }, (_, i) => (results.length <= upTo(i) ? undefined : results.slice(upTo(i), upTo(i + 1)).includes(false) ? 'wrong' : 'right'))
 }
+
+/** Which place in a line of slips a slip gets, when its middle is held at `x` in this row. */
+export const slotAt = (others: { x: number; row: number }[], x: number, row: number): number => others.filter((o) => o.row < row || (o.row === row && o.x < x)).length

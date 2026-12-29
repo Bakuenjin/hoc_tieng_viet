@@ -254,6 +254,12 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .slip:nth-child(4n + 3) { transform: rotate(-0.8deg) translateY(-2px); }
 .slip:nth-child(4n) { transform: rotate(2deg) translateY(3px); }
 .slip:disabled { visibility: hidden; }
+/* Slips that can be dragged. The page must not scroll or select text meanwhile. */
+.slip.loose { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.slip.held { visibility: hidden; }
+.slip.inhand { position: fixed; z-index: 20; min-height: 0; margin: 0; transform: none; scale: 1.04; pointer-events: none; }
+.slip.inhand::before { opacity: 1; }
+.dragging, .dragging * { cursor: grabbing !important; }
 /* The deeper shadow while it is in the hand. */
 .slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 12px 20px rgba(20, 12, 60, 0.26); opacity: 0; pointer-events: none; }
 .said:has(> .double) + * { margin-top: calc(2 * var(--k)); }
@@ -392,10 +398,13 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
   .justopen .outline path { animation: ink 0.26s cubic-bezier(0.5, 0, 0.2, 1) 0.72s backwards; }
   .justopen .marker { animation: swipe 0.19s ease-out 0.95s backwards, pencilled 0.95s linear; }
   /* The voice comes by itself and draws the curve. If it does not come, the curve shows up anyway. */
+  .inhand { animation: lifted 0.12s ease-out; }
+  .inhand::before { animation: appear 0.12s ease-out; }
   .waits { animation: appear 1ms linear 0.9s backwards; }
 }
 :root { --out: cubic-bezier(0.2, 0.7, 0.3, 1); }
 @keyframes swipe { from { background-size: 0 66%; } }
+@keyframes lifted { from { scale: 1; } }
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes dashed { from, to { border-style: dashed; border-color: var(--staff); } }
 @keyframes dashedline { from, to { border-left: 2px dashed var(--staff); } }
