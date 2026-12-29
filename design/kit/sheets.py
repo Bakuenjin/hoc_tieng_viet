@@ -1,5 +1,6 @@
 """The rule sheets, in German, and the desktop view."""
 from heft import *
+import coverprint
 from screens import patch, tap, flowing, over, entry, pattern, exercise, corrected, grammar, start, step, EXS, P1, P2
 
 def side(active):
@@ -13,7 +14,7 @@ def desktop():
     """One page with three boxes of margin on both sides."""
     line = f'<div aria-hidden="true" style="position:absolute;left:{2*K}px;top:0;bottom:0;width:2px;background:{c("margin")}"></div>'
     moved = f'<div style="position:relative;grid-area:1/2/span 34/span 25;display:grid;grid-template-columns:repeat(25,{K}px);grid-template-rows:repeat(34,{K}px)">{start()}</div>'
-    return f'<div style="width:1280px;height:864px;box-sizing:border-box;padding:24px 0;display:flex;justify-content:center;background:{c("cover")}"><div style="position:relative;display:flex">{side("today")}{LABEL(14, 16, 164, -2).replace("font-size:29px", "font-size:22px")}<main>{page(26, 34, line + moved, "", False)}</main></div></div>'
+    return f'<div style="width:1280px;height:864px;box-sizing:border-box;position:relative;padding:24px 0;display:flex;justify-content:center;background:{c("cover")}">{coverprint.layer(c("coverprint"))}<div style="position:relative;display:flex">{side("today")}{LABEL(14, 16, 164, -2).replace("font-size:29px", "font-size:22px")}<main>{page(26, 34, line + moved, "", False)}</main></div></div>'
 
 # ---------- Regelblätter
 SHEETS = {}
@@ -171,3 +172,10 @@ sheet("R12-NeueElemente", "Neue Elemente", "Das Heft bleibt nur dann aus einem G
     + t(6, 27, 21, "Fragen, die jedes Element besteht", "head", tag="h2") + rule(7, 27, 21)
     + "".join(drawn(8 + 2*i, 27, 1, 1) + t(8 + 2*i, 29, 19, x) for i, x in enumerate(["Sitzt es im Raster, oder klebt es sichtbar?", "Nur vorhandene Schriftstufen und Farben?", "Rot nur, wenn etwas falsch war?", "Verständlich auch ohne Farbe?", "Tippfläche mindestens 2 mal 2?", "Zustände: normal, gedrückt, Tastatur, gesperrt?", "Leer, sehr lang und sehr klein ausprobiert?", "Hell und dunkel geprüft?"]))
     + t(25, 27, 21, "Status", "head", tag="h2") + rule(26, 27, 21) + t(27, 27, 7, "Vorschlag", weight=600) + t(27, 34, 14, "gezeichnet, noch nicht gebaut") + t(28, 27, 7, "Abgestimmt", weight=600) + t(28, 34, 14, "darf gebaut werden") + t(29, 27, 7, "Gebaut", weight=600) + t(29, 34, 14, "in der App, Regel eingetragen"))
+
+# 13 Umschlag
+motif = lambda r, col, name: at(r, col, 3, 3, f'<svg aria-hidden="true" width="72" height="72" viewBox="-1 -2 66 68" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="{coverprint.MOTIFS[name]}"/></svg>', "", "span", 'data-ink="box" ')
+sheet("R13-Umschlag", "Umschlag", "Bedruckt wie ein vietnamesisches Schulheft. Ton in Ton, damit das Papier davor die Hauptsache bleibt.",
+    at(6, 2, 14, 46, "", f'background:{c("cover")};border-radius:6px') + "".join(motif(7 + 7*(i//6), 4 + 7*(i%6) + 1, n) + t(10 + 7*(i//6), 4 + 7*(i%6), 5, n, color="on", extra="text-align:center;") for i, n in enumerate(coverprint.MOTIFS))
+    + t(22, 2, 22, "Das Muster", "head", tag="h2") + rule(23, 2, 22) + para(24, 2, 22, "Zwölf Motive und dazwischen die fünf Tonzeichen, mit dem 2-px-Strich der Icons. Die Kachel ist 20 mal 18 Kästchen groß und wiederholt sich ohne Naht.", 4) + para(29, 2, 22, "Es bleibt beim Scrollen stehen, wie der ganze Umschlag.", 2)
+    + t(22, 26, 22, "Regeln", "head", tag="h2") + rule(23, 26, 22) + "".join(t(24 + 2*i, 26, 22, x, rows=2) for i, x in enumerate(["Nur ein Hauch heller als der Umschlag, nie bunt.", "Nur ab 800 px Breite. Am Handy ist vom Umschlag fast nichts zu sehen.", "Wer im Gerät mehr Kontrast einstellt, bekommt den Umschlag ohne Druck.", "Neue Motive: eine Form, die man in Vietnam sofort erkennt."])))

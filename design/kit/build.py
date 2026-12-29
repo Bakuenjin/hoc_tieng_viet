@@ -4,7 +4,7 @@
   Then open design/kit/check.html on the dev server to measure the grid.
 """
 import json, re, shutil
-import heft as H, screens, sheets
+import coverprint, heft as H, screens, sheets
 
 shutil.rmtree(H.BOARDS, ignore_errors=True)
 for old in H.CANVAS.glob("*.dc.html"): old.unlink()
@@ -26,7 +26,7 @@ def tiles(folder, w, h, s): return "".join(f'<a href="{b}.html"><iframe src="{b}
 <h1>Das Schulheft</h1><p>Regeln in Worten: design/DESIGN.md</p><h2>Regelblätter</h2><div class="s">{tiles("regeln",1200,840,.5)}</div><h2>Hell</h2><div class="p">{tiles("hell",390,844,.5)}</div><h2>Dunkel</h2><div class="p">{tiles("dunkel",390,844,.5)}</div></html>""", "utf-8")
 
 # Colours for the app
-NAMES = {"on": None, "box": None, "tab": None, "flag": "on-marker", "flagink": "ink-on-marker", "btn": "button", "btnon": "on-button", "cardtext": "on-card", "cardink": "ink-on-card", "onnote": "note-button", "hlfit": "marker-fit"}
+NAMES = {"on": None, "box": None, "tab": None, "flag": "on-marker", "flagink": "ink-on-marker", "btn": "button", "btnon": "on-button", "cardtext": "on-card", "cardink": "ink-on-card", "onnote": "note-button", "hlfit": "marker-fit", "coverprint": "cover-print"}
 def block(d, pad): return "".join(f"{pad}--{NAMES.get(k, k)}: {v};\n" for k, v in d.items() if NAMES.get(k, k))
 (H.ROOT.parent / "src" / "tokens.css").write_text(f"""/* Made by design/kit/build.py. Change colours there. Rules: design/DESIGN.md */
 :root {{
@@ -43,6 +43,7 @@ def block(d, pad): return "".join(f"{pad}--{NAMES.get(k, k)}: {v};\n" for k, v i
   color-scheme: dark;
 {block(H.DARK, "  ")}}}
 """, "utf-8")
+(H.ROOT.parent / "src" / "cover.svg").write_text(coverprint.tile(), "utf-8")
 (H.ROOT / "icons.json").write_text(json.dumps(H.ICONS, indent=1) + "\n", "utf-8")
 
 # Contrasts: text needs 4.5

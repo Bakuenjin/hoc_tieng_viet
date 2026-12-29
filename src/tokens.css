@@ -11,6 +11,7 @@
   --margin: #F0A9AE;
   --staff: #B9B1DB;
   --cover: #2B1B5E;
+  --cover-print: #3F2D7C;
   --yellow: #FFE55C;
   --pink: #FFB8D0;
   --blue: #AEDCFF;
@@ -41,6 +42,7 @@
     --margin: #7C404E;
     --pencil: #A5A6AC;
     --cover: #10121A;
+    --cover-print: #1E2130;
     --ink: #C8BBFF;
     --text: #F3F1F7;
     --red: #FF8A80;
@@ -72,6 +74,7 @@
   --margin: #7C404E;
   --pencil: #A5A6AC;
   --cover: #10121A;
+  --cover-print: #1E2130;
   --ink: #C8BBFF;
   --text: #F3F1F7;
   --red: #FF8A80;

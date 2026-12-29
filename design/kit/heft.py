@@ -46,7 +46,7 @@ renderVals() {{ return {{}}; }}
     (out / f"{name}.html").write_text(f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>{title}</title>{link}<style>{base}</style><body>{body.replace(".dc.html", ".html")}</body></html>', "utf-8")
 
 K = 24
-LIGHT = dict(paper="#FEFEFF", grid="#DDE2F3", sub="#EDF0F9", ink="#43248A", text="#1E1742", pencil="#655F80", red="#C4212E", margin="#F0A9AE", staff="#B9B1DB", cover="#2B1B5E", on="#FFFFFF", box="#FFFFFF",
+LIGHT = dict(paper="#FEFEFF", grid="#DDE2F3", sub="#EDF0F9", ink="#43248A", text="#1E1742", pencil="#655F80", red="#C4212E", margin="#F0A9AE", staff="#B9B1DB", cover="#2B1B5E", coverprint="#3F2D7C", on="#FFFFFF", box="#FFFFFF",
              yellow="#FFE55C", pink="#FFB8D0", blue="#AEDCFF", green="#BDEFA6", grey="#E4E2EE", note="#FFF3A8", shadow="0 1px 2px rgba(30,23,66,.22),0 6px 14px rgba(30,23,66,.12)", tab="#1E1742", flag="#1E1742", flagink="#43248A", label="#FFFFFF", card="#FFFFFF", cardtext="#1E1742", cardink="#43248A", onnote="#1E1742", btn="#43248A", btnon="#FFFFFF", hlfit="0 62%/100% 66%")
 def mix(a, b, k):
     A, B = ([int(x[i:i+2], 16) for i in (1, 3, 5)] for x in (a, b))
@@ -54,7 +54,7 @@ def mix(a, b, k):
 def dark(paper, grid=.085, ink="#C8BBFF", btn="#6B4FD3", btnon="#FFFFFF", fresh=True):
     """Black paper and gel pens. Everything follows from the paper colour."""
     m = dict(yellow="#F5DC5A", pink="#F3A9C3", blue="#9FCFF3", green="#ABDD94", grey="#C9C6D6", flag="#1E1742", flagink="#43248A") if fresh else dict(yellow="#655A22", pink="#6E3B51", blue="#2F5573", green="#40602F", grey=mix(paper, "#FFFFFF", .16), flag="#F3F1F7", flagink="#F3F1F7")
-    return dict(paper=paper, grid=mix(paper, "#FFFFFF", grid), sub=mix(paper, "#FFFFFF", grid*.55), staff=mix(paper, "#FFFFFF", .3), margin=mix(paper, "#FF6B78", .42), pencil=mix(paper, "#FFFFFF", .6), cover=mix(paper, "#000000", .45),
+    return dict(paper=paper, grid=mix(paper, "#FFFFFF", grid), sub=mix(paper, "#FFFFFF", grid*.55), staff=mix(paper, "#FFFFFF", .3), margin=mix(paper, "#FF6B78", .42), pencil=mix(paper, "#FFFFFF", .6), cover=mix(paper, "#000000", .45), coverprint=paper,
                 ink=ink, text="#F3F1F7", red="#FF8A80", on="#1E1742", box=paper, note="#F4E48C", label="#ECE9F4", card=mix(paper, ink, .2), cardtext="#F3F1F7", cardink=ink, onnote="#1E1742", tab="#F3F1F7", btn=btn, btnon=btnon, hlfit="0 60%/100% 96%", shadow="0 2px 10px rgba(0,0,0,.5)", **m)
 DARK = dark("#1E2130")
 C = dict(LIGHT)

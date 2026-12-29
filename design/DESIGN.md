@@ -26,6 +26,14 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Listen werden geschrieben, nie als Karten eingeklebt.
 - Innerhalb eines Zettels gelten 8er-Schritte statt Kästchen.
 
+**Der Umschlag ist bedruckt (Blatt 13)**, wie ein vietnamesisches Schulheft: Nón lá, Stern, Phở, Lotus, Pfirsichblüte, Schildkrötenturm, Dschunke, Moped, Lampion, Bronzetrommel, Bambus und Cà phê phin, dazwischen die fünf Tonzeichen.
+
+- Ton in Ton, nur ein Hauch heller als der Umschlag. Nie bunt, denn das Papier davor bleibt die Hauptsache.
+- Gezeichnet mit dem 2-px-Strich der Icons. Die Kachel ist 20 mal 18 Kästchen groß und wiederholt sich ohne Naht. Sie bleibt beim Scrollen stehen.
+- Nur ab 800 px Breite. Am Handy ist vom Umschlag fast nichts zu sehen.
+- Wer im Gerät mehr Kontrast einstellt, bekommt den Umschlag ohne Druck.
+- Ein neues Motiv muss man in Vietnam sofort erkennen. Gezeichnet wird in `design/kit/coverprint.py`.
+
 ## 2. Raster (Blatt 1)
 
 - Ein Kästchen ist 24 px groß, also `1.5rem`. Größere Systemschrift vergrößert das Raster mit.
@@ -244,6 +252,7 @@ Fragen, die jedes Element besteht:
 | Wortzettel ziehen und umsortieren | gebaut | 29.12.2026 |
 | Verstehen, Antworten, Zahlen, Gespräch, Tafeln „Mean“ bis „Talked“ | gebaut | 29.12.2026 |
 | Eine Seite statt zwei auf breiten Bildschirmen, breiterer Rand | gebaut | 29.12.2026 |
+| Bedruckter Umschlag (Blatt 13) | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
