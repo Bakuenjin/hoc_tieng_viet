@@ -1,0 +1,95 @@
+/* Made by design/kit/build.py. Change colours there. Rules: design/DESIGN.md */
+:root {
+  color-scheme: light;
+  --paper: #FEFEFF;
+  --grid: #DDE2F3;
+  --sub: #EDF0F9;
+  --ink: #43248A;
+  --text: #1E1742;
+  --pencil: #655F80;
+  --red: #C4212E;
+  --margin: #F0A9AE;
+  --staff: #B9B1DB;
+  --cover: #2B1B5E;
+  --yellow: #FFE55C;
+  --pink: #FFB8D0;
+  --blue: #AEDCFF;
+  --green: #BDEFA6;
+  --grey: #E4E2EE;
+  --note: #FFF3A8;
+  --shadow: 0 1px 2px rgba(30,23,66,.22),0 6px 14px rgba(30,23,66,.12);
+  --on-marker: #1E1742;
+  --ink-on-marker: #43248A;
+  --label: #FFFFFF;
+  --card: #FFFFFF;
+  --on-card: #1E1742;
+  --ink-on-card: #43248A;
+  --note-button: #1E1742;
+  --button: #43248A;
+  --on-button: #FFFFFF;
+  --marker-fit: 0 62%/100% 66%;
+}
+
+/* Black paper and gel pens. Same values twice: for the device setting and for the choice in the app. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #1E2130;
+    --grid: #313442;
+    --sub: #292B3A;
+    --staff: #62646E;
+    --margin: #7C404E;
+    --pencil: #A5A6AC;
+    --cover: #10121A;
+    --ink: #C8BBFF;
+    --text: #F3F1F7;
+    --red: #FF8A80;
+    --note: #F4E48C;
+    --label: #ECE9F4;
+    --card: #404059;
+    --on-card: #F3F1F7;
+    --ink-on-card: #C8BBFF;
+    --note-button: #1E1742;
+    --button: #6B4FD3;
+    --on-button: #FFFFFF;
+    --marker-fit: 0 60%/100% 96%;
+    --shadow: 0 2px 10px rgba(0,0,0,.5);
+    --yellow: #F5DC5A;
+    --pink: #F3A9C3;
+    --blue: #9FCFF3;
+    --green: #ABDD94;
+    --grey: #C9C6D6;
+    --on-marker: #1E1742;
+    --ink-on-marker: #43248A;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1E2130;
+  --grid: #313442;
+  --sub: #292B3A;
+  --staff: #62646E;
+  --margin: #7C404E;
+  --pencil: #A5A6AC;
+  --cover: #10121A;
+  --ink: #C8BBFF;
+  --text: #F3F1F7;
+  --red: #FF8A80;
+  --note: #F4E48C;
+  --label: #ECE9F4;
+  --card: #404059;
+  --on-card: #F3F1F7;
+  --ink-on-card: #C8BBFF;
+  --note-button: #1E1742;
+  --button: #6B4FD3;
+  --on-button: #FFFFFF;
+  --marker-fit: 0 60%/100% 96%;
+  --shadow: 0 2px 10px rgba(0,0,0,.5);
+  --yellow: #F5DC5A;
+  --pink: #F3A9C3;
+  --blue: #9FCFF3;
+  --green: #ABDD94;
+  --grey: #C9C6D6;
+  --on-marker: #1E1742;
+  --ink-on-marker: #43248A;
+}

@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { judge } from '../src/lib/answer'
+import { lookalikes, plain, tokens, toneOf, withTone } from '../src/lib/vi'
+
+test('reads the tone from the spelling', () => {
+  const cases = { con: 'ngang', bà: 'huyen', bố: 'sac', khỏe: 'hoi', cũng: 'nga', mẹ: 'nang', ạ: 'nang', người: 'huyen' }
+  for (const [w, t] of Object.entries(cases)) assert.equal(toneOf(w), t, w)
+})
+
+test('puts the tone mark on the right letter', () => {
+  assert.equal(withTone('chào', 'sac'), 'cháo')
+  assert.equal(withTone('con', 'huyen'), 'còn')
+  assert.equal(withTone('bố', 'hoi'), 'bổ')
+  assert.equal(withTone('cua', 'hoi'), 'của')
+  assert.equal(withTone('nươc', 'sac'), 'nước')
+  assert.equal(withTone('gia', 'huyen'), 'già')
+  assert.equal(withTone('cô', 'nga'), 'cỗ')
+  assert.equal(withTone('mời', 'ngang'), 'mơi')
+})
+
+test('lookalikes share the plain letters and never repeat the word', () => {
+  for (const w of ['chào', 'bác', 'nước', 'đói', 'cảm ơn', 'mọi người', 'no', 'dì']) {
+    const l = lookalikes(w)
+    assert.ok(l.length >= 2, w)
+    assert.ok(!l.includes(w), w)
+    assert.ok(l.every((x) => plain(x) === plain(w)), w)
+  }
+  assert.ok(!lookalikes('bác').includes('bàc'), 'closed syllables only take sắc and nặng')
+})
+
+test('accepts answers typed without accents, but tells them apart', () => {
+  assert.equal(judge('Cháu chào bà ạ', ['Cháu chào bà ạ.']), 'right')
+  assert.equal(judge('chau chao ba a', ['Cháu chào bà ạ.']), 'plain')
+  assert.equal(judge('chau cháo bà ạ', ['Cháu chào bà ạ.']), 'accents')
+  assert.equal(judge('con chào bà ạ', ['Cháu chào bà ạ.']), 'wrong')
+  assert.equal(judge('day', ['đây']), 'plain')
+  assert.equal(judge('  ', ['đây']), 'wrong')
+})
+
+test('keeps two-syllable words together', () => {
+  assert.deepEqual(tokens('Cháu khỏe ạ, cảm ơn cậu.'), ['cháu', 'khỏe', 'ạ', 'cảm ơn', 'cậu'])
+  assert.deepEqual(tokens('Mọi người đến rồi ạ.'), ['mọi người', 'đến', 'rồi', 'ạ'])
+})

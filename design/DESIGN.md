@@ -1,0 +1,208 @@
+# Das Schulheft
+
+Die App sieht aus wie ein vietnamesisches Schulheft und bedient sich wie eine moderne App. Dieses Dokument und die Tafeln daneben sind verbindlich. Was hier nicht steht, wird nicht nebenbei erfunden, sondern zuerst hier ergänzt und abgestimmt (Abschnitt 14).
+
+| Was | Wo |
+|---|---|
+| Alle Tafeln zum Durchsehen | [boards/index.html](boards/index.html) im Browser öffnen |
+| Regelblätter 1 bis 12 | `boards/regeln/` |
+| Alle Screens | `boards/hell/` und `boards/dunkel/` |
+| Farben für die App | `src/tokens.css`, erzeugt aus dem Baukasten |
+| Icons | `icons.json`, erzeugt aus dem Baukasten |
+| Baukasten zum Zeichnen und Messen | `kit/` |
+| Leinwand zum Besprechen | [claude.ai](https://claude.ai/artifact/YG9RxmwbYTokX58cArSMes) |
+
+## 1. Drei Ebenen (Blatt 1)
+
+Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
+
+| Ebene | Was | Wo |
+|---|---|---|
+| Umschlag | Navigation | Außerhalb der Seite, bleibt beim Scrollen stehen |
+| Geschrieben | Text, Linien, Icons, Listen, Knöpfe, Felder | Streng im Raster |
+| Eingeklebt | Zettel, Rückfragen, Meldungen, Wortzettel, Schild | Frei, bis 2 Grad schief, mit Papier und Schatten |
+
+- Knöpfe und Felder haben zwar eine Füllung, sind aber ausgemalte Kästchen. Sie liegen immer im Raster.
+- Listen werden geschrieben, nie als Karten eingeklebt.
+- Innerhalb eines Zettels gelten 8er-Schritte statt Kästchen.
+
+## 2. Raster (Blatt 1)
+
+- Ein Kästchen ist 24 px groß, also `1.5rem`. Größere Systemschrift vergrößert das Raster mit.
+- Position, Breite, Höhe und Abstand sind ganze Kästchen. Es gibt keine Zwischenwerte. Passt etwas nicht, bekommt es ein Kästchen mehr.
+- Das Raster beginnt links oben auf der Seite und scrollt mit dem Inhalt.
+- Spalte 1 ist der Rand für Zeichen, danach kommt die rote Linie. Spalte 2 bleibt leer, Inhalt beginnt in Spalte 3. Was rechts übrig bleibt, bleibt weiß.
+- 1 Kästchen Abstand nach einem Titel, 2 zwischen Abschnitten.
+- Text 1 hoch, Knöpfe und Felder 2 hoch, Icons 1 mal 1, Tippflächen mindestens 2 mal 2. Kleinere Icons bekommen eine unsichtbare größere Tippfläche.
+
+## 3. Schrift (Blatt 2)
+
+| Stufe | Schrift | Größe | Höhe |
+|---|---|---|---|
+| Zahl | Lexend 600 | 68 px | 3 |
+| Titel | Lexend 600 | 34 px, Großbuchstabe = 1 Kästchen | 2 |
+| Aufgabe | Lexend 600 | 24 px | 2 |
+| Abschnitt | Lexend 600, unterstrichen | 18 px | 1 |
+| Text | Lexend 400 | 16 px | 1 |
+| Klein | Lexend 400, Bleistift | 13 px | 1 |
+| Schreibschrift | Playwrite VN 300 | 23 px, kleine Buchstaben = ½ Kästchen | 2, in Kästen 3 |
+| Schreibschrift groß | Playwrite VN 300 | 46 px, kleine Buchstaben = 1 Kästchen | 4 |
+
+- Andere Größen gibt es auf der Seite nicht. Laschen haben 12 px, Zettel 15 px.
+- Lexend erklärt. Schreibschrift gibt es nur für Vietnamesisch, und nur wenn das Wort die Hauptsache ist. Lesetexte stehen in Lexend.
+- Im Fließtext steht Vietnamesisch in Lexend 600 und in Tinte.
+- Druckschrift schwebt 4 px über der Linie, Schreibschrift sitzt genau darauf.
+- Bei Übungen beginnt jedes geschriebene Wort auf einem Kästchen.
+- Verschiebung nach unten bei Zeilenhöhe `L` und Größe `s`: Lexend `L/2 - 0.375s - 4px`, Playwrite `L/2 - 0.487s`.
+
+## 4. Farben (Blatt 3 und 10)
+
+- **Tinte:** Vietnamesisch, Linien, Knöpfe, Tonkurven, alles zum Antippen.
+- **Druck:** Titel und Erklärungen.
+- **Bleistift:** Nebensachen und Übersetzungen.
+- **Rotstift:** nur Korrekturen. Nie für Knöpfe, auch nicht für „Löschen“ oder „Aufnehmen“.
+- **Marker:** Gelb für Wörter, Rosa für Grammatik, Blau für Töne, Grün für Lesen. In Übungen zeigt Blau außerdem die gewählte Antwort.
+- Farbe ist nie das einzige Zeichen. Icon, Wort oder Haken stehen immer dabei.
+
+## 5. Markieren (Blatt 3)
+
+| Zeichen | Bedeutung |
+|---|---|
+| Marker | Darum geht es, einmal pro Abschnitt |
+| Unterstrichen | Kann man antippen |
+| Linie über die ganze Breite | Überschrift |
+| Doppelt unterstrichen | Fertig und richtig |
+| Rot durchgestrichen | Falsch, bleibt lesbar |
+| Rote Wellenlinie | Unsicher, kommt bald wieder |
+| Rot eingekreist | Genau hier war der Fehler |
+| Gestrichelter Kasten | Hier fehlt etwas |
+| Ausgemalte Kästchen | Fortschritt oder Zeit |
+| Haken oder Kreuz im Rand | Kann ich, kann ich noch nicht |
+
+## 6. Knöpfe und Felder (Blatt 4)
+
+- **Haupt:** ausgemalt, weiße Schrift. Einer pro Seite.
+- **Neben:** 2 px umrandet. Bis zu zwei.
+- **Klein:** unterstrichener Text.
+- **Nur Icon:** 2 mal 2 umrandet, mit kleinem Wort darunter, wo Platz ist.
+- **Wortzettel:** lose und leicht schief. Auf der Linie rasten sie ein und werden zu Schreibschrift.
+- **Auf gelben Zetteln:** dunkle Druckfarbe mit gelber Schrift. Violett wirkt auf Gelb schmutzig.
+- Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: grau.
+- Auswahl und Schalter sind Kästchen zum Abhaken.
+- Geschrieben wird auf einer Linie mit feinen Hilfslinien.
+
+## 7. Icons (Blatt 5)
+
+- Ein Kästchen groß, 2-px-Strich, runde Enden, nie bunt. Flächen werden nie gefüllt.
+- Flächen und Kästen haben eine kleine Lücke, als würde der Stift kurz abheben.
+- Farbe kommt vom Kästchen dahinter. Nur-Icon-Knöpfe haben immer einen Vorlesenamen.
+- Ein Icon zeigt, worum es geht, nicht irgendein Zeichen. Ein Minus heißt immer „weniger“ oder „entfernen“ und kommt sonst nirgends vor.
+- **Langsam** ist eine sprechende Schnecke. Haus und Körper sind je ein durchgehender Strich, das Haus eine Spirale mit anderthalb Windungen. Die Schallwelle greift den Lautsprecher auf, damit man beide als Paar liest.
+- **Wörter** ist ein Stapel Karteikarten mit dem Buchstaben ă.
+
+## 8. Navigation (Blatt 5 und 11)
+
+- Handy: fünf Registerlaschen unten, mit Icon und Wort. Die offene Lasche ist aus Papier, länger und halbfett.
+- Ab 800 px: dieselben Laschen links, waagerecht lesbar, eine Seite. Ab 1100 px liegen zwei Seiten offen, links die Übersicht, rechts das Thema.
+- Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Übungen haben ein Kreuz statt des Pfeils.
+
+## 9. Zeilen und Listen (Blatt 7)
+
+- Eine Zeile ist 2 hoch, dazwischen bleibt 1 frei. Dicht stehen nur Wörter und Ergebnisse.
+- Oben steht der Name als Abschnitt, darunter klein der Zustand in Bleistift. Rechts der Pfeil.
+- **Bereich:** Markerfeld mit Icon, nur auf der Startseite.
+- **Wortseite:** Nummer im Kasten. Ausgemalt ist fertig, umrandet ist offen, gestrichelt mit Klammer ist gesperrt.
+- **Thema:** Haken oder Kreuz im Rand. Neu und angefangen haben kein Zeichen.
+- **Übung:** rechts die letzten fünf Antworten, die neueste ganz rechts.
+- **Leer:** ein Satz in Bleistift und ein Weg weiter.
+
+## 10. Übungen (Blatt 8)
+
+Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Auftrag klein, Aufgabe groß, Antwort, Urteil, Knopf.
+
+- **Richtig:** Die Antwort wird doppelt unterstrichen, der Ton läuft, nach 1,3 Sekunden geht es weiter.
+- **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert, bei falscher Reihenfolge mit Pfeil. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
+- Kästchen zählen nur den ersten Versuch. Fehler kommen am Ende noch einmal.
+- Aufnahmen malen ein Kästchen pro Sekunde aus.
+
+## 11. Zettel und Meldungen (Blatt 9)
+
+| Form | Wofür |
+|---|---|
+| Merkzettel | Ein Merksatz, höchstens drei Zeilen. Gelb, mit Klebestreifen |
+| Klammerzettel | Nur für die Wortgrenze. Nennt Grund und Weg weiter |
+| Rückfrage | Vor allem, was man nicht zurücknehmen kann. Der sichere Weg ist der Hauptknopf |
+| Meldung | Papierstreifen oben. Sagt, was los ist und was hilft |
+| Schild | „Tiếng Việt“, nur auf der Startseite und am PC auf dem Umschlag |
+
+Höchstens zwei Zettel pro Seite. Wortzettel und Schild zählen nicht mit.
+
+**Sprache:** kurz, konkret, ohne Lob und ohne Ausrufe. „You swapped chưa and rồi 4 times this week.“ statt „Oh no! Keep going!“.
+
+## 12. Dunkelmodus (Blatt 10)
+
+Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist gleichwertig zum hellen Heft: Jedes Element wird immer in beiden gezeichnet und geprüft.
+
+- Papier `#1E2130`, Schiefer mit Tinte. Karo, Umschlag, Bleistift und Randlinie sind Mischungen daraus.
+- Marker, Laschen, gelbe Zettel und das Schild bleiben frisch und hell, mit dunkler Schrift darauf. Nie abdunkeln.
+- Weißes Papier wird zu dunklem Karton: Wortzettel, Rückfragen und Meldungen. Nachts blendet nichts.
+- Der Marker deckt im Dunkeln die ganze Schrift ab.
+- Die App folgt dem Gerät. In den Einstellungen kann man weißes oder dunkles Papier fest wählen.
+
+## 13. Bildschirmgrößen und Bewegung (Blatt 11)
+
+- Inhaltsbreite = Bildschirmbreite minus 3 Kästchen, abgerundet auf ganze Kästchen. Eine Seite ist höchstens 24 Kästchen breit.
+- Titel brechen um und brauchen dann 4 Reihen. Sätze brechen nur zwischen Wörtern um.
+- Zwei Knöpfe nebeneinander brauchen 12 Kästchen, sonst stehen sie untereinander.
+- Wortzettel rasten in 120 ms ein. Linien und Marker ziehen sich in 180 ms von links nach rechts auf. Nichts blinkt, hüpft oder feiert. Bei reduzierter Bewegung erscheint alles sofort.
+
+## 14. Neue Elemente (Blatt 12)
+
+1. **Gibt es das schon?** Zuerst in den Regelblättern nachsehen.
+2. **Ebene bestimmen.** Umschlag, geschrieben oder eingeklebt.
+3. **Zeichnen.** Im Baukasten, hell und dunkel, mit allen Zuständen.
+4. **Messen.** Raster und Kontraste automatisch prüfen.
+5. **Abstimmen.** Vorschlag zeigen und auf ein Ja warten. Vorher wird nichts gebaut.
+6. **Bauen und eintragen.** Regelblatt, dieses Dokument und die Tabelle unten im selben Schritt ergänzen.
+
+Fragen, die jedes Element besteht:
+
+- Sitzt es im Raster, oder klebt es sichtbar?
+- Nur vorhandene Schriftstufen und Farben?
+- Rot nur, wenn etwas falsch war?
+- Verständlich auch ohne Farbe?
+- Tippfläche mindestens 2 mal 2?
+- Zustände: normal, gedrückt, Tastatur, gesperrt?
+- Leer, sehr lang und sehr klein ausprobiert?
+- Hell und dunkel geprüft?
+
+### Stand
+
+| Element | Stand | Datum |
+|---|---|---|
+| Raster, Ebenen, Schrift, Farben, Markieren (Blatt 1 bis 3) | abgestimmt | 29.12.2026 |
+| Knöpfe, Icons, Navigation (Blatt 4 und 5) | abgestimmt | 29.12.2026 |
+| Papierfarbe im Dunkelmodus | abgestimmt | 29.12.2026 |
+| Screens: Start, Grammatik, Satz bauen, Korrigiert, Ein Wort, Wortseite, Schwachstellen, Lesen, Computer | abgestimmt | 29.12.2026 |
+| Zeilen, Übungen, Zettel, Dunkelmodus, Größen, Ablauf (Blatt 7 bis 12) | abgestimmt | 29.12.2026 |
+| Screens: Erster Start, alle Wortseiten, alle Themen, Sechs Töne | abgestimmt | 29.12.2026 |
+| Screens: Neues Wort, Bedeutung, Schreiben, Akzent wählen | abgestimmt | 29.12.2026 |
+| Screens: Lücke, Fehler finden, Wer spricht, Ton-Quiz | abgestimmt | 29.12.2026 |
+| Screens: Stammbaum, Vorlesen, Testergebnis, Einstellungen, Rückfrage | abgestimmt | 29.12.2026 |
+
+## 15. Lernen im Heft
+
+- Wörter, Grammatik, Töne und Lesen sind immer offen und beliebig wiederholbar. Es gibt keine feste Reihenfolge.
+- Die Startseite empfiehlt genau eine Sache und sagt, warum.
+- Schwachstellen stehen auf der Korrekturseite. Nach drei guten Tagen verschwindet eine Zeile.
+- Einzige Grenze: Neue Wortseiten pausieren, wenn 15 gelernte Wörter noch nie in einem richtigen Satz vorkamen. Angefangene Seiten bleiben offen.
+
+## Baukasten benutzen
+
+```bash
+python3 design/kit/build.py
+```
+
+Das zeichnet alle Tafeln neu, schreibt `src/tokens.css` und `icons.json` und prüft die Kontraste. Danach bei laufendem `npm run dev` diese Seite öffnen, um das Raster zu messen: `http://localhost:5173/design/kit/check.html`. Eine Meldung ist gewollt: der gedrückte Knopf auf Blatt 4.
+
+Screens stehen in `kit/screens.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.

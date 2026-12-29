@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>Raster prüfen</title>
+<body style="font: 16px/24px system-ui; margin: 24px">
+<h1>Raster prüfen</h1>
+<p id="state">Misst …</p>
+<ul id="list"></ul>
+<script src="gridcheck.js"></script>
+<script type="module">
+const boards = await (await fetch('../boards/list.json')).json()
+const all = {}
+// A few at a time, so it stays quick without loading everything at once.
+for (let i = 0; i < boards.length; i += 8) Object.assign(all, ...(await Promise.all(boards.slice(i, i + 8).map((b) => gridcheck([b])))))
+const bad = Object.entries(all).filter(([, r]) => Array.isArray(r))
+document.querySelector('#state').textContent = `${boards.length - bad.length} von ${boards.length} Tafeln sitzen im Raster.`
+for (const [name, list] of bad) for (const line of list) document.querySelector('#list').append(Object.assign(document.createElement('li'), { textContent: `${name}: ${line}` }))
+window.result = { boards: boards.length, bad }
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+// Builds practice sessions. Pure functions with an injectable random source.
+import { ALL_WORDS, CHAPTERS, roundById, ROUNDS, vocabularyUpTo } from '../content/index'
+import { NAMES, TREE, type TreeNode } from '../content/people'
+import type { Chapter, Item, Round, Voice, Word } from '../content/types'
+import type { Drill } from './progress'
+import { pick, shuffle, type Rng } from './random'
+import { sentencesFor, tonesOf, type Spot } from './spots'
+import { lookalikes, normalize, tokens, toneOf } from './vi'
+
+export type Exercise = { topicId: string } & (
+  | { type: 'say' | 'change' | 'hear'; item: Item; tiles: string[] }
+  | { type: 'gap'; item: Item; options: string[] }
+  | { type: 'spot'; item: Item }
+  | { type: 'who'; item: Item; options: string[] }
+  | { type: 'family'; node: TreeNode; ask: 'them' | 'self'; options: string[] }
+)
+
+export const DRILL_NAMES: Record<Drill, string> = {
+  gap: 'Fill the gap',
+  change: 'Turn it around',
+  spot: 'Find the mistake',
+  who: 'Who is talking?',
+  family: 'Family tree',
+  hear: 'Write what you hear',
+  say: 'Build your own',
+}
+
+export const DRILL_SIZE = 5
+const MIX_SIZE = 10
+const PRONOUNS = ['con', 'cháu', 'em', 'anh', 'chị', 'bác', 'chú', 'cô', 'cậu', 'dì']
+
+/** Tiles for a sentence, with believable extra words. */
+export function tilesFor(item: Item, known: string[], rng: Rng, extra = 3): string[] {
+  const need = tokens(item.vi)
+  // The longest accepted answer decides how often a word is on the table.
+  const count = new Map<string, number>()
+  for (const s of [item.vi, ...(item.alt ?? [])]) {
+    const c = new Map<string, number>()
+    tokens(s).forEach((w) => c.set(w, (c.get(w) ?? 0) + 1))
+    c.forEach((n, w) => count.set(w, Math.max(count.get(w) ?? 0, n)))
+  }
+  const base = [...count].flatMap(([w, n]) => Array<string>(n).fill(w))
+  const spare = (w: string) => known.includes(w) && !count.has(w)
+  const pronouns = pick(PRONOUNS.filter(spare), need.some((w) => PRONOUNS.includes(w)) ? 2 : 0, rng)
+  const others = pick(known.filter((w) => spare(w) && !PRONOUNS.includes(w) && !NAMES.includes(w)), extra - Math.min(pronouns.length, extra - 1), rng)
+  return shuffle([...base, ...pronouns, ...others], rng)
+}
+
+const words = (r: Round) => vocabularyUpTo(r).map((w) => w.vi)
+
+const FITS: Record<Exclude<Drill, 'family'>, (i: Item) => boolean> = {
+  gap: (i) => !!i.gap,
+  change: (i) => !!i.from,
+  spot: (i) => !!i.wrong,
+  who: (i) => !!i.who,
+  hear: () => true,
+  say: () => true,
+}
+
+const whos = (r: Round) => [...new Set(r.pattern.items.flatMap((i) => i.who ?? []))]
+
+/** The kinds of exercise a topic has enough sentences for. */
+export const drillsOf = (r: Round): Drill[] =>
+  (Object.keys(DRILL_NAMES) as Drill[]).filter((d) => (d === 'family' ? !!r.family : d === 'who' ? whos(r).length >= 4 : r.pattern.items.filter(FITS[d]).length >= DRILL_SIZE))
+
+function make(drill: Exclude<Drill, 'family'>, item: Item, r: Round, rng: Rng, extra = 3): Exercise {
+  if (drill === 'gap') return { type: 'gap', topicId: r.id, item, options: shuffle(item.gap!.options, rng) }
+  if (drill === 'spot') return { type: 'spot', topicId: r.id, item }
+  if (drill === 'who') return { type: 'who', topicId: r.id, item, options: shuffle([item.who!, ...pick(whos(r).filter((w) => w !== item.who), 2, rng)], rng) }
+  return { type: drill, topicId: r.id, item, tiles: tilesFor(item, words(r), rng, extra) }
+}
+
+function familyQuestions(r: Round, n: number, rng: Rng): Exercise[] {
+  return pick(TREE, n, rng).map((node, i) => {
+    const ask = i % 2 ? 'self' : 'them'
+    const right = ask === 'them' ? node.vi : node.self
+    const pool = ask === 'self' ? ['con', 'cháu', 'em'] : [...new Set(TREE.map((t) => t.vi))]
+    return { type: 'family', topicId: r.id, node, ask, options: shuffle([right, ...pick(pool.filter((o) => o !== right), 2, rng)], rng) }
+  })
+}
+
+/** Unseen sentences first. */
+const inOrder = (items: Item[], seen: string[], rng: Rng) => [...shuffle(items.filter((i) => !seen.includes(i.vi)), rng), ...shuffle(items.filter((i) => seen.includes(i.vi)), rng)]
+
+/** Five exercises of one kind. */
+export function drillSession(r: Round, drill: Drill, seen: string[], rng: Rng = Math.random): Exercise[] {
+  if (drill === 'family') return familyQuestions(r, DRILL_SIZE, rng)
+  return inOrder(r.pattern.items.filter(FITS[drill]), seen, rng).slice(0, DRILL_SIZE).map((i) => make(drill, i, r, rng))
+}
+
+/** Ten exercises of all kinds. Every sentence at most once, easier ones first, then building freely. */
+export function mixSession(r: Round, seen: string[], rng: Rng = Math.random): Exercise[] {
+  const queue = inOrder(r.pattern.items, seen, rng)
+  const take = (ok: (i: Item) => boolean): Item | undefined => {
+    const k = queue.findIndex(ok)
+    return k < 0 ? undefined : queue.splice(k, 1)[0]
+  }
+  const has = drillsOf(r)
+  const out: Exercise[] = has.includes('family') ? familyQuestions(r, 2, rng) : []
+  const plan: [Exclude<Drill, 'family'>, number][] = [['who', 1], ['gap', 2], ['spot', 1], ['change', 2], ['hear', 1]]
+  for (const [drill, n] of plan)
+    for (let k = 0; k < n && has.includes(drill); k++) {
+      const i = take(FITS[drill])
+      if (i) out.push(make(drill, i, r, rng))
+    }
+  const warm = shuffle(out, rng)
+  while (warm.length < MIX_SIZE) {
+    const i = take(() => true)
+    if (!i) break
+    warm.push(make('say', i, r, rng))
+  }
+  return warm
+}
+
+/** Five sentences around one weak spot. */
+export function spotSession(key: string, spot: Spot, rng: Rng = Math.random): Exercise[] {
+  const [kind, rest] = key.split(':')
+  return pick(sentencesFor(key, spot).slice(0, 24), DRILL_SIZE, rng).map(({ item, topicId }, i) => {
+    const r = roundById(topicId)!
+    const gapFits = !!item.gap && (kind === 'self' ? item.gap.at === 0 : kind === 'swap' && rest.split('|').some((w) => item.gap!.options.includes(w)))
+    const drill = i % 2 === 0 && gapFits ? 'gap' : i % 2 === 0 && item.wrong && kind !== 'polite' ? 'spot' : item.from && kind === 'order' ? 'change' : 'say'
+    return make(drill, item, r, rng)
+  })
+}
+
+/** A few sentences from topics that already work, for the daily refresh. */
+export function refreshSentences(rounds: Round[], n: number, rng: Rng = Math.random): Exercise[] {
+  return pick(rounds.flatMap((r) => r.pattern.items.map((i) => ({ i, r }))), n, rng).map(({ i, r }) => make('say', i, r, rng))
+}
+
+/** Seven held-back sentences with more distractors. Unseen ones first. */
+export function testSession(c: Chapter, seen: string[], size: number, rng: Rng = Math.random): Exercise[] {
+  const last = c.rounds[c.rounds.length - 1]
+  return inOrder(c.finals, seen, rng).slice(0, size).map((item) => make('say', item, last, rng, 5))
+}
+
+export function swapSession(c: Chapter, rng: Rng = Math.random): Exercise[] {
+  const last = c.rounds[c.rounds.length - 1]
+  return c.story.swap.items.map((item) => make('say', item, last, rng, 4))
+}
+
+export const acceptedBy = (item: Item) => [item.vi, ...(item.alt ?? [])]
+
+/** Is this order of tiles one of the accepted answers? */
+export const accepts = (item: Item, given: string) => acceptedBy(item).some((a) => normalize(a) === normalize(given))
+
+// ---- Learning words
+
+/** Choices for "which spelling is it?": real course words first, then other tones. */
+export function spellingOptions(word: string, rng: Rng = Math.random): string[] {
+  const others = lookalikes(word)
+  const real = others.filter((o) => ALL_WORDS.some((w) => w.vi === o))
+  const rest = pick(others.slice(0, 6).filter((o) => !real.includes(o)), 3, rng)
+  return shuffle([word, ...real, ...rest].slice(0, 4), rng)
+}
+
+export const roundOf = (vi: string): Round => ROUNDS.find((r) => r.words.some((w) => w.vi === vi))!
+
+/** Meanings to choose from, taken from the same page, so all of them are believable. */
+export const meaningOptions = (word: Word, rng: Rng = Math.random): string[] =>
+  shuffle([word.en, ...pick(roundOf(word.vi).words.filter((w) => w.vi !== word.vi), 3, rng).map((w) => w.en)], rng)
+
+/** meet: see and hear it. know: pick the meaning. write: from English to Vietnamese. */
+export type Stage = 'meet' | 'know' | 'write'
+
+export interface WordCard {
+  vi: string
+  stage: Stage
+}
+
+/** New words come in small groups, so the first ones are asked before the last ones appear. */
+export function wordQueue(list: Word[], state: (vi: string) => { seen: boolean; secure: boolean }, rng: Rng = Math.random): WordCard[] {
+  const open = list.filter((w) => !state(w.vi).secure)
+  const cards: WordCard[] = []
+  for (let i = 0; i < open.length; i += 4) {
+    const group = open.slice(i, i + 4)
+    cards.push(...group.filter((w) => !state(w.vi).seen).map((w): WordCard => ({ vi: w.vi, stage: 'meet' })))
+    cards.push(...shuffle(group, rng).map((w): WordCard => ({ vi: w.vi, stage: 'know' })))
+    cards.push(...shuffle(group, rng).map((w): WordCard => ({ vi: w.vi, stage: 'write' })))
+  }
+  // Second recall for all of them, after everything else.
+  cards.push(...shuffle(open, rng).map((w): WordCard => ({ vi: w.vi, stage: 'write' })))
+  return cards
+}
+
+/** After an answer: a missed word comes back soon. */
+export function afterAnswer(queue: WordCard[], right: boolean, secure: boolean): WordCard[] {
+  const [now, ...rest] = queue
+  if (now.stage === 'meet') return rest
+  if (right) {
+    // Never leave a word behind that still needs a recall.
+    if (now.stage === 'write' && !secure && !rest.some((c) => c.vi === now.vi && c.stage === 'write')) return [...rest, now]
+    return rest
+  }
+  const again = [...rest]
+  again.splice(Math.min(3, again.length), 0, { vi: now.vi, stage: now.stage })
+  return again
+}
+
+// ---- Tones
+
+export interface ToneQuestion {
+  set: Word[]
+  answer: Word
+  voice: Voice
+}
+
+/** Words that differ only in tone. Sets that appear in several chapters are listed once. */
+export const TONE_SETS: Word[][] = CHAPTERS.flatMap((c) => c.tonePairs).filter((s, i, all) => all.findIndex((x) => x[0].vi === s[0].vi) === i)
+
+export function toneQuestions(sets: Word[][], n: number, rng: Rng = Math.random): ToneQuestion[] {
+  const all = sets.flatMap((set) => set.map((answer) => ({ set, answer })))
+  const out: { set: Word[]; answer: Word }[] = []
+  // Every set once before any set comes again.
+  while (out.length < n && all.length) for (const q of shuffle(all, rng)) if (out.length < n && !(out.length && out[out.length - 1].answer === q.answer)) out.push(q)
+  return out.map((q, i) => ({ ...q, set: shuffle(q.set, rng), voice: i % 2 ? 'f' : 'm' }))
+}
+
+/** Sets that hold both tones of a mix-up, reduced to these two. */
+export function setsForTones(key: string): Word[][] {
+  const two = tonesOf(key)
+  const both = TONE_SETS.map((s) => s.filter((w) => two.includes(toneOf(w.vi)))).filter((s) => new Set(s.map((w) => toneOf(w.vi))).size === 2)
+  return both.length ? both : TONE_SETS
+}
