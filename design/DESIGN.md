@@ -122,7 +122,8 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Auftrag klein, Aufgabe groß, Antwort, Urteil, Knopf.
 
-- **Richtig:** Die Antwort wird doppelt unterstrichen, der Ton läuft, nach 1,3 Sekunden geht es weiter.
+- **Richtig:** Die Antwort wird doppelt unterstrichen, und der Ton läuft. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
+- **Nur Wörter und Töne** gehen nach einer richtigen Antwort von selbst weiter, frühestens nach 1,3 Sekunden.
 - **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert, bei falscher Reihenfolge mit Pfeil. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch, danach bleibt ein Kästchen frei. Passt der Satz nur so in eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
 - Kästchen zählen nur den ersten Versuch. Fehler kommen am Ende noch einmal.

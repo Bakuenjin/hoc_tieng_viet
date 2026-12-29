@@ -13,7 +13,7 @@ import { tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
-import { Frame, useDigits, useEnter, useOnward } from './frame'
+import { Frame, useDigits, useEnter } from './frame'
 
 interface Props<T extends Exercise['type']> {
   exercise: Extract<Exercise, { type: T }>
@@ -44,9 +44,10 @@ const Right = ({ text }: { text: string }) => (
   </div>
 )
 
-const Reason = ({ children }: { children: string }) => (
-  <p className="text red said">
-    <Sign ok={false} />
+/** Why it is so. Also after a right answer: it may have been a guess. */
+const Reason = ({ children, ok = false }: { children: string; ok?: boolean }) => (
+  <p className={`text said ${ok ? '' : 'red'}`}>
+    <Sign ok={ok} />
     <Rich>{children}</Rich>
   </p>
 )
@@ -88,7 +89,6 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const [text, setText] = useState('')
   const [result, setResult] = useState<{ right: boolean; given: string; accents?: 'missing' | 'wrong' } | null>(null)
   const field = useRef<HTMLInputElement>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const given = typing ? text : chosen.map((i) => tiles[i]).join(' ')
 
   useEffect(() => {
@@ -102,11 +102,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
     if (result || !given.trim()) return
     const v = typing ? judge(given, acceptedBy(item)) : accepts(item, given) ? 'right' : 'wrong'
     setResult({ right: v === 'right' || v === 'plain', given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined })
-    sound.current = play(item.vi, item.voice)
+    void play(item.vi, item.voice)
   }
   const next = () => onDone({ right: !!result?.right, given: result?.given ?? '' })
   useEnter(result ? next : check)
-  useOnward(!!result?.right, sound, next)
 
   const switchInput = () => {
     update((p) => ({ ...p, settings: { ...p.settings, typing: !typing } }))
@@ -168,8 +167,13 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           )}
           <Right text={target} />
           {result.accents === 'missing' && <p className="small pencil g1">Compare the accents.</p>}
+          {result.right && item.gap && (
+            <div className="g1">
+              <Reason ok>{item.gap.why}</Reason>
+            </div>
+          )}
           <Echo item={item} />
-          {!result.right && <Remember topicId={topicId} />}
+          {!(result.right && item.gap) && <Remember topicId={topicId} />}
         </>
       ) : typing ? (
         <>
@@ -209,17 +213,15 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
   const at = item.gap!.at
   const answer = tokens(item.vi)[at]
   const [given, setGiven] = useState<string | null>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const right = given === answer
   const choose = (o: string) => {
     if (given !== null) return
     setGiven(o)
-    sound.current = play(item.vi, item.voice)
+    void play(item.vi, item.voice)
   }
   useDigits(options.length, (i) => choose(options[i]), given === null)
   const next = () => onDone({ right, given: given ?? '' })
   useEnter(given === null ? undefined : next)
-  useOnward(right, sound, next)
   const words: HandWord[] = wordsOf(item.vi).map((w, i) => (i === at ? { text: '', mark: 'gap' } : { text: w.shown }))
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
@@ -243,11 +245,9 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
         <p className="small pencil">Tap the word that fits.</p>
       ) : (
         <>
-          {!right && (
-            <div className="g1">
-              <Reason>{item.gap!.why}</Reason>
-            </div>
-          )}
+          <div className="g1">
+            <Reason ok={right}>{item.gap!.why}</Reason>
+          </div>
           <Echo item={item} />
         </>
       )}
@@ -259,17 +259,15 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   const words = useMemo(() => wordsOf(item.wrong!.vi), [item])
   const at = item.wrong!.at
   const [given, setGiven] = useState<number | null>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const right = given === at
   const choose = (i: number) => {
     if (given !== null) return
     setGiven(i)
-    sound.current = play(item.vi, item.voice)
+    void play(item.vi, item.voice)
   }
   useDigits(words.length, choose, given === null)
   const next = () => onDone({ right, given: given === null ? '' : words[given].token })
   useEnter(given === null ? undefined : next)
-  useOnward(right, sound, next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
       <p className="small pencil g1">{item.ask}</p>
@@ -282,14 +280,7 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
       ) : (
         <>
           <div className="g1">
-            {right ? (
-              <p className="text said">
-                <Sign ok />
-                <Rich>{item.wrong!.why}</Rich>
-              </p>
-            ) : (
-              <Reason>{item.wrong!.why}</Reason>
-            )}
+            <Reason ok={right}>{item.wrong!.why}</Reason>
           </div>
           <Right text={item.vi} />
           <Echo item={item} />
@@ -327,12 +318,10 @@ function Choices({ options, answer, onAnswer, given }: { options: string[]; answ
 
 function Who({ exercise: { item, options }, close, done, total, onDone }: Props<'who'>) {
   const [given, setGiven] = useState<string | null>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const right = given === item.who
   useEffect(() => void play(item.vi, item.voice), [item])
   const next = () => onDone({ right, given: given ?? '' })
   useEnter(given === null ? undefined : next)
-  useOnward(right, sound, next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
       <p className="small pencil g1">Listen</p>
@@ -354,7 +343,7 @@ function Who({ exercise: { item, options }, close, done, total, onDone }: Props<
         given={given}
         onAnswer={(o) => {
           setGiven(o)
-          sound.current = play(item.vi, item.voice)
+          void play(item.vi, item.voice)
         }}
       />
       {given !== null && <Echo item={item} />}
@@ -365,13 +354,11 @@ function Who({ exercise: { item, options }, close, done, total, onDone }: Props<
 function Family({ exercise: { node, ask, options }, close, done, total, onDone }: Props<'family'>) {
   const answer = ask === 'them' ? node.vi : node.self
   const [given, setGiven] = useState<string | null>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const right = given === answer
   const choose = (o: string) => given === null && setGiven(o)
   useDigits(options.length, (i) => choose(options[i]), given === null)
   const next = () => onDone({ right, given: given ?? '' })
   useEnter(given === null ? undefined : next)
-  useOnward(right, sound, next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
       <p className="small pencil g1">{ask === 'them' ? 'The marked person' : 'You talk to the marked person'}</p>
@@ -382,9 +369,9 @@ function Family({ exercise: { node, ask, options }, close, done, total, onDone }
           <HandBox key={o} text={o} w={4} onClick={() => choose(o)} state={given === null ? undefined : o === answer ? 'ok' : o === given ? 'no' : 'off'} />
         ))}
       </div>
-      {given !== null && !right && (
+      {given !== null && (
         <div className="g1">
-          <Reason>{`This is **${node.vi}**, and you are **${node.self}**.`}</Reason>
+          <Reason ok={right}>{`This is **${node.vi}**, and you are **${node.self}**.`}</Reason>
         </div>
       )}
     </Frame>
@@ -426,14 +413,7 @@ export function Question({ close, done, total, question, options, answer, why, o
       <Choices options={options} answer={options[answer]} given={given} onAnswer={setGiven} />
       {given !== null && (
         <div className="g1">
-          {right ? (
-            <p className="text said">
-              <Sign ok />
-              <Rich>{why}</Rich>
-            </p>
-          ) : (
-            <Reason>{why}</Reason>
-          )}
+          <Reason ok={right}>{why}</Reason>
         </div>
       )}
     </Frame>

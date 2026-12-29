@@ -135,7 +135,7 @@ sheet("R8-Uebungen", "Übungen", "Jede Übung hat denselben Aufbau. Wer eine ken
         ("Kopf", "Schließen und Kästchen. Jede Aufgabe malt eins aus, Wiederholungen zählen nicht."), ("Auftrag", "Klein, in Bleistift. Situation oder was zu tun ist."), ("Aufgabe", "Der englische Satz, 2 hoch. Bei Wörtern als Titel."),
         ("Antwort", "Schreiblinie, Kästen oder Wortzettel. Nur eine Art pro Aufgabe."), ("Urteil", "Zeichen im Rand plus ein Satz mit dem Grund. Nie nur „falsch“."), ("Knopf", "Unten, volle Breite. Erst Check, danach Continue.")]))
     + t(25, 23, 25, "Nach der Antwort", "head", tag="h2") + rule(26, 23, 25)
-    + icon(27, 23, "right") + t(27, 25, 23, "Richtig: doppelt unterstrichen, Ton läuft, nach 1,3 Sekunden geht es weiter.") + icon(29, 23, "wrong", "red") + t(29, 25, 23, "Falsch: Deine Antwort bleibt stehen und wird rot korrigiert. Darunter steht der richtige Satz. Weiter geht es erst mit Continue.", rows=3))
+    + icon(27, 23, "right") + t(27, 25, 23, "Richtig: doppelt unterstrichen, Ton läuft, der Grund steht dabei.") + icon(29, 23, "wrong", "red") + t(29, 25, 23, "Falsch: Deine Antwort bleibt stehen und wird rot korrigiert. Darunter steht der richtige Satz. Weiter geht es erst mit Continue.", rows=3))
 
 # 9 Zettel
 def rem(x, y, w, turn=1.2): return glued(x, y, w, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', turn, "note", "", True)

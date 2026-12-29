@@ -53,7 +53,7 @@ export function useDigits(count: number, choose: (i: number) => void, on: boolea
 
 const PAUSE = 1300
 
-/** After a right answer: on once the sound is over, but never too fast to read. */
+/** Words and tones only, after a right answer: on once the sound is over, but never too fast to read. */
 export function useOnward(right: boolean, sound: React.RefObject<Promise<void> | null>, next: () => void) {
   const ref = useRef(next)
   ref.current = next
