@@ -12,7 +12,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'],
         navigateFallbackDenylist: [/licenses\.txt$/],
         maximumFileSizeToCacheInBytes: 6_000_000,
-        runtimeCaching: [{ urlPattern: /\/audio\/[0-9a-f]+\.mp3/, handler: 'CacheFirst', options: { cacheName: 'recordings', cacheableResponse: { statuses: [200] } } }],
+        runtimeCaching: [{ urlPattern: /\/audio\/[0-9a-f]+\.mp3/, handler: 'CacheFirst', options: { cacheName: 'recordings', rangeRequests: true, cacheableResponse: { statuses: [200] } } }],
       },
       manifest: {
         name: 'Học tiếng Việt',
