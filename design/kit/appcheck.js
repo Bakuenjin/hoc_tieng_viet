@@ -55,7 +55,12 @@ window.appcheck = async (route, width, height = 844) => {
       const v = [r.left - o.left, r.top - o.top, r.width, r.height].map(near)
       if (Math.max(...v) > 1.2) bad.push(`${route} @${width} [${b.textContent.trim().slice(0, 20)}]: box ${[r.left - o.left, r.top - o.top, r.width, r.height].map((x) => (x / 24).toFixed(2)).join(' ')}`)
     }
-    if (near(page.offsetHeight) > 1) bad.push(`${route} @${width}: page is ${(page.offsetHeight / 24).toFixed(2)} boxes high`)
+    // On a phone the paper goes on under the tabs. What shows above them has to be whole boxes, and nothing may come after the paper.
+    const under = width < 800 ? page.ownerDocument.querySelector('.tabs').getBoundingClientRect().height : 0
+    const high = page.getBoundingClientRect().height - under
+    if (near(high) > 1) bad.push(`${route} @${width}: page is ${(high / 24).toFixed(2)} boxes high`)
+    const rest = page.ownerDocument.documentElement.scrollHeight - page.getBoundingClientRect().bottom - page.ownerDocument.defaultView.scrollY
+    if (under && Math.abs(rest) > 1) bad.push(`${route} @${width}: ${rest.toFixed(1)} px after the end of the page`)
     if (page.scrollWidth > page.clientWidth + 1) bad.push(`${route} @${width}: page is ${page.scrollWidth - page.clientWidth} px too wide`)
   }
   f.remove()

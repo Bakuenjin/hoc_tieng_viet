@@ -169,8 +169,7 @@ screen("H-Practise", "Practise", "repeat", lambda: t(1, 2, 13, "Practise", "titl
     + tap(20, 2, "fix", "Corrections", "H-Fixes") + t(20, 4, 11, link("See the corrections", "H-Fixes")) + t(23, 2, 13, "Anything you have finished", "head", tag="h2") + rule(24, 2, 13) + entry(25, "Mixed sentences", "From what you have finished", "mix", "pink", "H-Practise") + entry(28, "All six tones", "12 words to hear", "listen", "blue", "H-Practise"))
 
 screen("H-LookUp", "Look up", "search", lambda: t(1, 2, 13, "Look up", "title", tag="h1") + lines(4, 2, 13) + t(7, 2, 13, "Your words, in English or Vietnamese", "small", color="pencil")
-    + entry(10, "My words", "22 learned", "words", "yellow", "H-LookUp") + entry(13, "My grammar", "1 topic finished", "grammar", "pink", "H-LookUp") + entry(16, "My texts", "After three lessons", "reading", "green", "H-LookUp") + entry(19, "Six tones", "And letters that surprise", "tones", "blue", "H-Tones") + entry(22, "Family tree", "Who is called what", "family", "blue", "H-Family")
-    + tap(27, 2, "settings", "Settings", "H-LookUp") + t(27, 4, 11, link("Settings", "H-LookUp")))
+    + entry(10, "My words", "22 learned", "words", "yellow", "H-LookUp") + entry(13, "My grammar", "1 topic finished", "grammar", "pink", "H-LookUp") + entry(16, "My texts", "After three lessons", "reading", "green", "H-LookUp") + entry(19, "Six tones", "And letters that surprise", "tones", "blue", "H-Tones") + entry(22, "Family tree", "Who is called what", "family", "blue", "H-Family"))
 
 # ---------- Learning words
 
@@ -263,12 +262,12 @@ screen("H-Result", "Test result", "today", lambda: t(1, 2, 13, "Test: Meeting th
     + button(29, 2, 8, "Back to your path", "H-Start") + button(29, 11, 4, "Again", "H-Exercise", "", "second"))
 def check(r, col, w, text, on, name=""):
     return drawn(r, col, 1, 1) + (icon(r, col, "right") if on else "") + t(r, col+1, w-1, text, extra="padding-left:8px;white-space:nowrap;") + at(r, col, 1, w, "", "border:0;background:none;z-index:1", "button", f'type="button" role="checkbox" aria-checked="{"true" if on else "false"}" aria-label="{name}{text}" data-ink="box" ')
-screen("H-Settings", "Settings", "search", lambda: tap(1, 2, "back", "Back", "H-Start") + t(1, 4, 9, "Look up", "small", color="pencil") + t(2, 2, 13, "Settings", "title", tag="h1")
-    + t(6, 2, 13, "Speech", "head", tag="h2") + rule(7, 2, 13) + check(8, 2, 4, "Slow", False, "Speech: ") + check(8, 6, 4, "Calm", True, "Speech: ") + check(8, 10, 4, "Natural", False, "Speech: ")
-    + t(11, 2, 13, "Sounds", "head", tag="h2") + rule(12, 2, 13) + check(13, 2, 8, "Pen and paper", True)
-    + t(16, 2, 13, "Paper", "head", tag="h2") + rule(17, 2, 13) + check(18, 2, 4, "Auto", True, "Paper: ") + check(18, 6, 4, "White", False, "Paper: ") + check(18, 10, 4, "Dark", False, "Paper: ")
-    + t(21, 2, 13, "Your progress", "head", tag="h2") + rule(22, 2, 13) + t(22, 2, 13, "Stored on this device only.", "small", color="pencil") + button(24, 2, 6, "Save a file", "", "", "second") + button(24, 9, 6, "Load a file", "", "", "second"))
+screen("H-Settings", "Settings", "settings", lambda: t(1, 2, 13, "Settings", "title", tag="h1")
+    + t(5, 2, 13, "Speech", "head", tag="h2") + rule(6, 2, 13) + check(7, 2, 4, "Slow", False, "Speech: ") + check(7, 6, 4, "Calm", True, "Speech: ") + check(7, 10, 4, "Natural", False, "Speech: ")
+    + t(10, 2, 13, "Sounds", "head", tag="h2") + rule(11, 2, 13) + check(12, 2, 8, "Pen and paper", True)
+    + t(15, 2, 13, "Paper", "head", tag="h2") + rule(16, 2, 13) + check(17, 2, 4, "Auto", True, "Paper: ") + check(17, 6, 4, "White", False, "Paper: ") + check(17, 10, 4, "Dark", False, "Paper: ")
+    + t(20, 2, 13, "Your progress", "head", tag="h2") + rule(21, 2, 13) + t(21, 2, 13, "Stored on this device only.", "small", color="pencil") + button(23, 2, 6, "Save a file", "", "", "second") + button(23, 9, 6, "Load a file", "", "", "second"))
 def confirm():
     return (start() + at(0, 0, 32, 17, "", f'background:{c("cover")};opacity:.55;z-index:2', "div", 'aria-hidden="true" ')
         + dialog(36, 250, "Start over?", "This deletes all progress on this device. It cannot be undone.", "Keep it", "Delete"))
-screen("H-Confirm", "A question before deleting", "search", confirm)
+screen("H-Confirm", "A question before deleting", "settings", confirm)

@@ -122,11 +122,12 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 ## 8. Navigation (Blatt 5 und 11)
 
-- Handy: drei Registerlaschen unten, mit Icon und Wort. **Learn** ist der Weg nach vorn, **Practise** alles Gelernte, **Look up** zum Nachschlagen. Die offene Lasche ist aus Papier, länger und halbfett.
+- Handy: vier Registerlaschen unten, mit Icon und Wort. **Learn** ist der Weg nach vorn, **Practise** alles Gelernte, **Look up** zum Nachschlagen. **Settings** ist grau, weil es zu keinem Bereich gehört. Die offene Lasche ist aus Papier, länger und halbfett.
 - Ab 800 px: dieselben Laschen links, waagerecht lesbar. Es liegt immer genau eine Seite offen, auch auf breiten Bildschirmen. Eine zweite mit der Übersicht gab es bis 29.12.2026. Sie wiederholte nur die Laschen und stellte in Übungen einen zweiten großen Knopf daneben.
-- **Settings** ist am Computer eine eigene Lasche ganz unten und gehört zu keinem Bereich. Offen ist sie aus Papier wie die anderen. Am Handy steht sie am Ende von Look up.
+- **Settings** ist am Computer eine eigene Lasche ganz unten und gehört zu keinem Bereich. Offen ist sie aus Papier wie die anderen.
 - **Learn** öffnet immer das Kapitel, in dem man gerade ist. Der Pfeil darüber führt zu **All chapters**. Von Kapitel zu Kapitel geht es nur über diese Übersicht, nicht über Links am Anfang oder Ende eines Kapitels.
-- Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Übungen haben ein Kreuz statt des Pfeils.
+- Am Handy geht das Papier unter den Laschen weiter. Über das Ende hinaus lässt sich die Seite nicht ziehen, sonst löst sie sich von ihnen.
+- Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Beides zusammen ist eine Fläche zum Antippen, zwei Kästchen hoch. Übungen haben ein Kreuz statt des Pfeils.
 
 ## 9. Zeilen und Listen (Blatt 7)
 
@@ -253,6 +254,7 @@ Fragen, die jedes Element besteht:
 | Verstehen, Antworten, Zahlen, Gespräch, Tafeln „Mean“ bis „Talked“ | gebaut | 29.12.2026 |
 | Eine Seite statt zwei auf breiten Bildschirmen, breiterer Rand | gebaut | 29.12.2026 |
 | Bedruckter Umschlag (Blatt 13) | gebaut | 29.12.2026 |
+| Settings als vierte Lasche am Handy, Papier unter den Laschen, Pfeil zurück mit Text (Blatt 5) | gebaut | 30.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

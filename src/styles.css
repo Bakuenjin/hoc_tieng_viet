@@ -7,7 +7,8 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--cover); }
+/* Pulled further than it goes, a page would come off the tabs. */
+html { -webkit-text-size-adjust: 100%; background: var(--cover); overscroll-behavior: none; }
 body { margin: 0; font: 400 1rem/var(--k) var(--print); color: var(--text); background: var(--cover); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font: inherit; }
 ul, ol { list-style: none; }
@@ -57,9 +58,9 @@ input { font: inherit; color: inherit; }
   position: relative;
   overflow-x: clip;
   width: 100%;
-  min-height: calc(100dvh - var(--nav));
-  margin-bottom: var(--nav);
-  padding: var(--k) var(--after) calc(2 * var(--k)) var(--before);
+  /* The paper goes on under the tabs. As a margin, Safari leaves that space out of the page and the last lines stay under them. */
+  min-height: 100dvh;
+  padding: var(--k) var(--after) calc(2 * var(--k) + var(--nav)) var(--before);
   background-color: var(--paper);
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: var(--k) var(--k);
@@ -89,7 +90,8 @@ input { font: inherit; color: inherit; }
 .tabs a[aria-current] { height: 4.25rem; background: var(--paper); color: var(--text); font-weight: 600; }
 .tabs .icon { stroke: var(--ink-on-marker); }
 .tabs a[aria-current] .icon { stroke: var(--ink); }
-.tabs .more, .tabs .cover-label { display: none; }
+.tabs .cover-label { display: none; }
+.tabs .more { display: contents; }
 
 /* ---- Buttons */
 .button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: calc(2 * var(--k)); padding: 0 10px; border-radius: 4px; font-weight: 500; text-align: center; vertical-align: top; }
@@ -129,7 +131,9 @@ input { font: inherit; color: inherit; }
 .tickbox { position: relative; width: var(--k); height: var(--k); color: var(--ink); }
 .checks { display: flex; flex-wrap: wrap; }
 
-.back { display: flex; gap: var(--k); height: var(--k); }
+/* Arrow and words are one thing to tap. */
+.back { position: relative; display: flex; gap: var(--k); width: fit-content; height: var(--k); color: var(--ink); }
+.back::after { content: ''; position: absolute; inset: calc(var(--k) / -2); }
 
 /* ---- Lists */
 .ruled { position: relative; top: 0; }
@@ -355,6 +359,9 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 .line .tap.margin { top: var(--k); }
 .line.playing .small { color: var(--ink); font-weight: 600; }
 .word { font: inherit; color: inherit; padding: 0; }
+/* A small link on a line of its own gets more height to tap. Words in a text cannot, the next line is too close. */
+.small > .link { position: relative; }
+.small > .link::after { content: ''; position: absolute; inset: calc(var(--k) / -2) 0; }
 .word.on { padding: 0 3px; margin: 0 -3px; border-radius: 3px; color: var(--on-marker); background: linear-gradient(var(--yellow), var(--yellow)) no-repeat var(--marker-fit); }
 
 /* ---- Computer: tabs on the left, one page with wider margins */
@@ -375,11 +382,11 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
   .tabs .more a[aria-current] { margin-left: 0.75rem; padding-left: 1rem; border-radius: 10px 0 0 10px; background: var(--paper); color: var(--text); }
   /* Not stretched to the window: a page ends with a whole box. */
   .pages { display: flex; align-self: start; padding: var(--k) var(--k) var(--k) 0; }
-  .sheet { --after: calc(3 * var(--k)); flex: none; width: calc(26 * var(--k)); width: round(down, min(100%, 26 * var(--k)), var(--k)); min-height: calc(20 * var(--k)); min-height: round(down, calc(100dvh - 2 * var(--k)), var(--k)); margin-bottom: 0; }
+  .sheet { --after: calc(3 * var(--k)); flex: none; width: calc(26 * var(--k)); width: round(down, min(100%, 26 * var(--k)), var(--k)); min-height: calc(20 * var(--k)); min-height: round(down, calc(100dvh - 2 * var(--k)), var(--k)); padding-bottom: calc(2 * var(--k)); }
   .run .col { min-height: round(down, calc(100dvh - 5 * var(--k)), var(--k)); }
   .run .foot { bottom: 0; }
   .run .foot .button.main { width: calc(9 * var(--k)); }
-  .labelplace, .narrow { display: none; }
+  .labelplace { display: none; }
 }
 
 @media (prefers-contrast: more) { .app::before { display: none; } }

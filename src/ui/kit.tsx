@@ -155,11 +155,11 @@ export const Check = ({ on, children, onClick, radio, w }: { on: boolean; childr
 
 // ---- Page parts
 
-export const Back = ({ href, children }: { href: string; children: ReactNode }) => (
-  <p className="back">
-    <Tap icon="back" label="Back" href={href} />
+export const Back = ({ href, children }: { href: string; children: string }) => (
+  <a className="back" href={href} aria-label={`Back to ${children}`}>
+    <Icon name="back" />
     <span className="small pencil">{children}</span>
-  </p>
+  </a>
 )
 
 export const Title = ({ children, sub, as: Tag = 'h1' }: { children: ReactNode; sub?: ReactNode; as?: 'h1' | 'h2' }) => (

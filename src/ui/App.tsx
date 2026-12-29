@@ -18,7 +18,6 @@ import { TextPage } from './Reading'
 import { FixRun, GrammarRun, MixedRun, RefreshRun, TestRun, ToneRun, WordRun } from './run/runs'
 import { StoryRun } from './run/story'
 import { TalkRun } from './run/talk'
-import { useSide } from './fit'
 import { SettingsPage } from './Settings'
 import { PairsPage, TonesPage } from './Tones'
 import { PackPage, WordPage } from './Words'
@@ -113,7 +112,6 @@ export function App() {
   const hash = useHash()
   const ready = useReady()
   const canSave = useCanSave()
-  const wide = useSide()
   const { theme } = useProgress().settings
 
   useEffect(() => {
@@ -133,8 +131,6 @@ export function App() {
 
   if (!ready) return null
   const v = view(hash)
-  // On a phone there is no tab for the settings. They lie in Look up.
-  const tab = v.tab === 'settings' && !wide ? 'look' : v.tab
   return (
     <div className="app">
       <nav className="tabs" aria-label="Main">
@@ -142,13 +138,13 @@ export function App() {
           <Label />
         </a>
         {TABS.map((t) => (
-          <a key={t.id} className={t.color} href={t.href} aria-current={t.id === tab ? 'page' : undefined}>
+          <a key={t.id} className={t.color} href={t.href} aria-current={t.id === v.tab ? 'page' : undefined}>
             <Icon name={t.icon} />
             {t.label}
           </a>
         ))}
         <span className="more">
-          <a href="#/settings" aria-current={tab === 'settings' ? 'page' : undefined}>
+          <a href="#/settings" aria-current={v.tab === 'settings' ? 'page' : undefined}>
             <Icon name="settings" />
             Settings
           </a>

@@ -46,11 +46,6 @@ export function LookUp() {
             <Row href="#/tones" name="Six tones" state="And letters that surprise" lead={<Patch icon="tones" color="blue" />} />
             <Row href="#/family" name="Family tree" state="Who is called what" lead={<Patch icon="family" color="blue" />} />
           </ul>
-          <div className="g2 narrow">
-            <LinkRow icon="settings" href="#/settings">
-              Settings
-            </LinkRow>
-          </div>
         </>
       )}
     </>

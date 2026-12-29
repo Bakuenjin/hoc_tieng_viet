@@ -3,7 +3,7 @@ import { play } from '../lib/audio'
 import { emptyProgress, readProgress, type Progress, type Settings } from '../lib/progress'
 import { sound } from '../lib/sounds'
 import { current, update, useProgress } from '../lib/store'
-import { Back, Button, Check, Dialog, LinkRow, Message, Section, Title } from './kit'
+import { Button, Check, Dialog, LinkRow, Message, Section, Title } from './kit'
 
 const SPEEDS = [
   { value: 0.7, label: 'Slow' },
@@ -30,9 +30,6 @@ export function SettingsPage() {
   const set = (change: Partial<Settings>) => update((q) => ({ ...q, settings: { ...q.settings, ...change } }))
   return (
     <>
-      <div className="narrow">
-        <Back href="#/look">Look up</Back>
-      </div>
       <Title>Settings</Title>
       <Section title="Speech">
         <div className="checks g1" role="radiogroup" aria-label="Speech">

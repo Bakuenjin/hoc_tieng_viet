@@ -184,9 +184,11 @@ def slip(text, x, y, turn=0, color=None): return f'<button type="button" lang="v
 LABEL = lambda x, y, w=212, turn=-1.5: f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:84px;box-sizing:border-box;background:{c("label")};border:2px solid {LIGHT["ink"]};outline:1px solid {LIGHT["ink"]};outline-offset:-7px;border-radius:12px;box-shadow:{c("shadow")};transform:rotate({turn}deg);display:grid;place-items:center"><span lang="vi" style="{HANDF};font-size:29px;line-height:60px;color:{LIGHT["ink"]}">Tiếng Việt</span></div>'
 
 NAV = [("today", "Learn", "H-Start", "yellow"), ("repeat", "Practise", "H-Practise", "blue"), ("search", "Look up", "H-LookUp", "green")]
+# On a phone the settings are the fourth tab. Grey, because they belong to no area.
+PHONE = NAV + [("settings", "Settings", "H-Settings", "grey")]
 def bottomnav(active):
     out = ""
-    for ic, name, href, col in NAV:
+    for ic, name, href, col in PHONE:
         on = ic == active
         out += f'<a href="{href}.dc.html"{" aria-current=page".replace("page", chr(34)+"page"+chr(34)) if on else ""} style="width:70px;height:{68 if on else 58}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:0 0 10px 10px;background:{c("paper") if on else c(col)};color:{c("tab" if on else "flag")};{LEX};font-size:12px;line-height:16px;font-weight:{600 if on else 400};text-decoration:none">{svg(ic, 24, "tab" if on else "flag")}{name}</a>'
     return f'<nav aria-label="Main" style="position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;justify-content:center;gap:4px;background:{c("cover")}">{out}</nav>'

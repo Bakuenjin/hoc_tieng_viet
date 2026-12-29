@@ -50,17 +50,6 @@ export const boxes = (text: string, style: keyof typeof STYLES, air = 6): number
 
 export const k = (n: number) => `calc(${n} * var(--k))`
 
-const query = (q: string) => {
-  const m = matchMedia(q)
-  return (f: () => void) => {
-    m.addEventListener('change', f)
-    return () => m.removeEventListener('change', f)
-  }
-}
-const side = query('(min-width: 800px)')
-/** The tabs stand on the left, with the settings below them. */
-export const useSide = () => useSyncExternalStore(side, () => matchMedia('(min-width: 800px)').matches)
-
 /** Content columns of the page an element sits on. */
 export function useCols(el: React.RefObject<HTMLElement | null>): number {
   const [cols, setCols] = useState(13)
