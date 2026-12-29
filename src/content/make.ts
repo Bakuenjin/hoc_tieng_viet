@@ -43,6 +43,7 @@ export interface Draft {
   who?: string
   reply?: Reply
   digits?: string
+  alsoMeans?: string[]
 }
 
 /** Finds "word" or "word#2". Returns -1 if it is not there. */

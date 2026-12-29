@@ -55,6 +55,8 @@ export interface Item extends Sentence {
   who?: string
   /** What was said before, and two answers that do not fit it. */
   reply?: Reply
+  /** Other English in the lesson that this sentence could mean as well. It is never offered as a wrong choice. */
+  alsoMeans?: string[]
   /** The number, price or time in it, in digits: '25000', '7:30'. */
   digits?: string
 }

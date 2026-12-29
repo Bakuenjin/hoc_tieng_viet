@@ -142,7 +142,7 @@ export function otherMeanings(item: Item, r: Round, n: number, rng: Rng): string
   const near = shuffle(r.pattern.items, rng)
     .filter((o) => {
       const theirs = gist(o.en)
-      if (seen.has(o.en) || within(mine, theirs) || within(theirs, mine)) return false
+      if (seen.has(o.en) || item.alsoMeans?.includes(o.en) || within(mine, theirs) || within(theirs, mine)) return false
       return !!seen.add(o.en)
     })
     .map((o) => ({ en: o.en, score: [...gist(o.en)].filter((w) => mine.has(w)).length + (o.en.at(-1) === item.en.at(-1) ? 1.5 : 0) - Math.abs(o.en.length - item.en.length) / 25 }))

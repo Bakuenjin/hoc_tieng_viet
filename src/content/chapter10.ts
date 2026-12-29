@@ -831,7 +831,7 @@ const now: Draft[] = [
     alt: ['Anh sắp {về|về nhà|về đến nhà|về đến nơi} [rồi] [nhé].', 'Anh sắp về [nhà] rồi {em|em nhé|nhé em|em ạ|đây}.', 'Anh {sắp về|về ngay} đây.'],
     gaps: [{ word: 'sắp', or: ['vẫn', 'là'], why: '**sắp** says that it will happen soon.' }, { word: 'về', or: ['dậy', 'đợi'], why: 'To come home is **về**.' }],
     wrongs: [{ vi: 'Anh về sắp rồi.', word: 'sắp', also: ['về'], why: SOON }, { vi: 'Anh rồi sắp về.', word: 'rồi', why: 'With **sắp**, **rồi** comes at the end.' }],
-    reply: { to: { vi: 'Bao giờ anh về?', en: 'When are you coming home?', voice: 'f' }, not: ['Anh về hôm qua.', 'Anh vừa ăn xong.'], why: '**Bao giờ** at the start asks about the future.' },
+    reply: { to: { vi: 'Bao giờ anh về?', en: 'When are you coming home?', voice: 'f' }, not: ['Anh không biết nấu cơm.', 'Anh vừa ăn xong.'], why: '**Bao giờ anh về?** asks when you are coming home.' },
   },
   {
     vi: 'Phim sắp bắt đầu rồi!',

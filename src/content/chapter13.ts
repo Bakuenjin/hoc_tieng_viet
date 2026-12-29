@@ -965,7 +965,7 @@ const reasons: Draft[] = [
       { word: 'bảy', or: ['tám', 'một'], why: 'Saturday is **thứ bảy**. There is no day called **thứ tám**.' },
     ],
     wrongs: [swapped('Bảy thứ hoặc chủ nhật em rảnh.', 'bảy', 'thứ', '**thứ** comes before the number: **thứ bảy**.'), { vi: 'Thứ bảy chủ nhật hoặc em rảnh.', word: 'hoặc', why: '**hoặc** stands between the two days.' }],
-    reply: { to: { vi: 'Bao giờ em rảnh?', en: 'When are you free?', voice: 'f' }, not: ['Hôm nay là thứ bảy.', 'Em ăn trưa ở nhà hàng.'], why: '**Bao giờ?** at the start asks when it will be.' },
+    reply: { to: { vi: 'Bao giờ em rảnh?', en: 'When are you free?', voice: 'f' }, not: ['Hôm nay là thứ bảy.', 'Em ăn trưa ở nhà hàng.'], why: '**Bao giờ em rảnh?** asks when you are free.' },
   },
   {
     vi: 'Em đi xe máy hay là xe buýt?',

@@ -4,7 +4,7 @@ import { CHAPTERS, ROUNDS, vocabularyUpTo } from '../src/content/index'
 import { SELVES } from '../src/content/people'
 import type { Item } from '../src/content/types'
 import { seeded } from '../src/lib/random'
-import { accepts, afterAnswer, askingFor, drillSession, drillsOf, gapCue, gapsOf, mistakesOf, mixSession, reviewSession, spellingOptions, spoiledBy, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
+import { accepts, afterAnswer, askingFor, drillSession, drillsOf, gapCue, gapsOf, mistakesOf, mixSession, otherMeanings, reviewSession, spellingOptions, spoiledBy, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
 import { normalize, plain, tokens } from '../src/lib/vi'
 
 const sentences = (e: Exercise[]) => e.flatMap((x) => (x.type === 'family' ? [] : [x.item.vi]))
@@ -174,4 +174,11 @@ test('mixed practice reaches back: many topics, the shaky ones for sure, several
   }
   assert.equal(reviewSession(ROUNDS.slice(0, 1), () => [], undefined, seeded(1)).length, 10)
   assert.deepEqual(reviewSession([], () => []), [])
+})
+
+test('what a sentence could mean as well is never a wrong choice', () => {
+  const r = ROUNDS.find((x) => x.id === 'c9r3')!
+  const i = r.pattern.items.find((x) => x.vi === 'Bao giờ anh về?')!
+  assert.ok(r.pattern.items.some((x) => i.alsoMeans!.includes(x.en)))
+  for (let s = 0; s < 60; s++) assert.ok(!otherMeanings(i, r, 2, seeded(s)).some((en) => i.alsoMeans!.includes(en)))
 })

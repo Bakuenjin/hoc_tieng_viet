@@ -659,7 +659,6 @@ const days: Draft[] = [
 
 const DATE_NUMBER = 'In a date **ngày** stands before the number: **ngày hai mươi**.'
 const MONTH_NUMBER = '**tháng** stands before its number: **tháng mười**.'
-const SOON = 'At the start, **bao giờ** asks about the future.'
 const WILL = '**sẽ** stands before the verb.'
 
 const dates: Draft[] = [
@@ -849,12 +848,13 @@ const dates: Draft[] = [
   {
     vi: 'Bao giờ anh về?',
     en: 'When are you coming home?',
+    alsoMeans: ['When did you get back?'],
     voice: 'f',
     ask: 'Your husband has been away for work since Monday. You phone him.',
     casual: true,
     alt: ['{Bao giờ|Khi nào|Hôm nào} [thì] anh {|sẽ|mới} về [nhà]?', '{Ngày nào|Thứ mấy} anh [sẽ] về [nhà]?', 'Anh [sẽ] về [nhà] {khi nào|hôm nào|ngày nào}?', 'Anh sẽ về [nhà] bao giờ?', 'Anh {bao giờ|khi nào} {|thì|mới} về?'],
     gaps: [{ word: 'bao giờ', or: ['bao nhiêu', 'thế nào'], why: '**bao giờ** asks when.' }, { word: 'về', or: ['sinh', 'dạy'], why: 'To come home is **về**.' }],
-    wrongs: [{ vi: 'Anh về bao giờ?', word: 'bao giờ', why: `${SOON} At the end it would ask when he came.` }, { vi: 'Bao nhiêu anh về?', word: 'bao nhiêu', why: '**bao nhiêu** asks how many or how much. When is **bao giờ**.' }],
+    wrongs: [{ vi: 'Anh về bao giờ?', word: 'bao giờ', why: 'He is not back yet, so **bao giờ** comes first. At the end it asks when he came.' }, { vi: 'Bao nhiêu anh về?', word: 'bao nhiêu', why: '**bao nhiêu** asks how many or how much. When is **bao giờ**.' }],
   },
   {
     vi: 'Chị về bao giờ?',
@@ -862,9 +862,9 @@ const dates: Draft[] = [
     voice: 'm',
     ask: 'Lan, a little older than you, was in Germany for a month. Now she suddenly stands at your door.',
     casual: true,
-    alt: ['Chị [đã] về {|từ} {bao giờ|khi nào|hôm nào|ngày nào|hồi nào} [thế]?', 'Chị về {bao giờ|khi nào|hôm nào} đấy?', 'Chị về {đây|Việt Nam} {|từ} {bao giờ|khi nào|hôm nào} [thế]?'],
+    alt: ['{Bao giờ|Khi nào|Hôm nào} chị [đã] về [đây] [thế]?', 'Chị [đã] về {|từ} {bao giờ|khi nào|hôm nào|ngày nào|hồi nào} [thế]?', 'Chị về {bao giờ|khi nào|hôm nào} đấy?', 'Chị về {đây|Việt Nam} {|từ} {bao giờ|khi nào|hôm nào} [thế]?'],
     gaps: [{ word: 'chị', or: ['em', 'cô'], why: 'Lan is a little older than you, so she is **chị**.', by: 'ask' }, { word: 'bao giờ', or: ['bao nhiêu', 'thế nào'], why: '**bao giờ** asks when. At the end it asks about the past.' }],
-    wrongs: [{ vi: 'Bao giờ chị về?', word: 'bao giờ', why: 'She is back already, so **bao giờ** comes at the end. At the start it asks about the future.' }, { vi: 'Chị về bao nhiêu?', word: 'bao nhiêu', why: '**bao nhiêu** asks for a number, **bao giờ** for the time.' }],
+    wrongs: [{ vi: 'Chị sẽ về bao giờ?', word: 'sẽ', why: '**sẽ** is for what is still to come. She is back already.' }, { vi: 'Chị về bao nhiêu?', word: 'bao nhiêu', why: '**bao nhiêu** asks for a number, **bao giờ** for the time.' }],
     from: { vi: 'Chị về hôm qua.', task: 'Ask when it was.' },
   },
   {
@@ -1056,7 +1056,7 @@ export const chapter9: Chapter = {
         ],
         remember: 'First the day, then the month. Days one to ten take **mùng**: **mùng năm tháng tư**.',
         notes: [
-          '**Bao giờ anh về?** asks about the future: when are you coming? **Anh về bao giờ?** asks about the past: when did you come? With **về** and **đến** the place of **bao giờ** makes this difference.',
+          'With **về** and **đến**, the place of **bao giờ** matters. At the end it asks about the past: **Anh về bao giờ?**, when did you come? For the future it comes first: **Bao giờ anh về?** In front it can also ask about the past. Then the situation tells which one is meant.',
           '**đã** and **sẽ** are not tenses, and most sentences do without them. **đã** says that something has happened, **sẽ** that it will. When a time word is there, people usually leave them out: **Tuần sau em về**.',
           'From the eleventh on it is **ngày** and the number: **ngày hai mươi tháng mười một**. You can also say **ngày mùng năm**. Some people say and write mồng instead of **mùng**.',
           'Four is **tư** in **tháng tư**, April. In **mùng bốn**, the fourth, it stays **bốn**. For a year, the last two numbers are often enough: **năm chín mươi lăm**.',
