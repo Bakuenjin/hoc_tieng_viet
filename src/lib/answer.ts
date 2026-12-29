@@ -16,3 +16,9 @@ export function judge(input: string, accepted: string[]): Verdict {
   if (accepted.some((a) => plain(a) === plain(typed))) return hasMarks(typed) ? 'accents' : 'plain'
   return 'wrong'
 }
+
+/**
+ * Right letters without a single accent, so the accent still has to be asked.
+ * This includes words that have none: skipping the question would give that away.
+ */
+export const accentOpen = (input: string, word: string): boolean => !hasMarks(normalize(input)) && plain(input) === plain(word)

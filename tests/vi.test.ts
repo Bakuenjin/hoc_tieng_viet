@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { judge } from '../src/lib/answer'
+import { ALL_WORDS } from '../src/content/index'
+import { accentOpen, judge } from '../src/lib/answer'
 import { lookalikes, plain, tokens, toneOf, withTone } from '../src/lib/vi'
 
 test('reads the tone from the spelling', () => {
@@ -41,4 +42,11 @@ test('accepts answers typed without accents, but tells them apart', () => {
 test('keeps two-syllable words together', () => {
   assert.deepEqual(tokens('Cháu khỏe ạ, cảm ơn cậu.'), ['cháu', 'khỏe', 'ạ', 'cảm ơn', 'cậu'])
   assert.deepEqual(tokens('Mọi người đến rồi ạ.'), ['mọi người', 'đến', 'rồi', 'ạ'])
+})
+
+test('plain letters always lead to the accent question, also when the word has no accent', () => {
+  for (const w of ALL_WORDS) assert.ok(accentOpen(plain(w.vi), w.vi), w.vi)
+  assert.ok(!accentOpen('còn', 'con'))
+  assert.ok(!accentOpen('còn', 'còn'))
+  assert.ok(!accentOpen('ban', 'con'))
 })

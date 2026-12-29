@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { WORDS, wordVoice } from '../../content/index'
 import type { Voice, Word } from '../../content/types'
-import { judge } from '../../lib/answer'
+import { accentOpen, judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
 import { isSecure, markSeen, recall } from '../../lib/progress'
 import { afterAnswer, meaningOptions, spellingOptions, type WordCard } from '../../lib/session'
@@ -154,9 +154,8 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   }
   const check = () => {
     if (!text.trim()) return
-    const v = judge(text, [word.vi])
-    if (v === 'plain') setPhase('accent')
-    else finish(v === 'right', text.trim())
+    if (accentOpen(text, word.vi)) setPhase('accent')
+    else finish(judge(text, [word.vi]) === 'right', text.trim())
   }
   const choose = (i: number) => finish(options[i] === word.vi, options[i])
   useDigits(options.length, choose, phase === 'accent')
