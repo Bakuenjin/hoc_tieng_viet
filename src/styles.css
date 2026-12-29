@@ -152,8 +152,9 @@ p.hand { position: relative; display: flex; flex-wrap: wrap; min-height: calc(2 
 .w { position: relative; display: block; height: calc(2 * var(--k)); white-space: nowrap; font: inherit; color: inherit; }
 .w > span:not(.space) { position: relative; top: 0.8rem; }
 .space { position: absolute; }
-.writing { background: linear-gradient(to top, var(--ink) 1.5px, transparent 1.5px) 0 0 / 100% calc(2 * var(--k)), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% calc(var(--k) / 4); }
-.double::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 6px; border: solid var(--ink); border-width: 2px 0; transform-origin: left; }
+.writing { background: linear-gradient(to top, var(--staff) 2px, transparent 2px) 0 0 / 100% calc(2 * var(--k)), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% calc(var(--k) / 4); }
+/* Half a box down, so the lines never touch a dot below a letter. */
+.double::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% + 0.6875rem); height: 6px; border: solid var(--ink); border-width: 2px 0; transform-origin: left; }
 .witharrow { padding-top: var(--k); }
 .arrow { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .pen { position: absolute; left: -3px; right: 6px; width: calc(100% - 3px); top: 1.95rem; height: 0.6rem; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
@@ -163,8 +164,6 @@ p.hand { position: relative; display: flex; flex-wrap: wrap; min-height: calc(2 
 .w.gap { text-align: center; }
 .w.gap::before { content: ''; position: absolute; left: 0; right: -1px; top: calc(-1 * var(--k)); height: calc(3 * var(--k) + 1px); border: 2px dashed var(--ink); border-radius: 3px; }
 .hasgap { padding-top: var(--k); }
-.w.tappable::after { content: ''; position: absolute; left: 0; right: 0.6rem; bottom: -3px; height: 2px; background: var(--ink); }
-.wrongwords .w.tappable::after { background: none; }
 .hand-big { font: 300 2.875rem/calc(4 * var(--k)) var(--hand); color: var(--ink); height: calc(4 * var(--k)); white-space: nowrap; }
 .hand-big > span { position: relative; top: 1.6rem; }
 
@@ -216,9 +215,18 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .slip:nth-child(4n + 3) { transform: rotate(-0.8deg) translateY(-2px); }
 .slip:nth-child(4n) { transform: rotate(2deg) translateY(3px); }
 .slip:disabled { visibility: hidden; }
-.writeline { display: block; width: 100%; height: calc(2 * var(--k)); padding: 0; border: 0; border-radius: 0; background: none; appearance: none; font: 300 1.4375rem/1 var(--hand); color: var(--ink); caret-color: var(--ink); outline: none; }
-.writeline { padding-top: 1.05rem; }
-.writeline.print { font: 400 1.125rem/1 var(--print); color: var(--text); padding-top: 0.9rem; }
+.said:has(> .double) + .taps { margin-top: calc(2 * var(--k)); }
+.laid { display: flex; flex-wrap: wrap; column-gap: 7px; min-height: calc(2 * var(--k)); }
+.laid.online { background: linear-gradient(to top, var(--ink) 1.5px, transparent 1.5px) 0 0 / 100% calc(2 * var(--k)); }
+.laid .slip { position: relative; height: 2.5rem; min-height: 0; margin: calc(2 * var(--k) - 2.5rem - 1px) 0 1px; padding: 0 11px; }
+.laid .slip::after { content: ''; position: absolute; inset: -4px -3px; }
+.laid .slip:nth-child(odd) { transform: rotate(-0.8deg); }
+.laid .slip:nth-child(even) { transform: rotate(0.8deg); }
+/* Reaches below the line, so dots and tails are not cut off. */
+.writeline { display: block; width: 100%; height: calc(2 * var(--k) + 0.75rem); margin-bottom: -0.75rem; padding: 0; border: 0; border-radius: 0; background: none; appearance: none; font: 300 1.4375rem/1 var(--hand); color: var(--ink); caret-color: var(--ink); outline: none; }
+.writeline { padding-top: 0.75rem; }
+.writing + .small { margin-top: var(--k); }
+.writeline.print { font: 400 1.125rem/1 var(--print); color: var(--text); padding-top: 0.15rem; }
 .between { display: flex; justify-content: space-between; gap: var(--k); }
 
 .toneboxes { display: grid; grid-template-columns: repeat(2, calc(6 * var(--k))); grid-template-columns: repeat(2, min(6 * var(--k), round(down, (100% - var(--k)) / 2, var(--k)))); gap: var(--k); }
@@ -316,7 +324,7 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 @media (prefers-reduced-motion: no-preference) {
   .marker { animation: swipe 0.18s ease-out backwards; }
   .double::after { animation: draw 0.18s ease-out backwards; }
-  .writing .w { animation: settle 0.12s ease-out backwards; }
+  .online .slip { animation: settle 0.12s ease-out backwards; }
 }
 @keyframes swipe { from { background-size: 0 66%; } }
 @keyframes draw { from { transform: scaleX(0); } }

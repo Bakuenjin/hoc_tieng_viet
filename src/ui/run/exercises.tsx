@@ -11,7 +11,7 @@ import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
 import { tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
-import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
+import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
 import { Frame, useDigits, useEnter, useOnward } from './frame'
 
@@ -181,8 +181,8 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
       ) : (
         <>
           <div className="g1">
-            <Hand
-              ruled
+            <Laid
+              line
               words={chosen.map((i, k) => ({
                 text: k === 0 ? cap(display(tiles[i])) : display(tiles[i]),
                 label: `Take ${tiles[i]} back`,
@@ -275,7 +275,7 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
       <p className="small pencil g1">{item.ask}</p>
       <h1 className="ask">{item.en}</h1>
       <div className="g1">
-        <Hand words={words.map((w, i) => ({ text: w.shown, mark: given !== null && i === at ? 'ring' : undefined, onTap: given === null ? () => choose(i) : undefined, label: w.token }))} />
+        {given === null ? <Laid words={words.map((w, i) => ({ text: w.shown, label: w.token, onTap: () => choose(i) }))} /> : <Hand words={words.map((w, i) => ({ text: w.shown, mark: i === at ? 'ring' : undefined }))} />}
       </div>
       {given === null ? (
         <p className="small pencil g1">One word is wrong or in the wrong place. Tap it.</p>

@@ -312,10 +312,10 @@ export function wordsOf(sentence: string): { shown: string; token: string }[] {
   })
 }
 
-export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap'; onTap?: () => void; label?: string }
+export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap' }
 
 /** Handwriting where every word starts on a box. `arrow` shows where a misplaced word belongs. */
-export function Hand({ words, arrow, ruled, double, pencil }: { words: HandWord[]; arrow?: { from: number; to: number }; ruled?: boolean; double?: boolean; pencil?: boolean }) {
+export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arrow?: { from: number; to: number }; double?: boolean; pencil?: boolean }) {
   useFonts()
   const ref = useRef<HTMLParagraphElement>(null)
   const cols = useCols(ref)
@@ -330,7 +330,7 @@ export function Hand({ words, arrow, ruled, double, pencil }: { words: HandWord[
     path = `M${a} 38C${a} ${up} ${b} ${up} ${b} 40M${b - 7} 31L${b} 40L${b + 7} 31`
   }
   return (
-    <p ref={ref} className={`hand ${ruled ? 'writing' : ''} ${double ? 'double' : ''} ${pencil ? 'pencil' : ''} ${arrow && fits ? 'witharrow' : ''}`} lang="vi">
+    <p ref={ref} className={`hand ${double ? 'double' : ''} ${pencil ? 'pencil' : ''} ${arrow && fits ? 'witharrow' : ''}`} lang="vi">
       {words.map((w, i) => {
         const cls = `w ${w.mark ?? ''}`
         const style = { width: k(widths[i]) }
@@ -350,11 +350,7 @@ export function Hand({ words, arrow, ruled, double, pencil }: { words: HandWord[
             )}
           </>
         )
-        return w.onTap ? (
-          <button key={i} type="button" className={`${cls} tappable`} style={style} onClick={w.onTap} aria-label={w.label}>
-            {body}
-          </button>
-        ) : (
+        return (
           <span key={i} className={cls} style={style}>
             {body}
           </span>
@@ -368,6 +364,17 @@ export function Hand({ words, arrow, ruled, double, pencil }: { words: HandWord[
     </p>
   )
 }
+
+/** Slips lying in the sentence. What can be tapped or moved is a slip, what is finished is handwriting. */
+export const Laid = ({ words, line }: { words: { text: string; label: string; onTap: () => void }[]; line?: boolean }) => (
+  <div className={`laid ${line ? 'online' : ''}`}>
+    {words.map((w, i) => (
+      <button key={i} type="button" className="slip" lang="vi" aria-label={w.label} onClick={w.onTap}>
+        {w.text}
+      </button>
+    ))}
+  </div>
+)
 
 export const HandSentence = ({ text, double, pencil }: { text: string; double?: boolean; pencil?: boolean }) => <Hand words={wordsOf(text).map((w) => ({ text: w.shown }))} double={double} pencil={pencil} />
 

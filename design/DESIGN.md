@@ -69,9 +69,10 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | Zeichen | Bedeutung |
 |---|---|
 | Marker | Darum geht es, einmal pro Abschnitt |
-| Unterstrichen | Kann man antippen |
+| Unterstrichen | Kann man antippen, nur in Druckschrift |
+| Wortzettel | Vietnamesisches Wort, das man antippen oder verschieben kann |
 | Linie über die ganze Breite | Überschrift |
-| Doppelt unterstrichen | Fertig und richtig |
+| Doppelt unterstrichen | Fertig und richtig. Ein halbes Kästchen unter der Zeile, damit die Punkte frei bleiben |
 | Rot durchgestrichen | Falsch, bleibt lesbar |
 | Rote Wellenlinie | Unsicher, kommt bald wieder |
 | Rot eingekreist | Genau hier war der Fehler |
@@ -85,11 +86,12 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Neben:** 2 px umrandet. Bis zu zwei.
 - **Klein:** unterstrichener Text.
 - **Nur Icon:** 2 mal 2 umrandet, mit kleinem Wort darunter, wo Platz ist.
-- **Wortzettel:** lose und leicht schief. Auf der Linie rasten sie ein und werden zu Schreibschrift.
+- **Wortzettel:** lose und leicht schief. Auf der Linie rasten sie ein und bleiben Zettel, bis geprüft wird. Erst das Ergebnis steht in Schreibschrift.
+- **Regel dahinter:** Was man antippen oder verschieben kann, ist ein Zettel. Was fertig ist, ist geschrieben. Durch einen Akzent läuft nie ein Strich.
 - **Auf gelben Zetteln:** dunkle Druckfarbe mit gelber Schrift. Violett wirkt auf Gelb schmutzig.
 - Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: Linienfarbe mit Schrift in Bleistift.
 - Auswahl und Schalter sind Kästchen zum Abhaken.
-- Geschrieben wird auf einer Linie mit feinen Hilfslinien.
+- Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis darunter hält ein Kästchen Abstand.
 
 ## 7. Icons (Blatt 5)
 
@@ -189,6 +191,7 @@ Fragen, die jedes Element besteht:
 | Screens: Neues Wort, Bedeutung, Schreiben, Akzent wählen | gebaut | 29.12.2026 |
 | Screens: Lücke, Fehler finden, Wer spricht, Ton-Quiz | gebaut | 29.12.2026 |
 | Screens: Stammbaum, Vorlesen, Testergebnis, Einstellungen, Rückfrage | gebaut | 29.12.2026 |
+| Wortzettel bleiben auf der Linie liegen, auch bei „Fehler finden“. Doppelstrich unter den Punkten | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

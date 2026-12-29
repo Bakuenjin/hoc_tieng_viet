@@ -137,6 +137,14 @@ def drawn(r, col, h, w, inner="", color="ink", dash=False, fill=None, extra=""):
 def rule(r, col, w, color="ink", double=False):
     b = f"border-top:2px solid {c(color)};" + (f"border-bottom:2px solid {c(color)};height:6px" if double else "height:0")
     return at(r, col, 1, w, "", b + ";box-sizing:border-box", "div", 'aria-hidden="true" ')
+def done(r, col, w):
+    """Finished and right: two lines under the sentence, half a box down so they never touch a dot below a letter."""
+    return at(r, col, 1, w, "", f"margin-top:11px;height:6px;box-sizing:border-box;border:solid {c('ink')};border-width:2px 0", "div", 'aria-hidden="true" ')
+def laid(r, col, w, words, line=True):
+    """Slips lying in the sentence. What can be tapped or moved is a slip, what is finished is handwriting."""
+    s = "".join(f'<button type="button" lang="vi" style="height:40px;margin:7px 0 1px;padding:0 11px;border:0;border-radius:2px;background:{c("card")};color:{c("cardink")};box-shadow:{c("shadow")};transform:rotate({(-.8, .8)[i % 2]}deg);{LEX};font-weight:500;font-size:18px">{x}</button>' for i, x in enumerate(words))
+    under = f"background:linear-gradient(to top,{c('ink')} 1.5px,transparent 1.5px)" if line else ""
+    return at(r, col, 2, w, f'<div style="display:flex;gap:7px;height:48px">{s}</div>', under)
 def marks(r, col, s, n=5):
     """Results: one box each."""
     out = ""
@@ -153,9 +161,9 @@ def staff(r, col, tone, h=2, w=2, color="ink"):
     ls = "".join(f'<path d="M0 {i*H/4+.5:.1f}H{Wd}" stroke="{c("staff")}" stroke-width="1.5"/>' for i in range(1, 5))
     return at(r, col, h, w, f'<svg aria-hidden="true" width="{Wd}" height="{H}" viewBox="0 0 {Wd} {H}" fill="none" style="display:block">{ls}<path d="{CURVE[tone]}" transform="scale({Wd/96:.3f} {H/80:.3f})" stroke="{c(color)}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>', "")
 def lines(r, col, w, rows=2):
-    """Writing line with the four fine school lines. Only where Vietnamese is written."""
+    """Writing line with the four fine school lines. Only where Vietnamese is written. Pale, so a dot below a letter stays readable on it."""
     H = rows * K; g = "".join(f'<path d="M0 {y+.5}H{w*K}" stroke="{c("grid")}"/>' for y in range(6, H, 6) if y % 24)
-    return at(r, col, rows, w, f'<svg aria-hidden="true" width="{w*K}" height="{H}" viewBox="0 0 {w*K} {H}" style="display:block">{g}<path d="M0 {H-.5}H{w*K}" stroke="{c("ink")}" stroke-width="1.5"/></svg>', "")
+    return at(r, col, rows, w, f'<svg aria-hidden="true" width="{w*K}" height="{H}" viewBox="0 0 {w*K} {H}" style="display:block">{g}<path d="M0 {H-1}H{w*K}" stroke="{c("staff")}" stroke-width="2"/></svg>', "")
 def glued(x, y, w, inner, turn=0, bg="note", extra="", tape=False):
     """Stuck in: own paper, own shadow, free position in px."""
     tp = f'<span aria-hidden="true" style="position:absolute;left:50%;top:-10px;width:64px;height:20px;margin-left:-32px;background:rgba(214,206,238,.72)"></span>' if tape else ""
