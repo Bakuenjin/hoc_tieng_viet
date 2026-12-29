@@ -1,7 +1,7 @@
 // Builds practice sessions. Pure functions with an injectable random source.
 import { ALL_WORDS, CHAPTERS, roundById, ROUNDS, vocabularyUpTo } from '../content/index'
 import { cap, NAMES, SELVES, TREE, type TreeNode } from '../content/people'
-import type { Chapter, Item, Round, Voice, Word } from '../content/types'
+import type { Chapter, Gap, Item, Mistake, Round, Voice, Word } from '../content/types'
 import type { Drill } from './progress'
 import { pick, shuffle, type Rng } from './random'
 import { sentencesFor, tonesOf, type Spot } from './spots'
@@ -50,12 +50,50 @@ export function tilesFor(item: Item, known: string[], rng: Rng, extra = 3): stri
 const words = (r: Round) => vocabularyUpTo(r).map((w) => w.vi)
 
 const FITS: Record<Exclude<Drill, 'family'>, (i: Item) => boolean> = {
-  gap: (i) => !!i.gap,
+  gap: (i) => gapsOf(i).length > 0,
   change: (i) => !!i.from,
-  spot: (i) => !!i.wrong,
+  spot: (i) => mistakesOf(i).length > 0,
   who: (i) => !!i.who,
   hear: () => true,
   say: () => true,
+}
+
+// ---- Not always the same question
+
+const present = <T,>(x: T | undefined): x is T => x !== undefined
+export const gapsOf = (i: Item): Gap[] => [i.gap, ...(i.gaps ?? [])].filter(present)
+export const mistakesOf = (i: Item): Mistake[] => [i.wrong, ...(i.wrongs ?? [])].filter(present)
+
+/** The sentence with this gap or mistake as the one that is asked for. The others stay known. */
+export const askingFor = (i: Item, gap: Gap): Item => ({ ...i, gap, gaps: gapsOf(i).filter((g) => g !== gap) })
+export const spoiledBy = (i: Item, wrong: Mistake): Item => ({ ...i, wrong, wrongs: mistakesOf(i).filter((m) => m !== wrong) })
+
+/** What a question is about. If two questions share it, the second one is answered without thinking. */
+function traits(drill: 'gap' | 'spot', i: Item, x: Gap | Mistake): string[] {
+  const word = tokens(drill === 'gap' ? i.vi : (x as Mistake).vi)[x.at]
+  const person = x.by === 'ask' || (SELVES.includes(word) && x.at === 0)
+  const kind = !person ? `word ${word}` : (drill === 'gap' ? (x as Gap).options : [word, tokens(i.vi)[x.at]]).every((o) => SELVES.includes(o)) ? 'self' : 'them'
+  return [kind, `word ${word}`, `at ${x.at}`, `why ${x.why}`]
+}
+
+/** Remembers what was asked, so that the next question is about something else. */
+export function varied(rng: Rng) {
+  const asked = new Map<string, number>()
+  /** The best question among the first sentences of the queue. The sentence leaves the queue. */
+  return (drill: 'gap' | 'spot', queue: Item[], ok: (i: Item) => boolean = () => true): Item | undefined => {
+    let best: { score: number; item: Item; made: Item; traits: string[] } | undefined
+    queue.filter((i) => ok(i) && (drill === 'gap' ? gapsOf(i) : mistakesOf(i)).length).slice(0, 14).forEach((item, k) => {
+      for (const x of drill === 'gap' ? gapsOf(item) : mistakesOf(item)) {
+        const about = traits(drill, item, x)
+        const score = about.reduce((sum, a) => sum + 2 * (asked.get(a) ?? 0) ** 2, 0) + k * 0.05 + rng()
+        if (!best || score < best.score) best = { score, item, made: drill === 'gap' ? askingFor(item, x as Gap) : spoiledBy(item, x as Mistake), traits: about }
+      }
+    })
+    if (!best) return undefined
+    best.traits.forEach((a) => asked.set(a, (asked.get(a) ?? 0) + 1))
+    queue.splice(queue.indexOf(best.item), 1)
+    return best.made
+  }
 }
 
 const whos = (r: Round) => [...new Set(r.pattern.items.flatMap((i) => i.who ?? []))]
@@ -86,7 +124,10 @@ const inOrder = (items: Item[], seen: string[], rng: Rng) => [...shuffle(items.f
 /** Five exercises of one kind. */
 export function drillSession(r: Round, drill: Drill, seen: string[], rng: Rng = Math.random): Exercise[] {
   if (drill === 'family') return familyQuestions(r, DRILL_SIZE, rng)
-  return inOrder(r.pattern.items.filter(FITS[drill]), seen, rng).slice(0, DRILL_SIZE).map((i) => make(drill, i, r, rng))
+  const queue = inOrder(r.pattern.items.filter(FITS[drill]), seen, rng)
+  if (drill !== 'gap' && drill !== 'spot') return queue.slice(0, DRILL_SIZE).map((i) => make(drill, i, r, rng))
+  const next = varied(rng)
+  return Array.from({ length: DRILL_SIZE }, () => next(drill, queue)).filter(present).map((i) => make(drill, i, r, rng))
 }
 
 /** Ten exercises of all kinds. Every sentence at most once, easier ones first, then building freely. */
@@ -96,12 +137,13 @@ export function mixSession(r: Round, seen: string[], rng: Rng = Math.random): Ex
     const k = queue.findIndex(ok)
     return k < 0 ? undefined : queue.splice(k, 1)[0]
   }
+  const next = varied(rng)
   const has = drillsOf(r)
   const out: Exercise[] = has.includes('family') ? familyQuestions(r, 2, rng) : []
   const plan: [Exclude<Drill, 'family'>, number][] = [['who', 1], ['gap', 2], ['spot', 1], ['change', 2], ['hear', 1]]
   for (const [drill, n] of plan)
     for (let k = 0; k < n && has.includes(drill); k++) {
-      const i = take(FITS[drill])
+      const i = drill === 'gap' || drill === 'spot' ? next(drill, queue) : take(FITS[drill])
       if (i) out.push(make(drill, i, r, rng))
     }
   const warm = shuffle(out, rng)
@@ -121,9 +163,13 @@ export function spotSession(key: string, spot: Spot, rng: Rng = Math.random): Ex
   const [kind, rest] = key.split(':')
   return pick(sentencesFor(key, spot).slice(0, 24), DRILL_SIZE, rng).map(({ item, topicId }, i) => {
     const r = roundById(topicId)!
-    const gapFits = !!item.gap && (kind === 'self' ? item.gap.at === 0 : kind === 'swap' && rest.split('|').some((w) => item.gap!.options.includes(w)))
-    const drill = i % 2 === 0 && gapFits ? 'gap' : i % 2 === 0 && item.wrong && kind !== 'polite' ? 'spot' : item.from && kind === 'order' ? 'change' : 'say'
-    return make(drill, item, r, rng)
+    // The gap that asks for exactly these words.
+    const mixed = kind === 'self' ? SELVES : kind === 'swap' ? rest.split('|') : []
+    const gap = gapsOf(item).find((g) => mixed.includes(tokens(item.vi)[g.at]) && g.options.filter((o) => mixed.includes(o)).length > 1)
+    const wrong = mistakesOf(item)[0]
+    if (i % 2 === 0 && gap) return make('gap', askingFor(item, gap), r, rng)
+    if (i % 2 === 0 && wrong && kind !== 'polite') return make('spot', item, r, rng)
+    return make(item.from && kind === 'order' ? 'change' : 'say', item, r, rng)
   })
 }
 
@@ -143,17 +189,16 @@ export function swapSession(c: Chapter, rng: Rng = Math.random): Exercise[] {
   return c.story.swap.items.map((item) => make('say', item, last, rng, 4))
 }
 
-/**
- * The one thing a learner has to know to fill the gap. For "I", that is who they talk to. For all other words, it is the meaning.
- * "các" is the exception: only the situation tells that there are several people.
- */
+/** The one thing a learner has to know to fill the gap. For people, that is the situation. For all other words, it is the meaning. */
 export function gapCue(item: Item): string {
-  const answer = tokens(item.vi)[item.gap!.at]
-  return SELVES.includes(answer) || answer === 'các' ? item.ask : item.en
+  const { at, by } = item.gap!
+  const answer = tokens(item.vi)[at]
+  // "các" is the exception: only the situation tells that there are several people.
+  return by === 'ask' || (SELVES.includes(answer) && item.gap!.options.every((o) => SELVES.includes(o))) || answer === 'các' ? item.ask : item.en
 }
 
-/** A wrong "I" can only be told from a wrong "you" when the situation is clear. Other mistakes stand in the sentence itself. */
-export const spotCue = (item: Item): string | undefined => (SELVES.includes(tokens(item.wrong!.vi)[item.wrong!.at]) ? item.ask : undefined)
+/** The situation, wherever a wrong person would be a possible mistake. It is shown for the other mistakes too, or it would give the answer away. */
+export const spotCue = (item: Item): string | undefined => (mistakesOf(item).some((m) => m.by === 'ask' || SELVES.includes(tokens(m.vi)[m.at])) ? item.ask : undefined)
 
 /** Everything that is right: our sentence, the alternatives written next to it, and what the rules allow for each of them. */
 export function acceptedBy(item: Item): string[] {

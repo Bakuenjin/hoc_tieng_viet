@@ -308,7 +308,8 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   const at = item.wrong!.at
   const cue = spotCue(item)
   const [given, setGiven] = useState<number | null>(null)
-  const right = given === at
+  // With two swapped words, both are the mistake.
+  const right = given !== null && [at, ...(item.wrong!.also ?? [])].includes(given)
   const choose = (i: number) => {
     if (given !== null) return
     setGiven(i)
@@ -317,7 +318,7 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   useDigits(words.length, choose, given === null)
   const next = () => onDone({ right, given: given === null ? '' : words[given].token })
   useEnter(given === null ? undefined : next)
-  const marked: HandWord[] = words.map((w, i) => ({ text: w.shown, mark: i === at ? 'ring' : undefined }))
+  const marked: HandWord[] = words.map((w, i) => ({ text: w.shown, mark: i === (right ? given : at) ? 'ring' : undefined }))
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       {cue && <p className="small pencil g1">{cue}</p>}

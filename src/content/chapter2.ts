@@ -1,4 +1,5 @@
 import { cap, ELDERS, otherSelf, say, SELVES, whySelf } from './people'
+import { withTwists } from './twists'
 import type { Chapter, Item, Voice } from './types'
 
 const flip = (v: Voice): Voice => (v === 'm' ? 'f' : 'm')
@@ -289,7 +290,7 @@ export const chapter2: Chapter = {
           { scene: 'to the whole table', vi: 'Cháu mời mọi người ăn cơm ạ.', en: 'Please enjoy the meal, everyone.', voice: 'm' },
           { scene: 'to someone you call em', vi: 'Anh mời em uống bia.', en: 'Let me get you a beer.', voice: 'm' },
         ],
-        items: invitations,
+        items: withTwists('c2r1', invitations),
       },
     },
     {
@@ -316,7 +317,7 @@ export const chapter2: Chapter = {
           { scene: 'to your mother', vi: 'Con đói quá!', en: "I'm so hungry!", voice: 'm' },
           { scene: 'to your grandchild', vi: 'Cháu ăn thêm cơm không?', en: 'Would you like some more rice?', voice: 'f' },
         ],
-        items: describing,
+        items: withTwists('c2r2', describing),
       },
     },
     {
@@ -343,7 +344,7 @@ export const chapter2: Chapter = {
           { scene: 'to your mother', vi: 'Con chưa ăn ạ.', en: "I haven't eaten yet.", voice: 'm' },
           { scene: 'to someone you call em', vi: 'Em về nhà chưa?', en: 'Are you home yet?', voice: 'm' },
         ],
-        items: yetOrAlready,
+        items: withTwists('c2r3', yetOrAlready),
       },
     },
   ],

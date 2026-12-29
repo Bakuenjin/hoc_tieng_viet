@@ -97,6 +97,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: Linienfarbe mit Schrift in Bleistift.
 - Auswahl und Schalter sind Kästchen zum Abhaken.
 - Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis darunter hält ein Kästchen Abstand.
+- Der Cursor bleibt im Schreibfeld, egal welchen Knopf der Aufgabe man drückt.
 - Lange Sätze gehen in der nächsten Zeile weiter. Jede Zeile ist 2 hoch, dazwischen bleibt ein Kästchen frei. „g“ hängt 18 px nach unten, „Ổ“ ragt 39 px nach oben, so berühren sie sich nie.
 
 ## 7. Icons (Blatt 5)
@@ -137,8 +138,8 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 | Übung | Davor sichtbar |
 |---|---|
 | Umformen | Anweisung und vietnamesischer Satz, kein Englisch |
-| Lücke | Bei con, cháu, em die Situation, sonst die Bedeutung, nie beides |
-| Fehler finden | „Tap the mistake“ und der Satz. Die Situation nur, wenn die Anrede falsch ist |
+| Lücke | Fehlt das Wort für eine Person, die Situation, sonst die Bedeutung, nie beides |
+| Fehler finden | „Tap the mistake“ und der Satz. Die Situation bei jedem Satz, in dem eine Anrede falsch sein könnte, auch wenn der Fehler woanders steckt. Sonst verrät sie ihn |
 | Satz bauen | Situation und Bedeutung, denn die Anrede hängt vom Gegenüber ab |
 | Hören, Töne, Wer spricht, Stammbaum | Nur die Frage |
 | Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern. Wer den Akzent gleich mittippt, bekommt die Auswahlkästen nicht zu sehen |
@@ -241,6 +242,7 @@ Fragen, die jedes Element besteht:
 - Ein Kapitel ist ein Weg: Töne (nur im ersten Kapitel), Lektionen, ein Text, ein Test. Es ist immer genau ein Schritt dran.
 - Eine Lektion besteht aus erst den Wörtern, dann der Grammatik dazu. Die Grammatik öffnet sich, wenn alle Wörter sitzen.
 - Die Grammatik läuft in Teilen, die aufeinander folgen. Freies Üben gibt es danach.
+- **Nie vorhersehbar:** In einer Übung mit fünf Aufgaben ist dasselbe Wort höchstens zweimal die Lösung, und derselbe Grund kommt höchstens zweimal vor. Wer immer dasselbe tippt, kommt nicht durch. Die Tests prüfen das für jede Lektion. Zusätzliche Lücken und Fehler entstehen in `src/content/twists.ts`.
 - Gesperrt ist nur, was vor einem liegt. Geschafftes bleibt offen und beliebig wiederholbar.
 - Wer den Test eines Kapitels besteht, hat es hinter sich, auch ohne die Schritte davor.
 - Pro Seite gibt es eine markierte Stelle und einen großen Knopf. Wer nur diesen Knopf drückt, kommt durch den ganzen Kurs.

@@ -95,11 +95,13 @@ export function reason(item: Item, given: string, target = item.vi, typed = fals
   const changes = edits(given, target, typed)
   const missing = changes.flatMap((e) => (e.kind === 'missing' ? [e.to] : []))
   const extra = changes.flatMap((e) => (e.kind === 'extra' ? [e.at] : []))
-  const gap = item.gap && tokens(item.vi)[item.gap.at]
+  const swapped = missing.length === 1 && extra.length === 1 && target === item.vi && [item.gap, ...(item.gaps ?? [])].find((g) => g?.at === missing[0])
+  const known = target === item.vi && [item.wrong, ...(item.wrongs ?? [])].find((w) => w && tokens(w.vi).join(' ') === have.join(' '))
 
-  if (gap && missing.length === 1 && extra.length === 1 && want[missing[0]] === gap) return item.gap!.why
+  // Exactly a mistake the course knows, or another word where it asks for one.
+  if (known) return known.why
+  if (swapped) return swapped.why
   if (missing.length === 1 && !extra.length && missing[0] === want.length - 1 && want.at(-1) === 'ạ') return '**ạ** at the end makes it polite.'
-  if (item.wrong && target === item.vi && [...want].sort().join() === [...have].sort().join() && have[item.wrong.at] !== want[item.wrong.at]) return item.wrong.why
   const { move } = correct(given, target)
   if (move) return `**${have[move.from]}** belongs somewhere else.`
   if ([...want].sort().join() === [...have].sort().join()) return 'Right words, different order.'

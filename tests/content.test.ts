@@ -4,6 +4,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { allAudio, CHAPTERS, vocabularyUpTo } from '../src/content/index'
 import { audioKey } from '../src/lib/audio-key'
 import { NAMES } from '../src/content/people'
+import { judge } from '../src/lib/answer'
+import { acceptedBy, gapsOf, mistakesOf } from '../src/lib/session'
 import type { Item } from '../src/content/types'
 import { normalize, tokens } from '../src/lib/vi'
 
@@ -26,31 +28,64 @@ test('patterns and practice only use words taught so far', () => {
         check(i.vi)
         i.alt?.forEach(check)
         if (i.from) check(i.from.vi)
-        if (i.wrong) assert.ok(tokens(i.wrong.vi)[i.wrong.at], i.wrong.vi)
-        i.gap?.options.forEach((o) => check(o))
+        mistakesOf(i).forEach((m) => check(m.vi))
+        gapsOf(i).forEach((g) => g.options.forEach((o) => check(o)))
       }
     }
 })
 
+const practice = CHAPTERS.flatMap((c) => c.rounds.flatMap((r) => r.pattern.items))
+
 test('gaps point at the right word, and it is among the options', () => {
-  for (const c of CHAPTERS)
-    for (const i of c.rounds.flatMap((r) => r.pattern.items)) {
-      if (!i.gap) continue
-      const word = tokens(i.vi)[i.gap.at]
-      assert.ok(i.gap.options.includes(word), `${i.vi} → ${word} not in ${i.gap.options}`)
-      assert.equal(new Set(i.gap.options).size, i.gap.options.length)
+  for (const i of practice) {
+    assert.equal(new Set(gapsOf(i).map((g) => g.at)).size, gapsOf(i).length, `${i.vi}: one gap per word`)
+    for (const g of gapsOf(i)) {
+      const word = tokens(i.vi)[g.at]
+      assert.ok(g.options.includes(word), `${i.vi} → ${word} not in ${g.options}`)
+      assert.equal(new Set(g.options).size, 3)
+      assert.ok(g.why.length > 5 && !g.why.includes('undefined'), g.why)
+    }
+  }
+})
+
+test('no option fills a gap with another right sentence, unless the cue rules it out', () => {
+  for (const i of practice)
+    for (const g of gapsOf(i))
+      for (const o of g.options) {
+        const words = tokens(i.vi)
+        if (o === words[g.at]) continue
+        assert.equal(judge(words.with(g.at, o).join(' '), acceptedBy(i)), 'wrong', `${i.vi} with ${o}`)
+      }
+})
+
+test('the reason for a mistake is about the words in it', () => {
+  for (const i of practice)
+    for (const m of mistakesOf(i)) {
+      // **món này** counts as two words, and "có phải là ... không" as four.
+      const named = [...m.why.matchAll(/\*\*(.+?)\*\*/g)].flatMap((x) => tokens(x[1]))
+      const words = [...tokens(i.vi), ...tokens(m.vi)]
+      assert.ok(named.includes(tokens(m.vi)[m.at]) || named.includes(tokens(i.vi)[m.at]), `${m.vi}: ${m.why}`)
+      assert.ok(named.some((w) => words.includes(w)), m.why)
     }
 })
 
-test('a wrong sentence differs from the right one, and the mistake is where we say', () => {
-  for (const c of CHAPTERS)
-    for (const i of c.rounds.flatMap((r) => r.pattern.items)) {
-      if (!i.wrong) continue
-      const right = tokens(i.vi)
-      const wrong = tokens(i.wrong.vi)
-      const first = wrong.findIndex((w, k) => w !== right[k])
-      assert.equal(first, i.wrong.at > first && wrong.length === right.length ? first : i.wrong.at, i.wrong.vi)
+test('a wrong sentence is really wrong, and the mistake is where we say', () => {
+  for (const i of practice) {
+    assert.equal(new Set(mistakesOf(i).map((m) => m.vi)).size, mistakesOf(i).length, i.vi)
+    for (const m of mistakesOf(i)) {
+      const [right, wrong] = [tokens(i.vi), tokens(m.vi)]
+      assert.equal(judge(m.vi, acceptedBy(i)), 'wrong', m.vi)
+      assert.ok(wrong[m.at], m.vi)
+      assert.match(m.vi, /^\p{Lu}.*[.?!]$/u, m.vi)
+      assert.ok(!m.why.includes('undefined'), m.why)
+      // Taking the word away or putting it somewhere else has to repair the sentence, or another word belongs there.
+      const without = wrong.toSpliced(m.at, 1)
+      const repaired = without.join(' ') === right.join(' ') || right.some((_, k) => without.toSpliced(k, 0, wrong[m.at]).join(' ') === right.join(' ')) || (wrong.length === right.length && wrong.with(m.at, right[m.at]).join(' ') === right.join(' '))
+      const changed = (m.also ?? []).some((a) => wrong.with(m.at, wrong[a]).with(a, wrong[m.at]).join(' ') === right.join(' '))
+      assert.ok(repaired || changed, `${m.vi} → ${i.vi}`)
+      for (const a of m.also ?? []) assert.ok(wrong[a] && a !== m.at, m.vi)
     }
+  }
 })
 
 test('practice sentences are not repeated within a pattern', () => {

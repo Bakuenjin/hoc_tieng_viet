@@ -26,6 +26,25 @@ export function Frame({ close, done, total, children, foot }: { close: string; d
     if (before.run === run && filled > before.filled) sound.colour()
     Object.assign(before, { run, filled })
   }, [run, filled, total])
+  // Whatever is tapped in an exercise, the cursor stays in the writing field.
+  useEffect(() => {
+    const page = head.current?.closest('.sheet')
+    if (!page) return
+    const field = () => page.querySelector('textarea')
+    // The button must not even take the focus, or the keyboard of a phone would jump.
+    const down = (e: Event) => {
+      if (field() && document.activeElement === field() && (e.target as Element).closest('button')) e.preventDefault()
+    }
+    const click = () => {
+      if (document.activeElement !== field() && getSelection()?.isCollapsed !== false) field()?.focus({ preventScroll: true })
+    }
+    page.addEventListener('mousedown', down)
+    page.addEventListener('click', click)
+    return () => {
+      page.removeEventListener('mousedown', down)
+      page.removeEventListener('click', click)
+    }
+  }, [])
   return (
     <>
       <div ref={head} className="runhead">

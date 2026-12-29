@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CHAPTERS, ROUNDS, vocabularyUpTo } from '../src/content/index'
-import { NAMES } from '../src/content/people'
+import { NAMES, SELVES } from '../src/content/people'
+import type { Item } from '../src/content/types'
 import { seeded } from '../src/lib/random'
-import { accepts, afterAnswer, drillSession, drillsOf, gapCue, mixSession, spellingOptions, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
+import { accepts, afterAnswer, askingFor, drillSession, drillsOf, gapCue, gapsOf, mistakesOf, mixSession, spellingOptions, spoiledBy, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
 import { normalize, plain, tokens } from '../src/lib/vi'
 
 const sentences = (e: Exercise[]) => e.flatMap((x) => (x.type === 'family' ? [] : [x.item.vi]))
@@ -110,16 +111,44 @@ test('learning a round always ends with every word secure, even with mistakes', 
     }
 })
 
+const everyItem = ROUNDS.flatMap((r) => r.pattern.items)
+
 test('a gap says either the situation or the meaning, whatever decides the answer', () => {
-  for (const i of ROUNDS.flatMap((r) => r.pattern.items)) {
-    if (!i.gap) continue
-    const self = i.gap.options.every((o) => ['con', 'cháu', 'em'].includes(o))
-    assert.equal(gapCue(i), self || tokens(i.vi)[i.gap.at] === 'các' ? i.ask : i.en, i.vi)
+  for (const i of everyItem)
+    for (const gap of gapsOf(i)) {
+      const word = tokens(i.vi)[gap.at]
+      const cue = gapCue(askingFor(i, gap))
+      assert.equal(cue, gap.by || gap.options.every((o) => SELVES.includes(o)) || word === 'các' ? i.ask : i.en, i.vi)
+      assert.ok(!new RegExp(`call ${word}\\b`).test(cue), `${cue} gives away ${word}`)
+    }
+})
+
+test('the situation is shown for every mistake in a sentence about people, so it gives nothing away', () => {
+  for (const i of everyItem) {
+    const cues = new Set(mistakesOf(i).map((wrong) => spotCue(spoiledBy(i, wrong))))
+    assert.ok(cues.size <= 1, i.vi)
+    for (const m of mistakesOf(i)) if (m.by === 'ask') assert.equal(spotCue(spoiledBy(i, m)), i.ask)
   }
 })
 
-test('a mistake names the situation only when "I" is wrong', () => {
-  for (const i of ROUNDS.flatMap((r) => r.pattern.items)) if (i.wrong) assert.equal(spotCue(i), /you call yourself/.test(i.wrong.why) ? i.ask : undefined, i.vi)
+/** How many of these answers someone gets right who always does the same. */
+const lazy = (answers: string[]) => Math.max(...[...new Set(answers)].map((a) => answers.filter((x) => x === a).length))
+
+test('nobody gets through a drill by always doing the same', () => {
+  for (const r of ROUNDS)
+    for (const drill of ['gap', 'spot'] as const) {
+      if (!drillsOf(r).includes(drill)) continue
+      const worst = { word: 0, at: 0, why: 0 }
+      for (let s = 0; s < 60; s++) {
+        const list = drillSession(r, drill, [], seeded(s)) as { item: Item }[]
+        assert.equal(list.length, 5)
+        const x = list.map(({ item }) => (drill === 'gap' ? { word: tokens(item.vi)[item.gap!.at], ...item.gap! } : { word: tokens(item.wrong!.vi)[item.wrong!.at], ...item.wrong! }))
+        worst.word = Math.max(worst.word, lazy(x.map((y) => y.word)))
+        worst.at = Math.max(worst.at, lazy(x.map((y) => String(y.at))))
+        worst.why = Math.max(worst.why, lazy(x.map((y) => y.why)))
+      }
+      assert.ok(worst.word <= 2 && worst.at <= 3 && worst.why <= 2, `${r.id} ${drill}: ${JSON.stringify(worst)}`)
+    }
 })
 
 test('a transformation is clear without English: the same task and sentence never ask for two things', () => {

@@ -18,16 +18,37 @@ export interface Example extends Sentence {
   scene: string
 }
 
+/** One missing word. `at` counts words, see tokens(). */
+export interface Gap {
+  at: number
+  options: string[]
+  why: string
+  /** Only the situation tells the answer, not the meaning. */
+  by?: 'ask'
+}
+
+/** The same sentence with one mistake in it. */
+export interface Mistake {
+  vi: string
+  at: number
+  /** Where one could just as well say that the mistake is. With two swapped words, both are right. */
+  also?: number[]
+  why: string
+  by?: 'ask'
+}
+
 /** One sentence the learner can be asked to build, hear, complete or repair. */
 export interface Item extends Sentence {
   /** The situation, in English. */
   ask: string
   /** Other accepted sentences. */
   alt?: string[]
-  /** One missing word. `at` counts words, see tokens(). */
-  gap?: { at: number; options: string[]; why: string }
-  /** The same sentence with one mistake in it. */
-  wrong?: { vi: string; at: number; why: string }
+  /** The word this sentence is about. */
+  gap?: Gap
+  /** Other words that can be asked for. */
+  gaps?: Gap[]
+  wrong?: Mistake
+  wrongs?: Mistake[]
   /** The sentence to start from in a transformation. */
   from?: { vi: string; task: string }
   /** Who says this to whom? Used when the sentence is only heard. */
