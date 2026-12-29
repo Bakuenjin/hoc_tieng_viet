@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ALL_WORDS } from '../src/content/index'
-import { accentOpen, judge } from '../src/lib/answer'
+import { accentOpen, judge, sentenceIsRight } from '../src/lib/answer'
 import { lookalikes, plain, tokens, toneOf, withTone } from '../src/lib/vi'
 
 test('reads the tone from the spelling', () => {
@@ -37,6 +37,9 @@ test('accepts answers typed without accents, but tells them apart', () => {
   assert.equal(judge('con chào bà ạ', ['Cháu chào bà ạ.']), 'wrong')
   assert.equal(judge('day', ['đây']), 'plain')
   assert.equal(judge('  ', ['đây']), 'wrong')
+  // In sentences, wrong accents cost no more than missing ones.
+  for (const s of ['Cháu chào bà ạ', 'chau chao ba a', 'chau cháo bà ạ']) assert.ok(sentenceIsRight(judge(s, ['Cháu chào bà ạ.'])), s)
+  assert.ok(!sentenceIsRight(judge('con chào bà ạ', ['Cháu chào bà ạ.'])))
 })
 
 test('keeps two-syllable words together', () => {

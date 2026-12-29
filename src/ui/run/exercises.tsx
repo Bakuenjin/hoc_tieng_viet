@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { display, roundById } from '../../content/index'
 import { cap } from '../../content/people'
 import type { Item } from '../../content/types'
-import { judge } from '../../lib/answer'
+import { judge, sentenceIsRight } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
 import { accentMistakes, accentReason, closest, correct, edits, reason, worthMarking } from '../../lib/correct'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
@@ -41,11 +41,11 @@ function Echo({ item }: { item: Item }) {
 }
 
 /** The right sentence, underlined twice. What it means only comes now, unless it was part of the task. */
-const Right = ({ text, en }: { text: string; en?: string }) => (
+const Right = ({ text, en, words }: { text: string; en?: string; /** The learner's own sentence, with its accents corrected. */ words?: HandWord[] }) => (
   <>
     <div className="said g1">
       <Sign ok />
-      <HandSentence text={text} double />
+      {words ? <Hand words={words} double /> : <HandSentence text={text} double />}
     </div>
     {en && <p className="small pencil">{en}</p>}
   </>
@@ -97,7 +97,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const check = () => {
     if (result || !given.trim()) return
     const v = typing ? judge(given, accepted) : accepts(item, given, type === 'hear') ? 'right' : 'wrong'
-    setResult({ right: v === 'right' || v === 'plain', given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined })
+    setResult({ right: sentenceIsRight(v), given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined })
     void play(item.vi, item.voice)
   }
   const next = () => onDone({ right: !!result?.right, given: result?.given ?? '' })
@@ -114,7 +114,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const same = result?.accents ? accepted.filter((a) => plain(a) === plain(result.given)).sort((a, b) => accentMistakes(result.given, a).length - accentMistakes(result.given, b).length)[0] : undefined
   const target = result ? (same ?? closest(result.given, accepted)) : item.vi
   const accents = result?.accents === 'wrong' ? accentMistakes(result.given, target) : []
-  const fix = result && !result.right && !result.accents ? correct(result.given, target) : null
+  const fix = result && !result.right ? correct(result.given, target) : null
   const why = !result ? '' : accents.length ? accentReason(accents) : reason(item, result.given, target, typing)
   // A transformation is about one rule, and the sentence names it. Nothing is said twice.
   const rule = type === 'change' && item.gap ? item.gap.why : roundById(topicId)?.pattern.remember
@@ -199,13 +199,18 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
               </div>
             </>
           )}
-          <Right text={target} en={type === 'say' ? undefined : item.en} />
+          <Right text={target} en={type === 'say' ? undefined : item.en} words={accents.length ? mine : undefined} />
           {result.right && normalize(target) !== normalize(item.vi) && (
             <p className="small pencil">
               Also right: <span lang="vi">{item.vi}</span>
             </p>
           )}
           {result.accents === 'missing' && <p className="small pencil g1">Compare the accents.</p>}
+          {accents.length > 0 && (
+            <p className="text g1">
+              <Rich>{why}</Rich>
+            </p>
+          )}
           {result.right && item.gap && (
             <div className="g1">
               <Reason ok>{item.gap.why}</Reason>
@@ -217,7 +222,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
       ) : typing ? (
         <>
           <ViInput field={field} value={text} onChange={setText} label="Your sentence in Vietnamese" />
-          <p className="small pencil">Accents are optional here.{typesTelex() && ' Telex works: as is á.'}</p>
+          <p className="small pencil">Accents don't count here. Try them anyway.{typesTelex() && ' Telex works: as is á.'}</p>
         </>
       ) : (
         <>

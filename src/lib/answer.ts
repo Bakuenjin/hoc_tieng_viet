@@ -8,6 +8,9 @@ export type Verdict =
   | 'accents'
   | 'wrong'
 
+/** In a sentence the words count. Accents are corrected, but trying them must never be worse than leaving them out. */
+export const sentenceIsRight = (v: Verdict): boolean => v !== 'wrong'
+
 /** Compares typed text with every accepted answer. */
 export function judge(input: string, accepted: string[]): Verdict {
   const typed = normalize(input)
