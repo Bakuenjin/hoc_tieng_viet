@@ -1,10 +1,12 @@
-import '@fontsource/be-vietnam-pro/400.css'
-import '@fontsource/be-vietnam-pro/500.css'
-import '@fontsource/be-vietnam-pro/700.css'
+import '@fontsource/lexend/400.css'
+import '@fontsource/lexend/500.css'
+import '@fontsource/lexend/600.css'
+import '@fontsource/playwrite-vn/300.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from './ui/App'
+import './tokens.css'
 import './styles.css'
+import { App } from './ui/App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

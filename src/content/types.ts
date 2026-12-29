@@ -15,7 +15,7 @@ export interface Sentence {
 }
 
 export interface Example extends Sentence {
-  to: string
+  scene: string
 }
 
 /** One sentence the learner can be asked to build, hear, complete or repair. */

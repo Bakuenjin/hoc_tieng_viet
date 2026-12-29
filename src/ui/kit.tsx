@@ -1,0 +1,397 @@
+// The building blocks of the exercise book. Rules: design/DESIGN.md
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import icons from '../../design/icons.json'
+import type { Voice } from '../content/types'
+import { play } from '../lib/audio'
+import { tokens, type Tone } from '../lib/vi'
+import { boxes, k, rem, useCols, useFonts } from './fit'
+
+export type IconName = keyof typeof icons
+
+export const Icon = ({ name }: { name: IconName }) => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d={icons[name]} />
+  </svg>
+)
+
+/** English text with **Vietnamese** parts. */
+export const Rich = ({ children }: { children: string }) => (
+  <>
+    {children.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+      i % 2 ? (
+        <b key={i} lang="vi" className="vi">
+          {part}
+        </b>
+      ) : (
+        part
+      ),
+    )}
+  </>
+)
+
+export const Mark = ({ color, children, vi }: { color: 'yellow' | 'pink' | 'blue' | 'green'; children: ReactNode; vi?: boolean }) => (
+  <span className={`marker m-${color}`} lang={vi ? 'vi' : undefined}>
+    {children}
+  </span>
+)
+
+/** Whatever is inside, the next line starts on the grid again. */
+export function Snap({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  const outer = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const fit = () => {
+      const box = 1.5 * rem()
+      if (outer.current && inner.current) outer.current.style.height = `${Math.ceil((inner.current.offsetHeight - 0.5) / box) * box}px`
+    }
+    const o = new ResizeObserver(fit)
+    o.observe(inner.current!)
+    fit()
+    return () => o.disconnect()
+  }, [])
+  return (
+    <div ref={outer} className={className} style={style}>
+      <div ref={inner}>{children}</div>
+    </div>
+  )
+}
+
+// ---- Buttons
+
+interface ButtonProps {
+  children: ReactNode
+  icon?: IconName
+  kind?: 'main' | 'second'
+  /** Width in boxes. Left out: the whole line. */
+  w?: number
+  onClick?: () => void
+  href?: string
+  disabled?: boolean
+}
+
+export function Button({ children, icon, kind = 'main', w, onClick, href, disabled }: ButtonProps) {
+  const props = { className: `button ${kind}`, style: { width: w ? k(w) : undefined } }
+  const body = (
+    <>
+      {icon && <Icon name={icon} />}
+      <span>{children}</span>
+    </>
+  )
+  return href ? (
+    <a {...props} href={href} data-main={kind === 'main' || undefined}>
+      {body}
+    </a>
+  ) : (
+    <button type="button" {...props} onClick={onClick} disabled={disabled} data-main={kind === 'main' || undefined}>
+      {body}
+    </button>
+  )
+}
+
+/** Two by two boxes, with a small word below. */
+export const IconButton = ({ icon, label, caption, onClick }: { icon: IconName; label: string; caption?: string; onClick: () => void }) => (
+  <span className="iconbutton">
+    <button type="button" aria-label={label} onClick={onClick}>
+      <Icon name={icon} />
+    </button>
+    {caption && (
+      <span className="small pencil" aria-hidden="true">
+        {caption}
+      </span>
+    )}
+  </span>
+)
+
+/** One box, but a larger area to tap. */
+export function Tap({ icon, label, onClick, href, margin }: { icon: IconName; label: string; onClick?: () => void; href?: string; margin?: boolean }) {
+  const cls = `tap ${margin ? 'margin' : ''}`
+  return href ? (
+    <a className={cls} href={href} aria-label={label} title={label}>
+      <Icon name={icon} />
+    </a>
+  ) : (
+    <button type="button" className={cls} aria-label={label} title={label} onClick={onClick}>
+      <Icon name={icon} />
+    </button>
+  )
+}
+
+export const Listen = ({ text, voice, slow, margin }: { text: string; voice: Voice; slow?: boolean; margin?: boolean }) => (
+  <Tap icon={slow ? 'slow' : 'listen'} label={slow ? 'Play slowly' : `Play: ${text}`} margin={margin} onClick={() => void play(text, voice, slow)} />
+)
+
+/** An icon and an underlined line of text. */
+export const LinkRow = ({ icon, children, onClick, href }: { icon: IconName; children: ReactNode; onClick?: () => void; href?: string }) =>
+  href ? (
+    <a className="linkrow" href={href}>
+      <Icon name={icon} />
+      <span className="text link">{children}</span>
+    </a>
+  ) : (
+    <button type="button" className="linkrow" onClick={onClick}>
+      <Icon name={icon} />
+      <span className="text link">{children}</span>
+    </button>
+  )
+
+export const TextLink = ({ children, onClick, small }: { children: ReactNode; onClick: () => void; small?: boolean }) => (
+  <button type="button" className={`textlink ${small ? 'small' : 'text'}`} onClick={onClick}>
+    <span className="link">{children}</span>
+  </button>
+)
+
+/** Choices are boxes to tick. */
+export const Check = ({ on, children, onClick, radio, w }: { on: boolean; children: ReactNode; onClick: () => void; radio?: boolean; w?: number }) => (
+  <button type="button" className="check" role={radio ? 'radio' : 'checkbox'} aria-checked={on} onClick={onClick} style={{ width: w ? k(w) : undefined }}>
+    <span className="tickbox">{on && <Icon name="right" />}</span>
+    <span className="text">{children}</span>
+  </button>
+)
+
+// ---- Page parts
+
+export const Back = ({ href, children }: { href: string; children: ReactNode }) => (
+  <p className="back">
+    <Tap icon="back" label="Back" href={href} />
+    <span className="small pencil">{children}</span>
+  </p>
+)
+
+export const Title = ({ children, sub, as: Tag = 'h1' }: { children: ReactNode; sub?: ReactNode; as?: 'h1' | 'h2' }) => (
+  <>
+    <Tag className="title">{children}</Tag>
+    {sub && <p className="text g1">{sub}</p>}
+  </>
+)
+
+/** A heading with a line across the page. */
+export const Section = ({ title, children, sub }: { title: string; children?: ReactNode; sub?: string }) => (
+  <section className="g2">
+    <h2 className="head ruled">
+      <span>{title}</span>
+    </h2>
+    {sub && <p className="small pencil">{sub}</p>}
+    {children}
+  </section>
+)
+
+export const Sign = ({ ok }: { ok: boolean }) => (
+  <span className={`margin sign ${ok ? '' : 'red'}`} role="img" aria-label={ok ? 'Right' : 'Wrong'}>
+    <Icon name={ok ? 'right' : 'wrong'} />
+  </span>
+)
+
+/** The last answers, one box each. */
+export const Marks = ({ results, n = 5 }: { results: boolean[]; n?: number }) => (
+  <span className="marks" style={{ width: k(n) }}>
+    {results.slice(-n).map((r, i) => (
+      <span key={i} className={r ? '' : 'red'}>
+        <Icon name={r ? 'right' : 'wrong'} />
+      </span>
+    ))}
+  </span>
+)
+
+/** Coloured-in boxes. */
+export const Boxes = ({ done, n, label }: { done: number; n: number; label: string }) => (
+  <span className="boxes" role="img" aria-label={label} style={{ width: `calc(${n} * var(--k) + 1px)` }}>
+    {Array.from({ length: n }, (_, i) => (
+      <i key={i} className={i < done ? 'on' : ''} />
+    ))}
+  </span>
+)
+
+/** A row in a list: name, state, arrow. The whole row can be tapped. */
+export function Row({ href, name, state, sign, lead, icon = 'next', vi }: { href: string; name: string; state: string; sign?: boolean; lead?: ReactNode; icon?: IconName; vi?: boolean }) {
+  return (
+    <li className="row">
+      {sign !== undefined && <Sign ok={sign} />}
+      <a href={href} className={lead ? 'withlead' : ''}>
+        {lead}
+        <span>
+          <span className="head" lang={vi ? 'vi' : undefined}>
+            {name}
+          </span>
+          <span className="small pencil">{state}</span>
+        </span>
+        <Icon name={icon} />
+      </a>
+    </li>
+  )
+}
+
+export const Patch = ({ icon, color }: { icon: IconName; color: 'yellow' | 'pink' | 'blue' | 'green' }) => (
+  <span className={`patch m-${color}`} aria-hidden="true">
+    <Icon name={icon} />
+  </span>
+)
+
+// ---- Stuck in
+
+export function Note({ children, clip, turn = 1.2 }: { children: ReactNode; clip?: boolean; turn?: number }) {
+  return (
+    <Snap className="g1">
+      <div className="notepad">
+        <aside className={`note ${clip ? 'clipped' : 'taped'}`} style={{ transform: `rotate(${turn}deg)` }}>
+          {clip && (
+            <span className="clip">
+              <Icon name="clip" />
+            </span>
+          )}
+          {children}
+        </aside>
+      </div>
+    </Snap>
+  )
+}
+
+export const Label = () => (
+  <span className="label" lang="vi" aria-label="Tiếng Việt">
+    <span aria-hidden="true">Tiếng Việt</span>
+  </span>
+)
+
+/** A question before something that cannot be undone. The safe answer is the main button. */
+export function Dialog({ title, text, keep, drop, onKeep, onDrop }: { title: string; text: string; keep: string; drop: string; onKeep: () => void; onDrop: () => void }) {
+  const box = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    box.current?.showModal()
+  }, [])
+  return (
+    <dialog ref={box} className="card" onCancel={onKeep} aria-label={title}>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div>
+        <button type="button" className="keep" onClick={onKeep} autoFocus>
+          {keep}
+        </button>
+        <button type="button" className="drop" onClick={onDrop}>
+          {drop}
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
+export const Message = ({ children }: { children: ReactNode }) => (
+  <Snap className="g1">
+    <p className="message taped" role="status">
+      {children}
+    </p>
+  </Snap>
+)
+
+// ---- Vietnamese by hand
+
+const CURVE: Record<Tone, string> = {
+  ngang: 'M4 26H92',
+  huyen: 'M4 40C34 44 64 54 92 66',
+  sac: 'M4 44C34 44 66 30 92 8',
+  hoi: 'M4 38C20 74 42 74 58 66S82 54 92 52',
+  nga: 'M4 42C16 40 28 44 38 50M52 34C66 26 80 16 92 6',
+  nang: 'M4 40C22 44 36 56 42 74',
+}
+
+/** The tone on four lines, low to high, like notes. */
+export const Staff = ({ tone, w = 2, h = 1 }: { tone: Tone; w?: number; h?: number }) => (
+  <svg className="staff" viewBox="0 0 96 80" preserveAspectRatio="none" style={{ width: k(w), height: k(h) }} aria-hidden="true">
+    <path className="lines" d="M0 20H96M0 40H96M0 60H96M0 79.5H96" />
+    <path d={CURVE[tone]} />
+  </svg>
+)
+
+/** The words of a sentence as they are written, with learned two-syllable words kept together. */
+export function wordsOf(sentence: string): { shown: string; token: string }[] {
+  const raw = sentence.split(' ')
+  let i = 0
+  return tokens(sentence).map((token) => {
+    const n = token.split(' ').length
+    const shown = raw.slice(i, i + n).join(' ')
+    i += n
+    return { shown, token }
+  })
+}
+
+export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap'; onTap?: () => void; label?: string }
+
+/** Handwriting where every word starts on a box. `arrow` shows where a misplaced word belongs. */
+export function Hand({ words, arrow, ruled, double, pencil }: { words: HandWord[]; arrow?: { from: number; to: number }; ruled?: boolean; double?: boolean; pencil?: boolean }) {
+  useFonts()
+  const ref = useRef<HTMLParagraphElement>(null)
+  const cols = useCols(ref)
+  const widths = words.map((w) => (w.mark === 'gap' && !w.text ? 3 : Math.max(w.mark === 'gap' ? 3 : 1, boxes(w.text, 'hand', w.mark === 'gap' ? 14 : 10))))
+  const fits = widths.reduce((a, b) => a + b, 0) <= cols
+  const left = (i: number) => widths.slice(0, i).reduce((a, b) => a + b, 0) * 24
+  let path = ''
+  if (arrow && fits) {
+    const a = left(arrow.from) + widths[arrow.from] * 9
+    const b = left(arrow.to) - 4
+    const up = Math.max(0, 22 - Math.abs(a - b) / 6)
+    path = `M${a} 38C${a} ${up} ${b} ${up} ${b} 40M${b - 7} 31L${b} 40L${b + 7} 31`
+  }
+  return (
+    <p ref={ref} className={`hand ${ruled ? 'writing' : ''} ${double ? 'double' : ''} ${pencil ? 'pencil' : ''} ${arrow && fits ? 'witharrow' : ''}`} lang="vi">
+      {words.map((w, i) => {
+        const cls = `w ${w.mark ?? ''}`
+        const style = { width: k(widths[i]) }
+        const body = (
+          <>
+            {i > 0 && <span className="space"> </span>}
+            <span>{w.text}</span>
+            {w.mark === 'struck' && (
+              <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 6C30 1 60 9 100 3" />
+              </svg>
+            )}
+            {w.mark === 'ring' && (
+              <svg className="pen ringed" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12" />
+              </svg>
+            )}
+          </>
+        )
+        return w.onTap ? (
+          <button key={i} type="button" className={`${cls} tappable`} style={style} onClick={w.onTap} aria-label={w.label}>
+            {body}
+          </button>
+        ) : (
+          <span key={i} className={cls} style={style}>
+            {body}
+          </span>
+        )
+      })}
+      {path && (
+        <svg className="arrow" viewBox={`0 0 ${cols * 24} 48`} style={{ width: k(cols), height: k(2) }} aria-hidden="true">
+          <path d={path} />
+        </svg>
+      )}
+    </p>
+  )
+}
+
+export const HandSentence = ({ text, double, pencil }: { text: string; double?: boolean; pencil?: boolean }) => <Hand words={wordsOf(text).map((w) => ({ text: w.shown }))} double={double} pencil={pencil} />
+
+/** A drawn box around handwriting. Three rows high, as wide as the word needs. */
+export function HandBox({ text, label, hot, w, state, onClick }: { text: string; label?: string; hot?: boolean; w?: number; state?: 'ok' | 'no' | 'off'; onClick?: () => void }) {
+  useFonts()
+  const n = w ?? Math.max(2, boxes(text, 'hand', 10), label ? boxes(label, 'small', 4) : 0)
+  const body = (
+    <>
+      <span className={`handbox ${hot ? 'hot' : ''} ${state ?? ''}`}>
+        <span className="hand" lang="vi">
+          {text}
+        </span>
+      </span>
+      {label !== undefined && <span className="small pencil">{label || ' '}</span>}
+    </>
+  )
+  return onClick ? (
+    <button type="button" className="slot" style={{ width: k(n) }} onClick={onClick} disabled={!!state}>
+      {body}
+    </button>
+  ) : (
+    <span className="slot" style={{ width: k(n) }}>
+      {body}
+    </span>
+  )
+}

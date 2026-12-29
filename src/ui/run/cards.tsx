@@ -1,0 +1,244 @@
+// Learning and refreshing words: meet, know, write.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { WORDS, wordVoice } from '../../content/index'
+import type { Voice, Word } from '../../content/types'
+import { judge } from '../../lib/answer'
+import { play, preload } from '../../lib/audio'
+import { isSecure, markSeen, recall } from '../../lib/progress'
+import { afterAnswer, meaningOptions, spellingOptions, type WordCard } from '../../lib/session'
+import { TONE_WORD } from '../../lib/spots'
+import { current, keepData, update } from '../../lib/store'
+import { syllables, toneOf } from '../../lib/vi'
+import { Button, Icon, IconButton, Listen, Rich, Sign, Staff, TextLink } from '../kit'
+import { TONE_HOW } from '../Tones'
+import { Frame, useDigits, useEnter, useOnward } from './frame'
+
+const other = (v: Voice): Voice => (v === 'm' ? 'f' : 'm')
+
+interface CardProps {
+  word: Word
+  close: string
+  done: number
+  total: number
+  onAnswer: (right: boolean) => void
+}
+
+export function WordCards({ start, close, onOver }: { start: WordCard[]; close: string; onOver: () => void }) {
+  const [queue, setQueue] = useState(start)
+  const [turn, setTurn] = useState(0)
+  const card = queue[0]
+
+  useEffect(() => {
+    queue.slice(0, 5).forEach((c) => {
+      preload(c.vi, 'm')
+      preload(c.vi, 'f')
+    })
+  }, [queue])
+  useEffect(keepData, [])
+
+  if (!card) return null
+  const word = WORDS.get(card.vi)!
+  const answer = (right: boolean) => {
+    if (card.stage === 'meet') update((p) => markSeen(p, card.vi))
+    if (card.stage === 'write') update((p) => recall(p, card.vi, right, new Date()))
+    const next = afterAnswer(queue, right, isSecure(current(), card.vi))
+    setQueue(next)
+    setTurn(turn + 1)
+    if (!next.length) onOver()
+  }
+  const total = Math.max(start.length, queue.length)
+  const props = { word, close, done: total - queue.length, total, onAnswer: answer }
+  if (card.stage === 'meet') return <Meet key={turn} {...props} />
+  if (card.stage === 'know') return <Know key={turn} {...props} />
+  return <Write key={turn} {...props} />
+}
+
+const Big = ({ word }: { word: string }) => {
+  const tones = syllables(word).map(toneOf)
+  return (
+    <>
+      <div className="hero">
+        <p className="hand-big" lang="vi">
+          <span>{word}</span>
+        </p>
+        {tones.length === 1 && <Staff tone={tones[0]} w={5} h={4} />}
+      </div>
+      {tones.length === 1 && (
+        <p className="small pencil">
+          <span lang="vi">{TONE_WORD[tones[0]]}</span>: {TONE_HOW[tones[0]].toLowerCase()}
+        </p>
+      )}
+    </>
+  )
+}
+
+function Meet({ word, close, done, total, onAnswer }: CardProps) {
+  const voice = wordVoice(word)
+  useEffect(() => void play(word.vi, voice), [word, voice])
+  const next = () => onAnswer(true)
+  useEnter(next)
+  return (
+    <Frame close={close} done={done} total={total} foot={<Button onClick={next}>Got it</Button>}>
+      <p className="small pencil g1">New word</p>
+      <Big word={word.vi} />
+      <h1 className="title g1">{word.en}</h1>
+      {word.note && (
+        <p className="text g1">
+          <Rich>{word.note}</Rich>
+        </p>
+      )}
+      <div className="buttons g1">
+        <IconButton icon="listen" label="Play, male voice" caption="Him" onClick={() => void play(word.vi, 'm')} />
+        <IconButton icon="listen" label="Play, female voice" caption="Her" onClick={() => void play(word.vi, 'f')} />
+        <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(word.vi, voice, true)} />
+      </div>
+    </Frame>
+  )
+}
+
+function Know({ word, close, done, total, onAnswer }: CardProps) {
+  const voice = other(wordVoice(word))
+  const options = useMemo(() => meaningOptions(word), [word])
+  const [given, setGiven] = useState<number | null>(null)
+  const sound = useRef<Promise<void> | null>(null)
+  const right = given !== null && options[given] === word.en
+  useEffect(() => void play(word.vi, voice), [word, voice])
+  const choose = (i: number) => given === null && setGiven(i)
+  useDigits(options.length, choose, given === null)
+  const next = () => onAnswer(right)
+  useEnter(given === null ? undefined : next)
+  useOnward(right, sound, next)
+  return (
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+      <p className="small pencil g1">What does it mean?</p>
+      <div className="hero">
+        <p className="hand-big" lang="vi">
+          <span>{word.vi}</span>
+        </p>
+        <span className="g1">
+          <IconButton icon="listen" label="Listen" onClick={() => void play(word.vi, voice)} />
+        </span>
+      </div>
+      {options.map((o, i) => (
+        <button key={o} type="button" className={`choice ${given === null ? '' : o === word.en ? 'ok' : i === given ? 'no' : 'off'}`} onClick={() => choose(i)} disabled={given !== null}>
+          <span>{o}</span>
+          {given !== null && (o === word.en || i === given) && <Icon name={o === word.en ? 'right' : 'wrong'} />}
+        </button>
+      ))}
+      {given !== null && !right && (
+        <p className="text red said g1">
+          <Sign ok={false} />
+          <Rich>{`**${word.vi}** means ${word.en}.`}</Rich>
+        </p>
+      )}
+    </Frame>
+  )
+}
+
+/** Letters first, then the accent. Works without a Vietnamese keyboard and still trains the tone. */
+function Write({ word, close, done, total, onAnswer }: CardProps) {
+  const voice = wordVoice(word)
+  const [text, setText] = useState('')
+  const [phase, setPhase] = useState<'type' | 'accent' | 'done'>('type')
+  const [result, setResult] = useState({ right: false, given: '' })
+  const field = useRef<HTMLInputElement>(null)
+  const sound = useRef<Promise<void> | null>(null)
+  const options = useMemo(() => spellingOptions(word.vi), [word])
+
+  useEffect(() => field.current?.focus({ preventScroll: true }), [])
+
+  const finish = (right: boolean, given: string) => {
+    setResult({ right, given })
+    setPhase('done')
+    sound.current = play(word.vi, voice)
+  }
+  const check = () => {
+    if (!text.trim()) return
+    const v = judge(text, [word.vi])
+    if (v === 'plain') setPhase('accent')
+    else finish(v === 'right', text.trim())
+  }
+  const choose = (i: number) => finish(options[i] === word.vi, options[i])
+  useDigits(options.length, choose, phase === 'accent')
+  const next = () => onAnswer(result.right)
+  useEnter(phase === 'type' ? check : phase === 'done' ? next : undefined)
+  useOnward(phase === 'done' && result.right, sound, next)
+
+  return (
+    <Frame
+      close={close}
+      done={done}
+      total={total}
+      foot={
+        phase === 'done' ? (
+          <Button onClick={next}>Continue</Button>
+        ) : phase === 'type' ? (
+          <div className="pair">
+            <Button onClick={check} disabled={!text.trim()} icon="right" w={7}>
+              Check
+            </Button>
+            <span className="g1">
+              <TextLink small onClick={() => finish(false, '')}>
+                I don't know
+              </TextLink>
+            </span>
+          </div>
+        ) : undefined
+      }
+    >
+      <p className="small pencil g1">{phase === 'accent' ? 'Right letters. Which one is it?' : 'Write it in Vietnamese'}</p>
+      <h1 className="title">{word.en}</h1>
+      {phase === 'type' && (
+        <>
+          <div className="writing g1">
+            <input ref={field} className="writeline" value={text} onChange={(e) => setText(e.target.value)} lang="vi" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" aria-label="Your answer in Vietnamese" />
+          </div>
+          <p className="small pencil">Plain letters are enough. The accent comes next.</p>
+        </>
+      )}
+      {(phase === 'accent' || (phase === 'done' && options.includes(result.given))) && (
+        <div className="toneboxes g1">
+          {options.map((o, i) => (
+            <button key={o} type="button" className={`tonebox ${phase === 'accent' ? '' : o === word.vi ? 'ok' : o === result.given ? 'no' : 'off'}`} onClick={() => choose(i)} disabled={phase === 'done'}>
+              <span className="hand" lang="vi">
+                <span>{o}</span>
+              </span>
+              <span className="staffs">
+                {syllables(o).map((s, k) => (
+                  <Staff key={k} tone={toneOf(s)} />
+                ))}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {phase === 'done' && !options.includes(result.given) && (
+        <>
+          {result.given && !result.right && (
+            <p className="text red said g1">
+              <Sign ok={false} />
+              You wrote “{result.given}”.
+            </p>
+          )}
+          <div className="said g1">
+            <Sign ok />
+            <p className="hand-big" lang="vi">
+              <span>{word.vi}</span>
+            </p>
+          </div>
+          {word.note && !result.right && (
+            <p className="text g1">
+              <Rich>{word.note}</Rich>
+            </p>
+          )}
+        </>
+      )}
+      {phase === 'done' && (
+        <div className="taps g1">
+          <Listen text={word.vi} voice={voice} />
+          <Listen text={word.vi} voice={voice} slow />
+        </div>
+      )}
+    </Frame>
+  )
+}
