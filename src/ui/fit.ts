@@ -57,10 +57,6 @@ const query = (q: string) => {
     return () => m.removeEventListener('change', f)
   }
 }
-const wide = query('(min-width: 1100px)')
-/** Two open pages. */
-export const useSpread = () => useSyncExternalStore(wide, () => matchMedia('(min-width: 1100px)').matches)
-
 const side = query('(min-width: 800px)')
 /** The tabs stand on the left, with the settings below them. */
 export const useSide = () => useSyncExternalStore(side, () => matchMedia('(min-width: 800px)').matches)

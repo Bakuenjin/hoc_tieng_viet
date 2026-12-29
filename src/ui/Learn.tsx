@@ -1,25 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { CHAPTERS, ROUNDS } from '../content/index'
+import { CHAPTERS } from '../content/index'
 import type { Chapter } from '../content/types'
 import { about, aboutChapter, chapterDone, chapterState, currentChapter, currentStep, grammarOpen, learned, nameOf, stateOf, stepsOf, todo, wordsDone, type Step, type StepState } from '../lib/path'
 import { dueWords, topic } from '../lib/progress'
 import { keepChapter } from '../lib/offline'
 import { sound } from '../lib/sounds'
 import { useProgress } from '../lib/store'
-import { useSpread } from './fit'
-import { TopicPage } from './Grammar'
 import { Back, Button, Icon, Label, LinkRow, Mark, Note, Title } from './kit'
-import { TextPage } from './Reading'
-import { TonesPage } from './Tones'
-import { PackPage } from './Words'
 
 /** So many words have to wait before the path mentions them. */
 const DUE = 5
 
-/** The way through a chapter. One step is open, and it has the only button. `beside`: on a computer, the overview lies open next to it. */
-export function Learn({ chapter, beside }: { chapter?: Chapter; beside?: boolean }) {
+/** The way through a chapter. One step is open, and it has the only button. */
+export function Learn({ chapter }: { chapter?: Chapter }) {
   const p = useProgress()
-  const spread = useSpread()
   const [open, setOpen] = useState<string | null>(null)
   const c = chapter ?? currentChapter(p)
   const due = dueWords(p, new Date()).length
@@ -35,7 +29,7 @@ export function Learn({ chapter, beside }: { chapter?: Chapter; beside?: boolean
           <Label />
         </div>
       )}
-      {!(beside && spread) && <Back href="#/chapters">All chapters</Back>}
+      <Back href="#/chapters">All chapters</Back>
       <h1 className="ask">{c.title}</h1>
       {due >= DUE && c === currentChapter(p) && (
         <div className="g1">
@@ -227,14 +221,4 @@ function Halves({ step }: { step: Step & { kind: 'lesson' } }) {
       </div>
     </div>
   )
-}
-
-/** On a computer, the page of the current step lies open on the right. */
-export function StepPage() {
-  const p = useProgress()
-  const s = currentStep(p)
-  if (s?.kind === 'tones') return <TonesPage />
-  if (s?.kind === 'lesson') return wordsDone(p, s.round) ? <TopicPage round={s.round} /> : <PackPage round={s.round} />
-  if (s) return <TextPage chapter={s.chapter} />
-  return <PackPage round={ROUNDS[ROUNDS.length - 1]} />
 }

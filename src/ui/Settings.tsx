@@ -3,7 +3,6 @@ import { play } from '../lib/audio'
 import { emptyProgress, readProgress, type Progress, type Settings } from '../lib/progress'
 import { sound } from '../lib/sounds'
 import { current, update, useProgress } from '../lib/store'
-import { useSpread } from './fit'
 import { Back, Button, Check, Dialog, LinkRow, Message, Section, Title } from './kit'
 
 const SPEEDS = [
@@ -26,10 +25,8 @@ function saveFile() {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-/** On a computer with two open pages, the second half lies on the right. `whole` puts everything on one page. */
-export function SettingsPage({ whole }: { whole?: boolean }) {
+export function SettingsPage() {
   const { settings } = useProgress()
-  const spread = useSpread()
   const set = (change: Partial<Settings>) => update((q) => ({ ...q, settings: { ...q.settings, ...change } }))
   return (
     <>
@@ -68,12 +65,12 @@ export function SettingsPage({ whole }: { whole?: boolean }) {
           ))}
         </div>
       </Section>
-      {(whole || !spread) && <SettingsMore />}
+      <SettingsMore />
     </>
   )
 }
 
-export function SettingsMore() {
+function SettingsMore() {
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
   const [ask, setAsk] = useState<'reset' | Progress | null>(null)

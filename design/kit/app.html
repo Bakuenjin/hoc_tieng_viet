@@ -23,7 +23,7 @@ const routes = [
   ...chapters.flatMap((c) => c.rounds).flatMap((r) => [`/words/${r.id}`, `/grammar/${r.id}`, `/run/words/${r.id}`, ...drillsOf(r).map((d) => `/run/grammar/${r.id}/${d}`)]),
   ...chapters.flatMap(({ id }) => [`/chapter/${id}`, `/reading/${id}`, `/run/test/${id}`, `/run/talk/${id}`, ...['listen', 'questions', 'aloud', 'swap'].map((p) => `/run/story/${id}/${p}`)]),
 ]
-const jobs = [390, 360, 430, 1280].flatMap((w) => routes.map((r) => [r, w]))
+const jobs = [390, 360, 430, 1280, 820].flatMap((w) => routes.map((r) => [r, w]))
 const all = []
 for (let i = 0; i < jobs.length; i += 6) all.push(...(await Promise.all(jobs.slice(i, i + 6).map(([r, w], n) => appcheck(r, w, [844, 852, 667, 830][(i + n) % 4])))))
 const bad = all.flatMap((r) => r.bad)

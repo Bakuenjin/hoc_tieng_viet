@@ -10,8 +10,10 @@ def side(active):
     more = "".join(f'<a href="{h}.dc.html" style="height:48px;display:flex;align-items:center;gap:14px;padding:0 0 0 28px;color:#fff;{LEX};font-size:16px;text-decoration:none">{svg(i, 24, "#fff")}{n}</a>' for i, n, h in [("settings", "Settings", "H-Settings")])
     return f'<nav aria-label="Main" style="width:192px;box-sizing:border-box;padding-top:124px;display:flex;flex-direction:column;gap:6px;flex:none">{out}<div style="margin-top:auto;padding-bottom:20px;display:flex;flex-direction:column">{more}</div></nav>'
 def desktop():
-    left, right = start(), grammar()
-    return f'<div style="position:relative;width:1280px;height:864px;box-sizing:border-box;padding:24px 32px 24px 0;display:flex;background:{c("cover")}">{side("today")}{LABEL(14, 40, 164, -2).replace("font-size:29px", "font-size:22px")}<main style="display:flex">{page(22, 34, left)}{page(22, 34, right + f'<div aria-hidden="true" style="position:absolute;left:-1px;top:0;bottom:0;width:2px;background:{c("staff")}"></div>', "", False)}</main></div>'
+    """One page with three boxes of margin on both sides."""
+    line = f'<div aria-hidden="true" style="position:absolute;left:{2*K}px;top:0;bottom:0;width:2px;background:{c("margin")}"></div>'
+    moved = f'<div style="position:relative;grid-area:1/2/span 34/span 25;display:grid;grid-template-columns:repeat(25,{K}px);grid-template-rows:repeat(34,{K}px)">{start()}</div>'
+    return f'<div style="width:1280px;height:864px;box-sizing:border-box;padding:24px 0;display:flex;justify-content:center;background:{c("cover")}"><div style="position:relative;display:flex">{side("today")}{LABEL(14, 16, 164, -2).replace("font-size:29px", "font-size:22px")}<main>{page(26, 34, line + moved, "", False)}</main></div></div>'
 
 # ---------- Regelblätter
 SHEETS = {}
@@ -32,8 +34,8 @@ sheet("R1-Raster", "Raster und Ebenen", "Drei Ebenen. Jedes Element gehört zu g
     + t(6, 18, 14, "2  Geschrieben", "head", tag="h2") + rule(7, 18, 14) + written + para(16, 18, 14, "Kein eigener Hintergrund, also streng im Raster: Position, Breite, Höhe und Abstand sind ganze Kästchen. Auch Knöpfe und Felder.", 5)
     + t(6, 34, 14, "3  Eingeklebt", "head", tag="h2") + rule(7, 34, 14) + stuck + para(16, 34, 14, "Hat eigenes Papier und Schatten, liegt deshalb frei und bis zu 2 Grad schief. Innen gelten 8er-Schritte. Höchstens zwei Zettel pro Seite, Wortzettel zählen nicht mit.", 5)
     + t(22, 2, 22, "So ist eine Seite eingeteilt", "head", tag="h2") + rule(23, 2, 22)
-    + drawn(24, 2, 9, 15) + at(24, 3, 9, 1, "", f'width:2px;background:{c("margin")}') + icon(26, 2, "right") + t(26, 4, 12, "Not yet, already", "head") + icon(27, 2, "wrong", "red") + t(27, 4, 12, "Text beginnt im dritten Kästchen.") + t(30, 4, 12, "Nächster Abschnitt", "head") + dim(28, 4, 2, 3, "2 frei zwischen Abschnitten")
-    + t(24, 19, 8, "Kästchen 1", weight=600) + t(25, 19, 8, "Rand für Zeichen") + t(27, 19, 8, "Kästchen 2", weight=600) + t(28, 19, 8, "bleibt leer") + t(30, 19, 8, "Kästchen 3", weight=600) + t(31, 19, 8, "Inhalt")
+    + drawn(24, 2, 9, 15) + at(24, 4, 9, 1, "", f'width:2px;background:{c("margin")}') + icon(26, 3, "right") + t(26, 5, 12, "Not yet, already", "head") + icon(27, 3, "wrong", "red") + t(27, 5, 12, "Text beginnt im vierten Kästchen.") + t(30, 5, 12, "Nächster Abschnitt", "head") + dim(28, 5, 2, 3, "2 frei zwischen Abschnitten")
+    + t(24, 19, 8, "Kästchen 1 und 3", weight=600) + t(25, 19, 8, "bleiben leer") + t(27, 19, 8, "Kästchen 2", weight=600) + t(28, 19, 8, "Rand für Zeichen") + t(30, 19, 8, "Kästchen 4", weight=600) + t(31, 19, 8, "Inhalt")
     + t(22, 29, 19, "Maße", "head", tag="h2") + rule(23, 29, 19)
     + "".join(t(24+i*1, 29, 9, a, weight=600) + t(24+i*1, 38, 10, b) for i, (a, b) in enumerate([("Kästchen", "24 px, also 1,5 rem"), ("Zeile Text", "1 hoch"), ("Knopf, Feld", "2 hoch"), ("Icon", "1 mal 1"), ("Tippfläche", "mindestens 2 mal 2"), ("Nach einem Titel", "1 frei"), ("Zwischen Abschnitten", "2 frei"), ("Rest rechts", "bleibt weiß")])) + para(32, 29, 19, "Größere Systemschrift vergrößert das Raster mit.", 1, "pencil"))
 
@@ -88,7 +90,7 @@ sidet = "".join(f'<span style="height:48px;width:{160 if ic=="today" else 148}px
 sheet("R5-Icons", "Icons und Navigation", "Ein Icon ist genau ein Kästchen groß und mit einem 2-px-Stift gezeichnet, Enden rund.",
     grid + para(7, 43, 6, "Eine Lücke pro Form: Der Stift hebt kurz ab.", 4) + para(12, 43, 6, "Flächen bleiben leer. Farbe kommt vom Kästchen dahinter.", 5)
     + t(18, 2, 22, "Am Handy unten", "head", tag="h2") + rule(19, 2, 22) + at(20, 2, 4, 17, f'<div style="display:flex;justify-content:center;gap:4px">{tabs("today")}</div>', f'background:{c("cover")}') + para(25, 2, 20, "Registerlaschen in den Markerfarben. Die offene Lasche ist aus Papier, länger und halbfett. Farbe ist nie das einzige Zeichen: Icon und Wort stehen immer dabei.", 5)
-    + t(18, 27, 21, "Am Computer links", "head", tag="h2") + rule(19, 27, 21) + at(20, 27, 12, 8, f'<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px">{sidet}</div>', f'background:{c("cover")}') + para(20, 36, 12, "Dieselben Laschen, waagerecht lesbar, 2 hoch. Die offene geht nahtlos in die Seite über.", 4) + para(25, 36, 12, "Aufgeschlagen sind immer zwei Seiten: links die Übersicht, rechts das Thema.", 3) + para(29, 36, 12, "Unter 800 px Breite wird daraus eine Seite mit Laschen unten.", 3))
+    + t(18, 27, 21, "Am Computer links", "head", tag="h2") + rule(19, 27, 21) + at(20, 27, 12, 8, f'<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px">{sidet}</div>', f'background:{c("cover")}') + para(20, 36, 12, "Dieselben Laschen, waagerecht lesbar, 2 hoch. Die offene geht nahtlos in die Seite über.", 4) + para(25, 36, 12, "Es liegt immer genau eine Seite offen, mit drei Kästchen Rand links und rechts.", 3) + para(29, 36, 12, "Unter 800 px Breite wird daraus eine Seite mit Laschen unten.", 3))
 
 # 6 So nicht
 def pair(r, col, title, good, bad, text):
@@ -155,10 +157,10 @@ sheet("R10-Dunkel", "Dunkelmodus", "Schwarzes Papier und Gelstifte. Raster, Grö
 H.theme(LIGHT)
 
 # 11 Größen
-def device(r, col, h, w, name, cells): return drawn(r, col, h, w, "", "ink") + at(r, col+1, h, 1, "", f'width:2px;background:{c("margin")}') + t(r+h, col, 8, name, weight=600) + t(r+h+1, col, 9, cells, "small", color="pencil", rows=2)
+def device(r, col, h, w, name, cells, line=1): return drawn(r, col, h, w, "", "ink") + at(r, col+line, h, 1, "", f'width:2px;background:{c("margin")}') + t(r+h, col, 8, name, weight=600) + t(r+h+1, col, 9, cells, "small", color="pencil", rows=2)
 sheet("R11-Groessen", "Bildschirmgrößen", "Das Kästchen bleibt immer gleich groß. Es passen nur mehr oder weniger davon auf die Seite.",
-    device(6, 2, 10, 5, "Kleines Handy", "360 breit: 12 Kästchen Inhalt") + device(6, 11, 10, 5, "Handy", "390 breit: 13 Kästchen") + device(6, 20, 10, 6, "Großes Handy", "430 breit: 14 Kästchen") + device(6, 29, 10, 8, "Tablet", "Ab 800: Laschen links, eine Seite") + device(6, 39, 10, 9, "Computer", "Ab 1100: Laschen links, zwei Seiten") + at(6, 43, 10, 1, "", f'width:2px;background:{c("staff")};margin-left:12px')
-    + t(21, 2, 22, "So wird gerechnet", "head", tag="h2") + rule(22, 2, 22) + para(23, 2, 22, "Breite minus 3 Kästchen, abgerundet auf ganze Kästchen. Zwei gehören dem Rand, eins bleibt rechts frei.", 3) + para(27, 2, 22, "Eine Seite ist höchstens 24 Kästchen breit. Darüber wird der Umschlag sichtbar, nicht die Zeile länger.", 3)
+    device(6, 2, 10, 5, "Kleines Handy", "360 breit: 12 Kästchen Inhalt") + device(6, 11, 10, 5, "Handy", "390 breit: 12 Kästchen", 2) + device(6, 20, 10, 6, "Großes Handy", "430 breit: 13 Kästchen", 2) + device(6, 29, 10, 8, "Tablet", "Ab 800: Laschen links, 3 Kästchen Rand", 2) + device(6, 39, 10, 9, "Computer", "Eine Seite, höchstens 20 Kästchen Inhalt", 2)
+    + t(21, 2, 22, "So wird gerechnet", "head", tag="h2") + rule(22, 2, 22) + para(23, 2, 22, "Links 3 Kästchen Rand, rechts 1, ab 800 px rechts auch 3. Bleiben für den Inhalt keine 12, sind es links nur 2.", 3) + para(27, 2, 22, "Eine Seite ist höchstens 26 Kästchen breit. Darüber wird der Umschlag sichtbar, nicht die Zeile länger.", 3)
     + t(21, 26, 22, "Wenn etwas nicht passt", "head", tag="h2") + rule(22, 26, 22) + "".join(t(23 + 2*i, 26, 22, x, rows=2) for i, x in enumerate(["Titel brechen um und brauchen dann 4 Reihen.", "Sätze brechen zwischen Wörtern um, nie im Wort.", "Zwei Knöpfe nebeneinander brauchen 12 Kästchen, sonst untereinander.", "Größere Systemschrift vergrößert auch das Kästchen, also passen weniger davon."])))
 
 # 12 Ablauf

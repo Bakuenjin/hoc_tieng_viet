@@ -32,7 +32,9 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Position, Breite, Höhe und Abstand sind ganze Kästchen. Es gibt keine Zwischenwerte. Passt etwas nicht, bekommt es ein Kästchen mehr. Einzige Ausnahme sind die Wörter innerhalb einer geschriebenen Zeile.
 - Das Raster beginnt links oben auf der Seite und scrollt mit dem Inhalt.
 - Jede Seite ist ganze Kästchen hoch, unten wird nie eins angeschnitten. Was vom Fenster übrig bleibt, gehört dem Umschlag, am Handy der Leiste mit den Laschen.
-- Spalte 1 ist der Rand für Zeichen, danach kommt die rote Linie. Spalte 2 bleibt leer, Inhalt beginnt in Spalte 3. Was rechts übrig bleibt, bleibt weiß.
+- Links sind 3 Kästchen Rand: eins bleibt frei, in Spalte 2 stehen Haken, Kreuze und Lautsprecher, dann kommt die rote Linie und noch ein freies Kästchen. Inhalt beginnt in Spalte 4. Rechts ist am Handy 1 Kästchen Rand, ab 800 px sind es auch 3. Was übrig bleibt, bleibt weiß.
+- Der Inhalt braucht mindestens 12 Kästchen. Auf Handys unter 384 px Breite sind es deshalb links nur 2 Kästchen Rand, und die Zeichen stehen ganz außen.
+- Die Handytafeln im Baukasten zeigen noch den schmalen Rand mit 13 Kästchen Inhalt.
 - 1 Kästchen Abstand nach einem Titel, 2 zwischen Abschnitten.
 - Text 1 hoch, Knöpfe und Felder 2 hoch, Icons 1 mal 1, Tippflächen mindestens 2 mal 2. Kleinere Icons bekommen eine unsichtbare größere Tippfläche.
 
@@ -113,8 +115,8 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 ## 8. Navigation (Blatt 5 und 11)
 
 - Handy: drei Registerlaschen unten, mit Icon und Wort. **Learn** ist der Weg nach vorn, **Practise** alles Gelernte, **Look up** zum Nachschlagen. Die offene Lasche ist aus Papier, länger und halbfett.
-- Ab 800 px: dieselben Laschen links, waagerecht lesbar, eine Seite. Ab 1100 px liegen zwei Seiten offen, links die Übersicht, rechts die Seite dazu. Beim Pfad liegt rechts der aktuelle Schritt offen, bei der Kapitel-Übersicht das gewählte Kapitel.
-- **Settings** ist am Computer eine eigene Lasche ganz unten und gehört zu keinem Bereich. Offen ist sie aus Papier wie die anderen. Auf zwei Seiten liegt links Speech und Paper, rechts der Rest. Am Handy steht sie am Ende von Look up.
+- Ab 800 px: dieselben Laschen links, waagerecht lesbar. Es liegt immer genau eine Seite offen, auch auf breiten Bildschirmen. Eine zweite mit der Übersicht gab es bis 29.12.2026. Sie wiederholte nur die Laschen und stellte in Übungen einen zweiten großen Knopf daneben.
+- **Settings** ist am Computer eine eigene Lasche ganz unten und gehört zu keinem Bereich. Offen ist sie aus Papier wie die anderen. Am Handy steht sie am Ende von Look up.
 - **Learn** öffnet immer das Kapitel, in dem man gerade ist. Der Pfeil darüber führt zu **All chapters**. Von Kapitel zu Kapitel geht es nur über diese Übersicht, nicht über Links am Anfang oder Ende eines Kapitels.
 - Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Übungen haben ein Kreuz statt des Pfeils.
 
@@ -189,7 +191,8 @@ Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist g
 
 ## 13. Bildschirmgrößen und Bewegung (Blatt 11)
 
-- Inhaltsbreite = Bildschirmbreite minus 3 Kästchen, abgerundet auf ganze Kästchen. Eine Seite ist höchstens 24 Kästchen breit.
+- Inhaltsbreite = Seitenbreite minus Ränder, abgerundet auf ganze Kästchen. Am Handy sind das 4 Kästchen, ab 800 px 6, unter 384 px 3. Eine Seite ist höchstens 26 Kästchen breit, der Inhalt also 20.
+- Titel im Pfad dürfen umbrechen, dann wird der Schritt ein Kästchen höher.
 - Titel brechen um und brauchen dann 4 Reihen. Sätze brechen nur zwischen Wörtern um.
 - Zwei Knöpfe nebeneinander brauchen 12 Kästchen, sonst stehen sie untereinander.
 - Alles zu Bewegung und Klang steht in Abschnitt 16.
@@ -240,6 +243,7 @@ Fragen, die jedes Element besteht:
 | Bewegung und Klang, Stempel, Schalter in den Settings | gebaut | 29.12.2026 |
 | Wortzettel ziehen und umsortieren | gebaut | 29.12.2026 |
 | Verstehen, Antworten, Zahlen, Gespräch, Tafeln „Mean“ bis „Talked“ | gebaut | 29.12.2026 |
+| Eine Seite statt zwei auf breiten Bildschirmen, breiterer Rand | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

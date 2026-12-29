@@ -23,11 +23,13 @@ window.appcheck = async (route, width, height = 844) => {
   for (const page of d.querySelectorAll('.sheet')) {
     if (!page.offsetWidth) continue
     const o = page.getBoundingClientRect()
+    // On a page that is longer than the window, the buttons at the bottom follow the window and not the grid.
+    const floats = d.documentElement.scrollHeight > w.innerHeight + 1
     const walk = d.createTreeWalker(page, w.NodeFilter.SHOW_TEXT)
     while (walk.nextNode()) {
       const t = walk.currentNode
       const e = t.parentElement
-      if (!t.textContent.trim() || e.closest(GLUED)) continue
+      if (!t.textContent.trim() || e.closest(GLUED) || (floats && e.closest('.run .foot'))) continue
       const s = w.getComputedStyle(e)
       if (s.visibility === 'hidden') continue
       const size = parseFloat(s.fontSize)
