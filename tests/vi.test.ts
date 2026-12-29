@@ -73,6 +73,7 @@ test('longer words stay together, but only where they are one word', () => {
 test('overlapping longer words are split where it makes sense', () => {
   assert.deepEqual(tokens('Em đặt phòng khách sạn rồi.'), ['em', 'đặt', 'phòng', 'khách sạn', 'rồi'])
   assert.deepEqual(tokens('em dat phong khach san'), ['em', 'dat', 'phong', 'khach san'])
+  assert.deepEqual(tokens('Chị có giáo viên không?'), ['chị', 'có', 'giáo viên', 'không'])
   assert.deepEqual(tokens('Phòng khách ở tầng một.'), ['phòng khách', 'ở', 'tầng', 'một'])
 })
 

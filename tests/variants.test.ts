@@ -11,6 +11,9 @@ import { normalize } from '../src/lib/vi'
 const items = [...ROUNDS.flatMap((r) => r.pattern.items), ...CHAPTERS.flatMap((c) => [...c.finals, ...c.story.swap.items])]
 const item = (vi: string) => items.find((i) => i.vi === vi)!
 
+/** Pairs that only differ in how the English is worded. */
+const SAME_MEANING: string[] = []
+
 const RIGHT: Record<string, string[]> = {
   'Chào em.': ['Anh chào em.', 'Chị chào em.'],
   'Chào con.': ['Bố chào con.', 'Mẹ chào con.'],
@@ -57,13 +60,18 @@ test('the mistakes of the lessons stay mistakes', () => {
   for (const i of items) if (i.wrong) assert.equal(judge(i.wrong.vi, acceptedBy(i)), 'wrong', i.wrong.vi)
 })
 
-test('no variant says what another sentence of the course says', () => {
+test('no rule turns a sentence into one that means something else', () => {
   const meaning = new Map(items.map((i) => [normalize(i.vi), i.en]))
+  const gist = (en: string) => en.toLowerCase().replace(/[^a-z ]/g, '')
+  const found: string[] = []
   for (const i of items)
-    for (const v of acceptedBy(i)) {
+    for (const v of variants(i.vi)) {
       const other = meaning.get(normalize(v))
-      if (other && other !== i.en) assert.ok(/^(hello|please|this|i'm home|are you|have|has)/i.test(other) && normalize(v) === normalize(i.vi), `${i.vi} → ${v}: ${other}`)
+      if (!other || normalize(v) === normalize(i.vi) || gist(other) === gist(i.en)) continue
+      found.push(`${i.vi} (${i.en}) → ${v} (${other})`)
     }
+  // The same thing in other English is fine. These were read one by one.
+  assert.deepEqual(found.filter((f) => !SAME_MEANING.some((s) => f.startsWith(s))), [])
 })
 
 test('variants look like sentences and stay few', () => {
@@ -89,6 +97,8 @@ test('a wrong "I" is noticed in a shortened sentence too', () => {
 test('an answer may begin with yes', () => {
   const all = acceptedBy(item('Con đói quá!'))
   for (const s of ['Có ạ, con đói quá', 'Vâng, con đói quá!', 'Dạ có, con đói quá', 'co a, con doi qua']) assert.notEqual(judge(s, all), 'wrong', s)
+  assert.equal(judge('Không ạ, em không có mèo', ['Em không có mèo.']), 'right')
+  assert.equal(judge('Không, em có mèo', ['Em có mèo.']), 'wrong')
   for (const s of ['Có con đói quá', 'Không, con đói quá', 'Có ạ']) assert.equal(judge(s, all), 'wrong', s)
 })
 

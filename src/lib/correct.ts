@@ -84,7 +84,12 @@ const hasTag = (s: string) => /(phai|dung) khong( a)?$/.test(syllables(s).map(pl
 /** The accepted sentence that is closest to what was written. "…, phải không?" is right, but only offered to someone who tried it: the course teaches "có phải là … không". */
 export function closest(given: string, all: string[]): string {
   const accepted = hasTag(given) ? all : all.filter((a, i) => i === 0 || !hasTag(a))
-  return accepted.reduce((best, a) => (distance(given, a) < distance(given, best) ? a : best), accepted[0])
+  let [best, least] = [accepted[0], Infinity]
+  for (const a of accepted) {
+    const d = distance(given, a)
+    if (d < least) [best, least] = [a, d]
+  }
+  return best
 }
 
 const list = (words: string[]) => words.map((w) => `**${w}**`).join(', ').replace(/, ([^,]*)$/, ' and $1')

@@ -1,5 +1,5 @@
 // Vietnamese spelling helpers: tones, plain letters, tone variants, tokens.
-import { COMPOUNDS, SINGLES } from '../content/syllabus'
+import { COMPOUNDS, PEOPLE, SINGLES } from '../content/syllabus'
 
 export type Tone = 'ngang' | 'huyen' | 'sac' | 'hoi' | 'nga' | 'nang'
 
@@ -30,11 +30,17 @@ export function normalize(s: string): string {
 
 /** Only the plain letters: "đây" becomes "day". */
 export function plain(s: string): string {
-  return normalize(s)
+  const known = plained.get(s)
+  if (known !== undefined) return known
+  const out = normalize(s)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
+  if (plained.size > 20000) plained.clear()
+  plained.set(s, out)
+  return out
 }
+const plained = new Map<string, string>()
 
 export const hasMarks = (s: string) => plain(s) !== normalize(s)
 
@@ -50,14 +56,16 @@ const MULTI = new Map<string, string[][]>()
 for (const w of COMPOUNDS) MULTI.set(plain(w), [...(MULTI.get(plain(w)) ?? []), syllables(w)])
 const LONGEST = Math.max(...COMPOUNDS.map((w) => syllables(w).length))
 
-const KNOWN = new Set(SINGLES)
+const KNOWN = new Set([...SINGLES, ...PEOPLE])
 
 /** The accents may be missing, or one of them may be wrong. "Nam này" is still not "năm nay". */
-function isCompound(part: string[]): boolean {
+function compoundCost(part: string[]): number | undefined {
   const known = MULTI.get(plain(part.join(' ')))
-  if (!known) return false
-  if (part.every((s) => !hasMarks(s)) || known.some((w) => w.every((s, i) => s === part[i]))) return true
-  return !part.every((s) => KNOWN.has(s)) && known.some((w) => w.filter((s, i) => s !== part[i]).length <= 1)
+  if (!known) return undefined
+  if (known.some((w) => w.every((s, i) => s === part[i]))) return 1
+  if (part.every((s) => !hasMarks(s))) return 1.2
+  // "có giáo viên" is "có" and "giáo viên", not a misspelt "cô giáo" and a "viên".
+  return !part.every((s) => KNOWN.has(s)) && known.some((w) => w.filter((s, i) => s !== part[i]).length <= 1) ? 1.5 : undefined
 }
 
 const KNOWN_PLAIN = new Set(SINGLES.map(plain))
@@ -70,9 +78,9 @@ function split(all: string[]): string[] {
   for (let i = all.length - 1; i >= 0; i--) {
     best[i] = { cost: best[i + 1].cost + (isWord(all[i]) ? 1 : 10), take: 1 }
     for (let n = 2; n <= Math.min(LONGEST, all.length - i); n++) {
-      const cost = best[i + n].cost + 1
+      const own = compoundCost(all.slice(i, i + n))
       // Among equals, the longer word first.
-      if (cost <= best[i].cost && isCompound(all.slice(i, i + n))) best[i] = { cost, take: n }
+      if (own !== undefined && best[i + n].cost + own <= best[i].cost) best[i] = { cost: best[i + n].cost + own, take: n }
     }
   }
   const out: string[] = []
@@ -174,6 +182,8 @@ export function lookalikes(word: string): string[] {
   }
   parts.forEach((p, i) => possibleTones(p).forEach((t) => add(i, withTone(p, t))))
   parts.forEach((p, i) => qualityVariants(p).forEach((s) => add(i, s)))
+  // "ít" can only become "ịt". Two choices are no real question, so tones that never occur there help out.
+  if (out.length < 3) TONES.forEach((t) => add(0, withTone(parts[0], t)))
   return out
 }
 

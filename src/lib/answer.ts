@@ -15,6 +15,8 @@ export const sentenceIsRight = (v: Verdict): boolean => v !== 'wrong'
 /** "Có ạ, …" or "Vâng, …": whoever answers a question may well begin like that. */
 const YES = /^\s*(?:dạ,?\s+)?(?:vâng|vang|có|co|ừ|u)(?:\s+(?:ạ|a))?\s*[,.!]\s*(?=\S)/iu
 
+/** "Không ạ, …" before an answer that says no anyway. */
+const NO = /^\s*(?:dạ,?\s+)?(?:không|khong|chưa|chua)(?:\s+(?:ạ|a))?\s*[,.!]\s*(?=.*(?:không|khong|chưa|chua))/iu
 /** "Bà ơi, …": whoever speaks to someone may call them first. */
 const CALL = /^\s*\p{L}+(?:\s+\p{L}+)?\s+(?:ơi|oi)\s*[,.!]?\s*(?=\S)/iu
 /** "Xin lỗi, …" or "Xin lỗi chị, …" */
@@ -22,13 +24,13 @@ const SORRY = /^\s*xin (?:lỗi|loi)(?:\s+\p{L}+)?(?:\s+(?:ạ|a))?\s*[,.!]\s*(?
 /** "… thôi bác ạ": the person may be named once more before the "ạ". */
 const NAMED = /\s+(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị)(?=\s+ạ\s*[.!?]*\s*$)/iu
 /** "… không anh?" or "… rồi em ạ": the same at the very end. */
-const ASKED = /(?<=(?:không|chưa|gì|đâu|nào|thế|đấy|nhé|rồi)\s+)(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị|em|con|cháu)(?:\s+(?:ạ|ơi))?\s*[.!?]*\s*$/iu
+const ASKED = /(?<=(?:không|chưa|gì|đâu|nào|thế|vậy|đấy|đó|nhé|rồi)\s+)(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị|em|con|cháu)(?:\s+(?:ạ|ơi))?\s*[.!?]*\s*$/iu
 
 /** Compares typed text with every accepted answer. What is said around it, politely, never makes it wrong. */
 export function judge(input: string, accepted: string[]): Verdict {
   const verdict = compare(input, accepted)
   if (verdict !== 'wrong') return verdict
-  for (const extra of [YES, CALL, SORRY, NAMED, ASKED]) {
+  for (const extra of [YES, NO, CALL, SORRY, NAMED, ASKED]) {
     if (!extra.test(input)) continue
     const without = compare(input.replace(extra, ''), accepted)
     if (without !== 'wrong') return without
@@ -79,6 +81,7 @@ const SAME: [string, string][] = [
   ['điện', 'đèn'],
   ['chén', 'bát'],
   ['nha', 'nhé'],
+  ['nhưng mà', 'nhưng'],
   ['mồng', 'mùng'],
   ['ngày', 'mùng'],
   ['thiếu', 'kém'],
@@ -128,16 +131,26 @@ const spellOut = (s: string) =>
     return digits.length > 9 || /^0\d/.test(digits) ? [...digits].map((d) => inWords(Number(d))).join(' ') : inWords(Number(digits))
   })
 
+const ready = new WeakMap<string[], { all: Set<string>; loose: Set<string> }>()
+/** The accepted answers, made comparable once and not for every try. */
+function prepared(accepted: string[]) {
+  const known = ready.get(accepted)
+  if (known) return known
+  const all = new Set(accepted.map(spelled))
+  const made = { all, loose: new Set([...all].map(plain)) }
+  ready.set(accepted, made)
+  return made
+}
+
 function compare(input: string, accepted: string[]): Verdict {
   const typed = spelled(unglue(spellOut(input)))
   if (!typed) return 'wrong'
-  const all = accepted.map(spelled)
-  if (all.includes(typed)) return 'right'
-  const loose = all.map(plain)
-  if (loose.includes(plain(typed))) return hasMarks(typed) ? 'accents' : 'plain'
+  const { all, loose } = prepared(accepted)
+  if (all.has(typed)) return 'right'
+  if (loose.has(plain(typed))) return hasMarks(typed) ? 'accents' : 'plain'
   const others = readings(typed).slice(1)
-  if (others.some((s) => all.includes(s))) return 'right'
-  if (others.some((s) => loose.includes(plain(s)))) return hasMarks(typed) ? 'accents' : 'plain'
+  if (others.some((s) => all.has(s))) return 'right'
+  if (others.some((s) => loose.has(plain(s)))) return hasMarks(typed) ? 'accents' : 'plain'
   return 'wrong'
 }
 

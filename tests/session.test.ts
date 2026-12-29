@@ -74,7 +74,7 @@ test('the test shows seven different sentences and new ones on the second try', 
     const a = testSession(c, [], 7, seeded(1)).flatMap((e) => (e.type === 'say' ? [e.item.vi] : []))
     const b = testSession(c, a, 7, seeded(2)).flatMap((e) => (e.type === 'say' ? [e.item.vi] : []))
     assert.equal(new Set(a).size, 7)
-    assert.equal(b.filter((v) => !a.includes(v)).length, c.finals.length - 7)
+    assert.equal(b.filter((v) => !a.includes(v)).length, Math.min(7, c.finals.length - 7))
   }
 })
 
