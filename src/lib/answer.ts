@@ -79,6 +79,10 @@ const SAME: [string, string][] = [
   ['điện', 'đèn'],
   ['chén', 'bát'],
   ['nha', 'nhé'],
+  ['mồng', 'mùng'],
+  ['ngày', 'mùng'],
+  ['thiếu', 'kém'],
+  ['giờ ba mươi', 'giờ rưỡi'],
   ['dù', 'ô'],
   ['lớn', 'to'],
   ['chụp hình', 'chụp ảnh'],
@@ -112,6 +116,11 @@ const spellOut = (s: string) =>
   // "200k", "2kg", "200.000đ"
   s
     .replace(/(\d)\s*k(?!\p{L})/giu, '$1 nghìn')
+    // "7:30", "7h30", "7h", "21/10", "thứ 4"
+    .replace(/(?<!\d)(\d{1,2})\s*[:h]\s*0?(\d{1,2})(?!\d)/giu, '$1 giờ $2')
+    .replace(/(?<!\d)(\d{1,2})\s*h(?!\p{L})/giu, '$1 giờ')
+    .replace(/(?<!\d)(?:(ngày|mùng|mồng) )?0?(\d{1,2})\/0?(\d{1,2})(?!\d)/giu, (_, day: string | undefined, d: string, m: string) => `${day ?? 'ngày'} ${d} tháng ${m}`)
+    .replace(/(?<!\p{L})(thứ|tháng) 0?4(?!\d)/giu, '$1 tư')
     .replace(/(\d)\s*kg(?!\p{L})/giu, '$1 cân')
     .replace(/(\d)\s*(?:đ|vnd|vnđ)(?!\p{L})/giu, '$1')
     .replace(/\d{1,3}(?:[.,]\d{3})+|\d+/g, (n) => {
