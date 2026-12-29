@@ -200,8 +200,27 @@ export function mixSession(r: Round, seen: string[], rng: Rng = Math.random): Ex
   return warm
 }
 
-/** Ten exercises from everything that is finished. */
-export const reviewSession = (rounds: Round[], seen: (id: string) => string[], rng: Rng = Math.random): Exercise[] => shuffle(rounds.flatMap((r) => mixSession(r, seen(r.id), rng)), rng).slice(0, MIX_SIZE)
+/**
+ * Ten exercises from what is finished, as many different topics as possible: some of the latest, some that are shaky,
+ * and the rest from anywhere before. So nothing from long ago is ever lost.
+ */
+export function reviewSession(rounds: Round[], seen: (id: string) => string[], shaky: (id: string) => boolean = () => false, rng: Rng = Math.random): Exercise[] {
+  const late = shuffle(rounds.slice(-4), rng)
+  const order = [...new Set([...late.slice(0, 3), ...shuffle(rounds.filter((r) => shaky(r.id)), rng).slice(0, 3), ...shuffle(rounds, rng)])].slice(0, MIX_SIZE)
+  const queues = order.map((r) => mixSession(r, seen(r.id), rng))
+  const out: Exercise[] = []
+  const kinds = new Map<string, number>()
+  while (out.length < MIX_SIZE && queues.some((q) => q.length))
+    for (const q of queues) {
+      if (out.length === MIX_SIZE || !q.length) continue
+      // Not the same kind of exercise all the time.
+      const k = q.reduce((best, e, i) => ((kinds.get(e.type) ?? 0) < (kinds.get(q[best].type) ?? 0) ? i : best), 0)
+      const [e] = q.splice(k, 1)
+      kinds.set(e.type, (kinds.get(e.type) ?? 0) + 1)
+      out.push(e)
+    }
+  return shuffle(out, rng)
+}
 
 /** Five sentences around one weak spot. */
 export function spotSession(key: string, spot: Spot, rng: Rng = Math.random): Exercise[] {

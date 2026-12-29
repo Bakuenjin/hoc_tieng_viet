@@ -4,7 +4,7 @@ import { CHAPTERS, ROUNDS, vocabularyUpTo } from '../src/content/index'
 import { SELVES } from '../src/content/people'
 import type { Item } from '../src/content/types'
 import { seeded } from '../src/lib/random'
-import { accepts, afterAnswer, askingFor, drillSession, drillsOf, gapCue, gapsOf, mistakesOf, mixSession, spellingOptions, spoiledBy, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
+import { accepts, afterAnswer, askingFor, drillSession, drillsOf, gapCue, gapsOf, mistakesOf, mixSession, reviewSession, spellingOptions, spoiledBy, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
 import { normalize, plain, tokens } from '../src/lib/vi'
 
 const sentences = (e: Exercise[]) => e.flatMap((x) => (x.type === 'family' ? [] : [x.item.vi]))
@@ -159,4 +159,18 @@ test('a transformation is clear without English: the same task and sentence neve
     assert.ok(!seen.has(key) || seen.get(key) === i.vi, key)
     seen.set(key, i.vi)
   }
+})
+
+test('mixed practice reaches back: many topics, the shaky ones for sure, several kinds of exercise', () => {
+  const shaky = ROUNDS[0].id
+  for (let s = 0; s < 20; s++) {
+    const e = reviewSession(ROUNDS, () => [], (id) => id === shaky, seeded(s))
+    assert.equal(e.length, 10)
+    const topics = new Set(e.map((x) => x.topicId))
+    assert.ok(topics.size >= Math.min(9, ROUNDS.length), `${topics.size} topics`)
+    assert.ok(topics.has(shaky))
+    assert.ok(new Set(e.map((x) => x.type)).size >= 5)
+  }
+  assert.equal(reviewSession(ROUNDS.slice(0, 1), () => [], undefined, seeded(1)).length, 10)
+  assert.deepEqual(reviewSession([], () => []), [])
 })

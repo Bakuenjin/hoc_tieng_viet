@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { CHAPTERS } from '../../content/index'
 import type { Chapter, Round } from '../../content/types'
-import { dueWords, finishDrill, finishTest, isSecure, RULES, topic, weakestWords, type Drill } from '../../lib/progress'
+import { mood, dueWords, finishDrill, finishTest, isSecure, RULES, topic, weakestWords, type Drill } from '../../lib/progress'
 import { finishedRounds, learned, lesson } from '../../lib/path'
 import { drillSession, DRILL_NAMES, drillsOf, mixSession, refreshSentences, reviewSession, setsForTones, spotSession, testSession, TONE_SETS, toneQuestions, wordQueue, type Exercise, type WordCard } from '../../lib/session'
 import { openSpots } from '../../lib/spots'
@@ -184,7 +184,7 @@ export function GrammarRun({ round, kind }: { round: Round; kind: Drill | 'mix' 
 export function MixedRun() {
   const { n, again } = useRounds()
   const [right, setRight] = useState<{ n: number; list: boolean[] } | null>(null)
-  const list = useMemo(() => reviewSession(finishedRounds(current()), (id) => topic(current(), id).seen), [n])
+  const list = useMemo(() => reviewSession(finishedRounds(current()), (id) => topic(current(), id).seen, (id) => mood(current(), id) === 'shaky'), [n])
   if (list.length && right?.n !== n) return <Exercises key={n} list={list} close="#/practise" repeat onOver={(r) => setRight({ n, list: r })} />
   const good = right?.list.filter(Boolean).length ?? 0
   return <Result kicker="Mixed sentences" score={`${good} of ${list.length}`} text={list.length ? 'Right the first time.' : 'Finish your first lesson, then sentences from it show up here.'} list={list} right={right?.list} close="#/practise" next={list.length ? PRACTISE : PATH} again={list.length ? again : undefined} />
