@@ -87,7 +87,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Nur Icon:** 2 mal 2 umrandet, mit kleinem Wort darunter, wo Platz ist.
 - **Wortzettel:** lose und leicht schief. Auf der Linie rasten sie ein und werden zu Schreibschrift.
 - **Auf gelben Zetteln:** dunkle Druckfarbe mit gelber Schrift. Violett wirkt auf Gelb schmutzig.
-- Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: grau.
+- Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: Linienfarbe mit Schrift in Bleistift.
 - Auswahl und Schalter sind Kästchen zum Abhaken.
 - Geschrieben wird auf einer Linie mit feinen Hilfslinien.
 
@@ -180,15 +180,18 @@ Fragen, die jedes Element besteht:
 
 | Element | Stand | Datum |
 |---|---|---|
-| Raster, Ebenen, Schrift, Farben, Markieren (Blatt 1 bis 3) | abgestimmt | 29.12.2026 |
-| Knöpfe, Icons, Navigation (Blatt 4 und 5) | abgestimmt | 29.12.2026 |
-| Papierfarbe im Dunkelmodus | abgestimmt | 29.12.2026 |
-| Screens: Start, Grammatik, Satz bauen, Korrigiert, Ein Wort, Wortseite, Schwachstellen, Lesen, Computer | abgestimmt | 29.12.2026 |
-| Zeilen, Übungen, Zettel, Dunkelmodus, Größen, Ablauf (Blatt 7 bis 12) | abgestimmt | 29.12.2026 |
-| Screens: Erster Start, alle Wortseiten, alle Themen, Sechs Töne | abgestimmt | 29.12.2026 |
-| Screens: Neues Wort, Bedeutung, Schreiben, Akzent wählen | abgestimmt | 29.12.2026 |
-| Screens: Lücke, Fehler finden, Wer spricht, Ton-Quiz | abgestimmt | 29.12.2026 |
-| Screens: Stammbaum, Vorlesen, Testergebnis, Einstellungen, Rückfrage | abgestimmt | 29.12.2026 |
+| Raster, Ebenen, Schrift, Farben, Markieren (Blatt 1 bis 3) | gebaut | 29.12.2026 |
+| Knöpfe, Icons, Navigation (Blatt 4 und 5) | gebaut | 29.12.2026 |
+| Papierfarbe im Dunkelmodus | gebaut | 29.12.2026 |
+| Screens: Start, Grammatik, Satz bauen, Korrigiert, Ein Wort, Wortseite, Schwachstellen, Lesen, Computer | gebaut | 29.12.2026 |
+| Zeilen, Übungen, Zettel, Dunkelmodus, Größen, Ablauf (Blatt 7 bis 12) | gebaut | 29.12.2026 |
+| Screens: Erster Start, alle Wortseiten, alle Themen, Sechs Töne | gebaut | 29.12.2026 |
+| Screens: Neues Wort, Bedeutung, Schreiben, Akzent wählen | gebaut | 29.12.2026 |
+| Screens: Lücke, Fehler finden, Wer spricht, Ton-Quiz | gebaut | 29.12.2026 |
+| Screens: Stammbaum, Vorlesen, Testergebnis, Einstellungen, Rückfrage | gebaut | 29.12.2026 |
+| App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
+| Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
+| Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
 
 ## 15. Lernen im Heft
 
@@ -204,5 +207,7 @@ python3 design/kit/build.py
 ```
 
 Das zeichnet alle Tafeln neu, schreibt `src/tokens.css` und `icons.json` und prüft die Kontraste. Danach bei laufendem `npm run dev` diese Seite öffnen, um das Raster zu messen: `http://localhost:5173/design/kit/check.html`. Eine Meldung ist gewollt: der gedrückte Knopf auf Blatt 4.
+
+Die echte App misst `http://localhost:5173/design/kit/app.html`: alle Seiten in vier Breiten, mit dem Lernstand, der gerade im Browser gespeichert ist. Dort darf nichts gemeldet werden.
 
 Screens stehen in `kit/screens.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.

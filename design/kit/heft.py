@@ -121,7 +121,7 @@ def swipe(r, col, w, color):
 
 def button(r, col, w, text, href="", ic="", kind="main", h=2):
     look = {"main": f"background:{c('btn')};color:{c('btnon')};border:0", "second": f"background:{c('box')};color:{c('ink')};border:2px solid {c('ink')};width:calc(100% + 1px);height:calc(100% + 1px)",
-            "off": f"background:{c('grey')};color:{c('pencil')};border:0", "press": f"background:{c('cover')};color:#fff;border:0;transform:translateY(2px)", "focus": f"background:{c('btn')};color:{c('btnon')};border:0;outline:2px solid {c('ink')};outline-offset:3px"}[kind]
+            "off": f"background:{c('grid')};color:{c('pencil')};border:0", "press": f"background:{c('cover')};color:#fff;border:0;transform:translateY(2px)", "focus": f"background:{c('btn')};color:{c('btnon')};border:0;outline:2px solid {c('ink')};outline-offset:3px"}[kind]
     col_i = "#fff" if kind == "press" else {"main": "btnon", "focus": "btnon", "second": "ink", "off": "pencil"}[kind]
     body = (svg(ic, 24, col_i) if ic else "") + text
     st = f"display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;border-radius:4px;{LEX};font-weight:500;font-size:16px;line-height:24px;text-decoration:none;padding:0 12px;{look}"

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>App im Raster prüfen</title>
+<body style="font: 16px/24px system-ui; margin: 24px">
+<h1>App im Raster prüfen</h1>
+<p>Misst die laufende App mit dem Stand, der gerade gespeichert ist.</p>
+<p id="state">Misst …</p>
+<ul id="list"></ul>
+<script src="appcheck.js"></script>
+<script type="module">
+const rounds = ['c1r1', 'c1r2', 'c1r3', 'c2r1', 'c2r2', 'c2r3']
+const chapters = ['c1', 'c2']
+const routes = [
+  '/', '/words', '/grammar', '/tones', '/tones/pairs', '/reading', '/fixes', '/settings', '/family', '/proof',
+  ...rounds.flatMap((r) => [`/words/${r}`, `/grammar/${r}`, `/run/grammar/${r}/mix`, `/run/words/${r}`]),
+  ...chapters.flatMap((c) => [`/reading/${c}`, `/run/test/${c}`, ...['listen', 'questions', 'aloud', 'swap'].map((p) => `/run/story/${c}/${p}`)]),
+  '/word/con', '/word/kh%E1%BB%8Fe', '/run/tones/mix', '/run/refresh', '/run/fix/all',
+]
+const jobs = [390, 360, 430, 1280].flatMap((w) => routes.map((r) => [r, w]))
+const all = []
+for (let i = 0; i < jobs.length; i += 6) all.push(...(await Promise.all(jobs.slice(i, i + 6).map((j) => appcheck(...j)))))
+const bad = all.flatMap((r) => r.bad)
+document.querySelector('#state').textContent = `${all.length} Seiten, ${all.reduce((n, r) => n + r.count, 0)} Stellen gemessen, ${bad.length} neben dem Raster.`
+for (const line of bad) document.querySelector('#list').append(Object.assign(document.createElement('li'), { textContent: line }))
+window.result = { pages: all.length, places: all.reduce((n, r) => n + r.count, 0), bad, empty: all.filter((r) => !r.count).map((r) => r.route + r.width) }
+</script>
+</body>
+</html>

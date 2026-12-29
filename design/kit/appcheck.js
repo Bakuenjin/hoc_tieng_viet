@@ -1,0 +1,60 @@
+// Measures the running app: is every printed or written line in its box? Open app.html to run it.
+// Glued-in things may lie freely, so whatever is inside them is left out.
+const GLUED = '.note, .slip, .slips, .patch, .label, .num, .tonebox, .handbox, .tabs, .message, dialog, .button, .staff, .icon, .person, .notebutton, .choice'
+const ASCENT = { print: 1.0, hand: 1.743 }
+
+window.appcheck = async (route, width, height = 844) => {
+  const f = document.createElement('iframe')
+  f.style.cssText = `position:absolute;left:0;top:0;width:${width}px;height:${height}px;border:0;visibility:hidden`
+  f.src = `/#${route}`
+  document.body.append(f)
+  await new Promise((r) => (f.onload = r))
+  const d = f.contentDocument
+  const w = f.contentWindow
+  for (let i = 0; i < 40 && !d.querySelector('main .col'); i++) await new Promise((r) => setTimeout(r, 50))
+  await d.fonts.ready
+  await new Promise((r) => setTimeout(r, 200))
+  const bad = []
+  let count = 0
+  const near = (v) => {
+    const m = ((v % 24) + 24) % 24
+    return Math.min(m, 24 - m)
+  }
+  for (const page of d.querySelectorAll('.sheet')) {
+    if (!page.offsetWidth) continue
+    const o = page.getBoundingClientRect()
+    const walk = d.createTreeWalker(page, w.NodeFilter.SHOW_TEXT)
+    while (walk.nextNode()) {
+      const t = walk.currentNode
+      const e = t.parentElement
+      if (!t.textContent.trim() || e.closest(GLUED)) continue
+      const s = w.getComputedStyle(e)
+      if (s.visibility === 'hidden') continue
+      const size = parseFloat(s.fontSize)
+      const hand = s.fontFamily.includes('Playwrite')
+      const range = d.createRange()
+      range.selectNodeContents(t)
+      const rects = [...range.getClientRects()].filter((r) => r.width > 1)
+      if (!rects.length) continue
+      count++
+      const name = `${route} @${width} „${t.textContent.trim().slice(0, 30)}“`
+      const off = rects.map((r) => near(r.top - o.top + (hand ? ASCENT.hand : ASCENT.print) * size - (hand ? 0 : 20)))
+      if (Math.max(...off) > 1) bad.push(`${name}: line off by ${Math.max(...off).toFixed(1)} px`)
+      const left = rects[0].left - o.left
+      const block = e.closest('p, h1, h2, li, dt, dd') ?? e
+      if (block.firstChild === t && s.textAlign !== 'center' && !e.closest('.between > :last-child:not(:first-child), .pair .link') && near(left) > 1) bad.push(`${name}: left off by ${near(left).toFixed(1)} px`)
+      if (Math.max(...rects.map((r) => r.right)) > o.right - 10) bad.push(`${name}: runs off the page`)
+    }
+    for (const b of page.querySelectorAll('.button, .handbox, .iconbutton button, .tonebox, .choice')) {
+      const r = b.getBoundingClientRect()
+      // The fixed button at the bottom follows the screen, not the page.
+      if (!r.width || b.closest('.run .foot')) continue
+      count++
+      const v = [r.left - o.left, r.top - o.top, r.width, r.height].map(near)
+      if (Math.max(...v) > 1.2) bad.push(`${route} @${width} [${b.textContent.trim().slice(0, 20)}]: box ${[r.left - o.left, r.top - o.top, r.width, r.height].map((x) => (x / 24).toFixed(2)).join(' ')}`)
+    }
+    if (page.scrollWidth > page.clientWidth + 1) bad.push(`${route} @${width}: page is ${page.scrollWidth - page.clientWidth} px too wide`)
+  }
+  f.remove()
+  return { route, width, count, bad }
+}
