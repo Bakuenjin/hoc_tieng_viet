@@ -53,6 +53,7 @@ window.appcheck = async (route, width, height = 844) => {
       const v = [r.left - o.left, r.top - o.top, r.width, r.height].map(near)
       if (Math.max(...v) > 1.2) bad.push(`${route} @${width} [${b.textContent.trim().slice(0, 20)}]: box ${[r.left - o.left, r.top - o.top, r.width, r.height].map((x) => (x / 24).toFixed(2)).join(' ')}`)
     }
+    if (near(page.offsetHeight) > 1) bad.push(`${route} @${width}: page is ${(page.offsetHeight / 24).toFixed(2)} boxes high`)
     if (page.scrollWidth > page.clientWidth + 1) bad.push(`${route} @${width}: page is ${page.scrollWidth - page.clientWidth} px too wide`)
   }
   f.remove()

@@ -19,7 +19,7 @@ const routes = [
 ]
 const jobs = [390, 360, 430, 1280].flatMap((w) => routes.map((r) => [r, w]))
 const all = []
-for (let i = 0; i < jobs.length; i += 6) all.push(...(await Promise.all(jobs.slice(i, i + 6).map((j) => appcheck(...j)))))
+for (let i = 0; i < jobs.length; i += 6) all.push(...(await Promise.all(jobs.slice(i, i + 6).map(([r, w], n) => appcheck(r, w, [844, 852, 667, 830][(i + n) % 4])))))
 const bad = all.flatMap((r) => r.bad)
 document.querySelector('#state').textContent = `${all.length} Seiten, ${all.reduce((n, r) => n + r.count, 0)} Stellen gemessen, ${bad.length} neben dem Raster.`
 for (const line of bad) document.querySelector('#list').append(Object.assign(document.createElement('li'), { textContent: line }))

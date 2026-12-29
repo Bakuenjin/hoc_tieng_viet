@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { play } from '../lib/audio'
 import { emptyProgress, readProgress, type Progress, type Settings } from '../lib/progress'
 import { current, update, useProgress } from '../lib/store'
+import { useSpread } from './fit'
 import { Back, Button, Check, Dialog, LinkRow, Message, Section, Title } from './kit'
 
 const SPEEDS = [
@@ -24,25 +25,17 @@ function saveFile() {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function SettingsPage() {
+/** On a computer with two open pages, the second half lies on the right. `whole` puts everything on one page. */
+export function SettingsPage({ whole }: { whole?: boolean }) {
   const { settings } = useProgress()
-  const file = useRef<HTMLInputElement>(null)
-  const [message, setMessage] = useState('')
-  const [ask, setAsk] = useState<'reset' | Progress | null>(null)
+  const spread = useSpread()
   const set = (change: Partial<Settings>) => update((q) => ({ ...q, settings: { ...q.settings, ...change } }))
-
-  const read = async (f: File | undefined) => {
-    if (!f) return
-    const data = await f.text().then(JSON.parse).then(readProgress, () => null)
-    if (data) setAsk(data)
-    else setMessage('This is not a progress file from this app.')
-  }
-
   return (
     <>
-      <Back href="#/look">Look up</Back>
+      <div className="narrow">
+        <Back href="#/look">Look up</Back>
+      </div>
       <Title>Settings</Title>
-      {message && <Message>{message}</Message>}
       <Section title="Speech">
         <div className="checks g1" role="radiogroup" aria-label="Speech">
           {SPEEDS.map((s) => (
@@ -61,7 +54,27 @@ export function SettingsPage() {
           ))}
         </div>
       </Section>
+      {(whole || !spread) && <SettingsMore />}
+    </>
+  )
+}
+
+export function SettingsMore() {
+  const file = useRef<HTMLInputElement>(null)
+  const [message, setMessage] = useState('')
+  const [ask, setAsk] = useState<'reset' | Progress | null>(null)
+
+  const read = async (f: File | undefined) => {
+    if (!f) return
+    const data = await f.text().then(JSON.parse).then(readProgress, () => null)
+    if (data) setAsk(data)
+    else setMessage('This is not a progress file from this app.')
+  }
+
+  return (
+    <>
       <Section title="Your progress" sub="Stored on this device only.">
+        {message && <Message>{message}</Message>}
         <div className="pair g1">
           <Button kind="second" w={6} onClick={saveFile}>
             Save a file

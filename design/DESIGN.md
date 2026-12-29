@@ -31,6 +31,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Ein Kästchen ist 24 px groß, also `1.5rem`. Größere Systemschrift vergrößert das Raster mit.
 - Position, Breite, Höhe und Abstand sind ganze Kästchen. Es gibt keine Zwischenwerte. Passt etwas nicht, bekommt es ein Kästchen mehr. Einzige Ausnahme sind die Wörter innerhalb einer geschriebenen Zeile.
 - Das Raster beginnt links oben auf der Seite und scrollt mit dem Inhalt.
+- Jede Seite ist ganze Kästchen hoch, unten wird nie eins angeschnitten. Was vom Fenster übrig bleibt, gehört dem Umschlag, am Handy der Leiste mit den Laschen.
 - Spalte 1 ist der Rand für Zeichen, danach kommt die rote Linie. Spalte 2 bleibt leer, Inhalt beginnt in Spalte 3. Was rechts übrig bleibt, bleibt weiß.
 - 1 Kästchen Abstand nach einem Titel, 2 zwischen Abschnitten.
 - Text 1 hoch, Knöpfe und Felder 2 hoch, Icons 1 mal 1, Tippflächen mindestens 2 mal 2. Kleinere Icons bekommen eine unsichtbare größere Tippfläche.
@@ -110,6 +111,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 - Handy: drei Registerlaschen unten, mit Icon und Wort. **Learn** ist der Weg nach vorn, **Practise** alles Gelernte, **Look up** zum Nachschlagen. Die offene Lasche ist aus Papier, länger und halbfett.
 - Ab 800 px: dieselben Laschen links, waagerecht lesbar, eine Seite. Ab 1100 px liegen zwei Seiten offen, links die Übersicht, rechts die Seite dazu. Beim Pfad liegt rechts der aktuelle Schritt offen, bei der Kapitel-Übersicht das gewählte Kapitel.
+- **Settings** ist am Computer eine eigene Lasche ganz unten und gehört zu keinem Bereich. Offen ist sie aus Papier wie die anderen. Auf zwei Seiten liegt links Speech und Paper, rechts der Rest. Am Handy steht sie am Ende von Look up.
 - **Learn** öffnet immer das Kapitel, in dem man gerade ist. Der Pfeil darüber führt zu **All chapters**. Von Kapitel zu Kapitel geht es nur über diese Übersicht, nicht über Links am Anfang oder Ende eines Kapitels.
 - Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Übungen haben ein Kreuz statt des Pfeils.
 
@@ -225,6 +227,7 @@ Fragen, die jedes Element besteht:
 | Gleiche Lücken zwischen geschriebenen Wörtern | gebaut | 29.12.2026 |
 | Falsche Aufgaben im Fortschritt rot, mit schmalem Papierrand | gebaut | 29.12.2026 |
 | Kapitel-Übersicht, Tafel „Chapters“ | gebaut | 29.12.2026 |
+| Seiten enden mit einem ganzen Kästchen, Settings als eigene Lasche | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

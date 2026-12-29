@@ -17,11 +17,12 @@ import { ProofPage } from './Proof'
 import { TextPage } from './Reading'
 import { FixRun, GrammarRun, MixedRun, RefreshRun, TestRun, ToneRun, WordRun } from './run/runs'
 import { StoryRun } from './run/story'
-import { SettingsPage } from './Settings'
+import { useSide } from './fit'
+import { SettingsMore, SettingsPage } from './Settings'
 import { PairsPage, TonesPage } from './Tones'
 import { PackPage, WordPage } from './Words'
 
-type Tab = 'learn' | 'practise' | 'look'
+type Tab = 'learn' | 'practise' | 'look' | 'settings'
 
 const TABS: { id: Tab; label: string; href: string; icon: IconName; color: string }[] = [
   { id: 'learn', label: 'Learn', href: '#/', icon: 'today', color: 'm-yellow' },
@@ -48,6 +49,7 @@ const INDEX: Record<Tab, () => ReactNode> = {
   learn: () => <Learn />,
   practise: () => <Practise />,
   look: () => <LookUp />,
+  settings: () => <SettingsPage whole />,
 }
 
 /** What lies open for an address. */
@@ -76,8 +78,8 @@ function view(hash: string): View {
   if (a === 'word' && WORDS.has(b)) return page('look', <WordPage word={WORDS.get(b)!} />)
   if (a === 'family') return page('look', <FamilyPage />)
   if (a === 'fixes') return page('practise', <FixesPage />)
-  if (a === 'settings') return page('look', <SettingsPage />)
-  if (a === 'proof') return page('look', <ProofPage />)
+  if (a === 'settings') return { tab: 'settings', left: <SettingsPage />, right: <SettingsMore />, main: 'left' }
+  if (a === 'proof') return page('settings', <ProofPage />)
 
   if (a === 'run') {
     const run = (tab: Tab, right: ReactNode): View => ({ ...page(tab, right), run: true })
@@ -120,6 +122,7 @@ export function App() {
   const hash = useHash()
   const ready = useReady()
   const canSave = useCanSave()
+  const wide = useSide()
   const { theme } = useProgress().settings
 
   useEffect(() => {
@@ -139,6 +142,8 @@ export function App() {
 
   if (!ready) return null
   const v = view(hash)
+  // On a phone there is no tab for the settings. They lie in Look up.
+  const tab = v.tab === 'settings' && !wide ? 'look' : v.tab
   return (
     <div className="app">
       <nav className="tabs" aria-label="Main">
@@ -146,13 +151,13 @@ export function App() {
           <Label />
         </a>
         {TABS.map((t) => (
-          <a key={t.id} className={t.color} href={t.href} aria-current={t.id === v.tab ? 'page' : undefined}>
+          <a key={t.id} className={t.color} href={t.href} aria-current={t.id === tab ? 'page' : undefined}>
             <Icon name={t.icon} />
             {t.label}
           </a>
         ))}
         <span className="more">
-          <a href="#/settings">
+          <a href="#/settings" aria-current={tab === 'settings' ? 'page' : undefined}>
             <Icon name="settings" />
             Settings
           </a>
