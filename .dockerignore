@@ -1,0 +1,8 @@
+.git
+.claude
+.DS_Store
+node_modules
+dist
+.audio-work
+design/.canvas
+design/boards

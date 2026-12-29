@@ -11,6 +11,12 @@ npm run dev
 
 `npm test` checks the content and the learning rules, `npm run build` creates the site in `dist/`.
 
+The site is only files, any web server with HTTPS will do (without it, browsers allow neither offline use nor the microphone). The `Dockerfile` builds it and serves it with nginx on port 80, compressed and with the right caching:
+
+```bash
+docker build -t hoc-tieng-viet . && docker run --rm -p 8080:80 hoc-tieng-viet
+```
+
 ## How learning works
 
 A chapter is a path: lessons, a text, a conversation, a test. The first one starts with the six tones. Exactly one step is open at a time, and pressing the big button leads through the whole course.
