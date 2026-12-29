@@ -10,7 +10,16 @@ const KIN = 'vợ|chồng|bố|mẹ|anh trai|chị gái|em trai|em gái|con trai
 const swap = (from: RegExp, to: string): Rule => (s) => (from.test(s) ? [s.replace(from, to)] : [])
 const end = '(?=[\\s.,?!]|$)'
 
+/** Who greets someone younger. "cháu" is a grandchild in these sentences. */
+const OLDER: Record<string, string[]> = { em: ['Anh', 'Chị'], con: ['Bố', 'Mẹ'], cháu: ['Ông', 'Bà'] }
+
 const RULES: Rule[] = [
+  // "Chào em" or "Anh chào em". Going down in age, "I" may be there or not.
+  (s) => {
+    const m = s.match(/^Chào (em|con|cháu)([.!]?)$/i)
+    return m ? OLDER[m[1].toLowerCase()].map((i) => `${i} chào ${m[1]}${m[2]}`) : []
+  },
+  swap(/^(?:Anh|Chị) mời em /i, 'Mời em '),
   // "Dì có khỏe không ạ?" or "Dì khỏe không ạ?". Not with "có phải".
   swap(/ có (?!phải )(?=[^.?!]* không( ạ)?[.?!]?$)/i, ' '),
   // "không phải là chú Nam" or "không phải chú Nam"

@@ -12,6 +12,10 @@ const items = [...ROUNDS.flatMap((r) => r.pattern.items), ...CHAPTERS.flatMap((c
 const item = (vi: string) => items.find((i) => i.vi === vi)!
 
 const RIGHT: Record<string, string[]> = {
+  'Chào em.': ['Anh chào em.', 'Chị chào em.'],
+  'Chào con.': ['Bố chào con.', 'Mẹ chào con.'],
+  'Chào cháu.': ['Ông chào cháu.', 'Bà chào cháu.'],
+  'Anh mời em uống bia.': ['Mời em uống bia.'],
   'Dì có khỏe không ạ?': ['Dì khỏe không ạ?'],
   'Món này có ngon không?': ['Món này ngon không?'],
   'Bố có đói không ạ?': ['Bố đói không ạ?'],
@@ -29,6 +33,9 @@ const RIGHT: Record<string, string[]> = {
   'Con về nhà rồi ạ.': ['Con về rồi ạ.'],
 }
 const WRONG: Record<string, string[]> = {
+  'Chào em.': ['Em chào em.', 'Con chào em.', 'Bố chào em.', 'Anh chào anh.'],
+  'Chào con.': ['Con chào con.', 'Anh chào con.'],
+  'Anh mời em uống bia.': ['Em mời anh uống bia.', 'Mời anh uống bia.'],
   'Dì có khỏe không ạ?': ['Dì có khỏe ạ?', 'Dì có không khỏe ạ?', 'Dì không khỏe ạ?', 'Dì có khỏe không?'],
   'Đây không phải là chú Nam.': ['Đây không là chú Nam.', 'Đây phải là chú Nam.'],
   'Đây có phải là chú Nam không ạ?': ['Đây phải là chú Nam không ạ?', 'Đây có là chú Nam không ạ?', 'Đây là chú Nam không ạ?', 'Đây là chú Nam ạ, phải không?', 'Đây là chú Nam, phải không?'],

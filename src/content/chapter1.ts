@@ -274,7 +274,7 @@ export const chapter1: Chapter = {
         lead: 'Say who you are, then **chào**, then who they are.',
         frames: [{ en: 'Hello, Mum.', slots: [{ vi: 'Con', label: 'you' }, { vi: 'chào', label: 'greet', hot: true }, { vi: 'mẹ', label: 'them' }, { vi: 'ạ', label: 'polite' }] }],
         remember: 'You come first, they come second: **Con chào mẹ ạ.**',
-        notes: ['Going down in age, just say **chào** + you. The **ạ** is not needed.'],
+        notes: ['Going down in age, **chào** + you is enough: **Chào em.** You can still put yourself first: **Anh chào em.** The **ạ** is not needed.'],
         examples: [
           { scene: 'to your parents', vi: 'Con chào bố mẹ ạ.', en: 'Hello, Mum and Dad.', voice: 'm' },
           { scene: 'to your grandparents', vi: 'Cháu chào ông bà ạ.', en: 'Hello, Grandma and Grandpa.', voice: 'f' },
