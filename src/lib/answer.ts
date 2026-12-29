@@ -43,7 +43,6 @@ const SAME: [string, string][] = [
   ['vì sao', 'tại sao'],
   ['sao', 'tại sao'],
   ['lúc', 'khi'],
-  ['khi', 'lúc'],
   ['đó', 'đấy'],
   ['vậy', 'thế'],
   ['chiếc', 'cái'],
