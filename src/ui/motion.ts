@@ -117,36 +117,44 @@ function travel(p: HTMLElement, text: string, from: DOMRect, to: DOMRect, start:
   svg.animate([{ opacity: 1 }, { opacity: 0 }], { delay: start + ms, duration: 160, fill: 'forwards' }).onfinish = () => svg.remove()
 }
 
+/** Where a slip lies, and how crooked. */
+export interface Lying {
+  rect: DOMRect
+  angle: number
+}
+
+export function lying(node: HTMLElement): Lying {
+  const { a, b } = new DOMMatrix(getComputedStyle(node).transform)
+  return { rect: node.getBoundingClientRect(), angle: (Math.atan2(b, a) * 180) / Math.PI }
+}
+
+/** Fast at first, then it settles. One movement from start to end: whatever changes its mind on the way looks shaky. */
+const SETTLE = 'cubic-bezier(.22,.75,.25,1)'
+
 /** A slip of paper is picked up, flies, and lands. `from` is where it lay before. */
-export function fly(node: HTMLElement, from: DOMRect) {
+export function fly(node: HTMLElement, from: Lying) {
   sound.lift()
   if (!moves()) return void sound.land(0)
-  const to = node.getBoundingClientRect()
-  const { transform, boxShadow } = getComputedStyle(node)
-  const rest = transform === 'none' ? '' : transform
-  const dx = from.left + from.width / 2 - to.left - to.width / 2
-  const dy = from.top + from.height / 2 - to.top - to.height / 2
-  const turn = Math.max(-5, Math.min(5, -dx / 25))
+  const to = lying(node)
+  const dx = from.rect.left + from.rect.width / 2 - to.rect.left - to.rect.width / 2
+  const dy = from.rect.top + from.rect.height / 2 - to.rect.top - to.rect.height / 2
+  // A longer way takes a little longer.
+  const ms = Math.min(280, 170 + Math.hypot(dx, dy) * 0.3)
   node.style.zIndex = '3'
-  node.animate(
-    [
-      { transform: `translate(${dx}px, ${dy}px) ${rest}`, boxShadow, easing: 'ease-out' },
-      { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 10}px) scale(1.07) rotate(${turn}deg)`, boxShadow: '0 14px 22px rgba(20, 12, 60, .28)', offset: 0.45, easing: 'ease-in' },
-      { transform: rest || 'none', boxShadow },
-    ],
-    { duration: 190 },
-  ).onfinish = () => (node.style.zIndex = '')
-  sound.land(178)
+  // Position and angle are properties of their own, so the slip keeps the transform it lies there with.
+  node.animate([{ translate: `${dx}px ${dy}px`, rotate: `${from.angle - to.angle}deg` }, { translate: '0px 0px', rotate: '0deg' }], { duration: ms, easing: SETTLE }).onfinish = () => (node.style.zIndex = '')
+  // In the hand it is a little nearer. The shadow is a layer of its own, that is smoother than changing it.
+  node.animate([{ scale: 1 }, { scale: 1.04, offset: 0.3 }, { scale: 1 }], { duration: ms, easing: 'ease-in-out' })
+  node.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', pseudoElement: '::before' })
+  sound.land(ms * 0.72)
 }
 
 /** The others close the gap. */
-export function closeUp(nodes: HTMLElement[], before: Map<HTMLElement, DOMRect>) {
+export function closeUp(before: Map<HTMLElement, DOMRect>) {
   if (!moves()) return
-  for (const n of nodes) {
-    const a = before.get(n)
+  before.forEach((a, n) => {
     const b = n.getBoundingClientRect()
-    if (!a || (a.left === b.left && a.top === b.top)) continue
-    const rest = getComputedStyle(n).transform
-    go(n, [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) ${rest === 'none' ? '' : rest}` }, { transform: rest }], 0, 130, INOUT)
-  }
+    const [dx, dy] = [a.left + a.width / 2 - b.left - b.width / 2, a.top - b.top]
+    if (dx || dy) n.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 180, easing: SETTLE })
+  })
 }

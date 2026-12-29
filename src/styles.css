@@ -254,14 +254,17 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .slip:nth-child(4n + 3) { transform: rotate(-0.8deg) translateY(-2px); }
 .slip:nth-child(4n) { transform: rotate(2deg) translateY(3px); }
 .slip:disabled { visibility: hidden; }
+/* The deeper shadow while it is in the hand. */
+.slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 12px 20px rgba(20, 12, 60, 0.26); opacity: 0; pointer-events: none; }
 .said:has(> .double) + * { margin-top: calc(2 * var(--k)); }
 .said:has(> .double) + .small { margin-top: var(--k); }
 .laid { display: flex; flex-wrap: wrap; column-gap: 7px; min-height: calc(2 * var(--k)); }
 .laid.online { background: linear-gradient(to top, var(--ink) 1.5px, transparent 1.5px) 0 0 / 100% calc(2 * var(--k)); }
 .laid .slip { position: relative; height: 2.5rem; min-height: 0; margin: calc(2 * var(--k) - 2.5rem - 1px) 0 1px; padding: 0 11px; }
 .laid .slip::after { content: ''; position: absolute; inset: -4px -3px; }
-.laid .slip:nth-child(odd) { transform: rotate(-0.8deg); }
-.laid .slip:nth-child(even) { transform: rotate(0.8deg); }
+/* Each slip keeps its own angle, wherever it moves in the line. */
+.laid .slip.left { transform: rotate(-0.8deg); }
+.laid .slip.right { transform: rotate(0.8deg); }
 /* Reaches 20 px below the line: browsers cut off whatever leaves the field, like the tail of a g. */
 .writeline { display: block; width: 100%; height: 4.25rem; padding: 0; border: 0; border-radius: 0; background: none; appearance: none; padding-top: 0.25rem; font: 400 1.125rem/4rem var(--print); color: var(--text); caret-color: var(--ink); outline: none; }
 /* The browser's own blue cross. "Clear" stands below the results. */

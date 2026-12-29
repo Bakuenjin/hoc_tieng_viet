@@ -251,7 +251,7 @@ Alles, was sich bewegt oder klingt, ist ein Stift, Papier oder die Hand der Lehr
 |---|---|---|
 | Richtig | Haken, dann zwei schnelle Striche unter den Satz | 285 ms |
 | Falsch | Der Rotstift streicht durch, schreibt hinein, kreist ein, verschiebt. Die anderen Wörter machen Platz | meist unter 500, nie über 750 ms |
-| Wortzettel | Hebt sich, fliegt, landet. Die anderen rücken nach | 190 ms |
+| Wortzettel | Hebt sich, fliegt in einem Zug, landet. Die anderen rücken nach | 170 bis 280 ms, je nach Weg |
 | Fortschritt | Das Kästchen wird mit dem Bleistift ausgemalt, sobald die nächste Aufgabe kommt | 260 ms |
 | Tonkurve | Wächst genau so lange, wie das Wort in der Aufnahme zu hören ist | wie die Stimme |
 | Lektion geschafft | Kästchen gelb ausmalen, abhaken, Linie zum nächsten Schritt, der öffnet sich | 1,1 s |
@@ -259,6 +259,7 @@ Alles, was sich bewegt oder klingt, ist ein Stift, Papier oder die Hand der Lehr
 
 - **Keine Tonhöhe.** Die Geräusche bestehen aus Rauschen. Das Nächste, was man hört, ist ein vietnamesischer Ton, und den darf nichts verfälschen.
 - **Erst der Stift, dann die Stimme.** Die Stimme wartet, bis der Stift fertig ist.
+- **Ein Zug, ein Tempo.** Eine Bewegung wird unterwegs nur langsamer, nie wieder schneller, und dreht nicht hin und her. Sonst wackelt sie.
 - **Niemand wartet.** Continue geht sofort, auch mitten in einer Bewegung.
 - Geräusche lassen sich in den Settings ausschalten. Bei „Bewegung reduzieren“ erscheint alles sofort.
 - Nur was sich gerade geändert hat, bewegt sich. Wer eine Seite zum zweiten Mal öffnet, sieht sie fertig.

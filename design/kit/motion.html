@@ -199,13 +199,14 @@ const scenes = [
     html: () => `<div class="laid online"></div><div class="slips g1">${['cơm', 'Con', 'ạ', 'chưa', 'ăn'].map((x) => `<button type="button" class="slip" lang="vi">${x}</button>`).join('')}</div>`, keep: 7,
     ready: (st) => {
       const laid = st.querySelector('.laid')
-      st.querySelectorAll('.slips .slip').forEach((from) => from.addEventListener('click', () => {
+      st.querySelectorAll('.slips .slip').forEach((from, n) => from.addEventListener('click', () => {
         const to = from.cloneNode(true)
-        to.addEventListener('click', () => { from.style.visibility = 'hidden'; from.disabled = false; from.style.visibility = ''; const others = [...laid.children].filter((n) => n !== to); const r = to.getBoundingClientRect(); shift(others, () => to.remove(), 130); fly(from, r) })
-        const r = from.getBoundingClientRect()
+        to.classList.add(n % 2 ? 'right' : 'left')
+        to.addEventListener('click', () => { from.style.visibility = 'hidden'; from.disabled = false; from.style.visibility = ''; const others = [...laid.children].filter((n) => n !== to); const r = to.getBoundingClientRect(), angle = angleOf(to); shift(others, () => to.remove(), 180); fly(from, r, angle) })
+        const r = from.getBoundingClientRect(), angle = angleOf(from)
         laid.append(to)
         from.disabled = true
-        fly(to, r)
+        fly(to, r, angle)
       }))
     },
     acts: { 'Alle zurück': (st, scene) => reset(st, scene) },
@@ -310,20 +311,19 @@ function accent(word, right, at, ms) {
 }
 
 // ---------- Slips
-function fly(node, r) {
-  const b = node.getBoundingClientRect(), rest = getComputedStyle(node).transform
+const SETTLE = 'cubic-bezier(.22,.75,.25,1)'
+const angleOf = (node) => { const { a, b } = new DOMMatrix(getComputedStyle(node).transform); return (Math.atan2(b, a) * 180) / Math.PI }
+/** The same movement as in src/ui/motion.ts: one way, one pace that only gets slower. */
+function fly(node, r, angle) {
+  const b = node.getBoundingClientRect()
   const dx = r.left + r.width / 2 - b.left - b.width / 2, dy = r.top + r.height / 2 - b.top - b.height / 2
-  const turn = Math.max(-5, Math.min(5, -dx / 25)), base = rest === 'none' ? '' : rest
-  const flat = getComputedStyle(node).boxShadow
+  const ms = Math.min(280, 170 + Math.hypot(dx, dy) * 0.3), timing = { duration: T(ms), easing: 'ease-in-out' }
   node.style.zIndex = 3
-  const a = go(node, [
-    { transform: `translate(${dx}px,${dy}px) ${base}`, boxShadow: flat, easing: 'ease-out' },
-    { transform: `translate(${dx * 0.55}px,${dy * 0.55 - 10}px) scale(1.07) rotate(${turn}deg)`, boxShadow: '0 14px 22px rgba(20,12,60,.28)', offset: 0.45, easing: 'ease-in' },
-    { transform: base || 'none', boxShadow: flat },
-  ], 190, 'linear')
-  a.onfinish = () => { a.cancel(); node.style.zIndex = '' }
+  node.animate([{ translate: `${dx}px ${dy}px`, rotate: `${angle - angleOf(node)}deg` }, { translate: '0px 0px', rotate: '0deg' }], { duration: T(ms), easing: SETTLE }).onfinish = () => { node.style.zIndex = '' }
+  node.animate([{ scale: 1 }, { scale: 1.04, offset: 0.3 }, { scale: 1 }], timing)
+  node.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { ...timing, pseudoElement: '::before' })
   sounds().lift()
-  sounds().land(T(178))
+  sounds().land(T(ms * 0.72))
 }
 
 // ---------- Progress

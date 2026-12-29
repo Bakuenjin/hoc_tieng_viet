@@ -14,7 +14,7 @@ import { study, type Answer } from '../../lib/study'
 import { normalize, plain, syllables, tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
-import { closeUp, fly } from '../motion'
+import { closeUp, fly, lying, type Lying } from '../motion'
 import { useRecorder } from '../recorder'
 import { typesTelex, ViInput } from '../ViInput'
 import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
@@ -120,10 +120,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
 
   // A slip flies from where it lay to where it goes.
   const table = useRef<HTMLDivElement>(null)
-  const trip = useRef<{ id: number; from: DOMRect; others: Map<HTMLElement, DOMRect> } | null>(null)
+  const trip = useRef<{ id: number; from: Lying; others: Map<HTMLElement, DOMRect> } | null>(null)
   const move = (id: number, slip: HTMLElement) => {
     const others = [...table.current!.querySelectorAll<HTMLElement>('.laid .slip')].filter((n) => n !== slip)
-    trip.current = { id, from: slip.getBoundingClientRect(), others: new Map(others.map((n) => [n, n.getBoundingClientRect()])) }
+    trip.current = { id, from: lying(slip), others: new Map(others.map((n) => [n, n.getBoundingClientRect()])) }
     setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
   }
   useLayoutEffect(() => {
@@ -131,7 +131,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
     const { id, from, others } = trip.current
     trip.current = null
     const slip = table.current.querySelector<HTMLElement>(`[data-slip="${id}"]:not(:disabled)`)
-    closeUp([...others.keys()], others)
+    closeUp(others)
     if (slip) fly(slip, from)
   }, [chosen])
 
