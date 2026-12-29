@@ -79,7 +79,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | Rote Wellenlinie | Unsicher, kommt bald wieder |
 | Rot eingekreist | Genau hier war der Fehler |
 | Gestrichelter Kasten | Hier fehlt etwas |
-| Ausgemalte Kästchen | Fortschritt oder Zeit. Rot heißt: beim ersten Versuch falsch |
+| Ausgemalte Kästchen | Fortschritt oder Zeit. Rot heißt: beim ersten Versuch falsch. Zum Rahmen bleiben 2 px Papier frei, zwischen zwei Kästchen 3 px, damit Rot und Tinte sich nie berühren |
 | Haken oder Kreuz im Rand | Kann ich, kann ich noch nicht |
 
 ## 6. Knöpfe und Felder (Blatt 4)
@@ -221,7 +221,7 @@ Fragen, die jedes Element besteht:
 | Falsche Akzente im Satz, Tafel „Accents“ | gebaut | 29.12.2026 |
 | Fehlende und falsche Wörter im Satz, Tafel „Missing“ | gebaut | 29.12.2026 |
 | Gleiche Lücken zwischen geschriebenen Wörtern | gebaut | 29.12.2026 |
-| Falsche Aufgaben im Fortschritt rot | gebaut | 29.12.2026 |
+| Falsche Aufgaben im Fortschritt rot, mit schmalem Papierrand | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
