@@ -1,3 +1,4 @@
+import { inWords } from '../content/make'
 import { hasMarks, normalize, plain, unglue } from './vi'
 
 export type Verdict =
@@ -91,8 +92,15 @@ function readings(typed: string): string[] {
 const Y: Record<string, string> = { y: 'i', ý: 'í', ỳ: 'ì', ỷ: 'ỉ', ỹ: 'ĩ', ỵ: 'ị' }
 const spelled = (s: string) => normalize(s).replace(/(?<=[bcdđghklmnprstvx])[yýỳỷỹỵ](?!\p{L})/gu, (y) => Y[y])
 
+/** "31 tuổi", "25.000": numbers may be typed as digits. One that starts with 0 is read digit by digit. */
+const spellOut = (s: string) =>
+  s.replace(/\d{1,3}(?:[.,]\d{3})+|\d+/g, (n) => {
+    const digits = n.replace(/\D/g, '')
+    return digits.length > 9 || /^0\d/.test(digits) ? [...digits].map((d) => inWords(Number(d))).join(' ') : inWords(Number(digits))
+  })
+
 function compare(input: string, accepted: string[]): Verdict {
-  const typed = spelled(unglue(input))
+  const typed = spelled(unglue(spellOut(input)))
   if (!typed) return 'wrong'
   const all = accepted.map(spelled)
   if (all.includes(typed)) return 'right'

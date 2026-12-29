@@ -126,3 +126,10 @@ test('calling someone first, or naming them again, is right', () => {
   assert.ok(!variants('Em cảm ơn anh đã giúp em.').some((v) => v.includes('hộ')))
   assert.ok(variants('Anh tắt đèn giúp em nhé.').includes('Anh tắt đèn hộ em nhé.'))
 })
+
+test('numbers may be typed as digits', () => {
+  assert.equal(judge('Em 31 tuổi', ['Em ba mươi mốt tuổi.']), 'right')
+  assert.equal(judge('Cái này 25.000', ['Cái này hai mươi lăm nghìn.']), 'right')
+  assert.equal(judge('Số của em là 0912', ['Số của em là không chín một hai.']), 'right')
+  assert.equal(judge('Em 32 tuổi', ['Em ba mươi mốt tuổi.']), 'wrong')
+})

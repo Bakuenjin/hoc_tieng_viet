@@ -352,6 +352,8 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       {cue && <p className="small pencil g1">{cue}</p>}
       <h1 className={`ask ${cue ? '' : 'g1'}`}>Tap the mistake</h1>
+      {/* Without its meaning, "I have three sisters" would be no mistake at all. */}
+      <p className="text">It should mean: {item.en}</p>
       <div className="g1">
         {given === null ? <Laid words={words.map((w, i) => ({ text: w.shown, label: w.token, onTap: () => choose(i) }))} /> : <Hand words={marked} fresh />}
       </div>
@@ -360,7 +362,7 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
           <div className="g1">
             <Reason ok={right}>{item.wrong!.why}</Reason>
           </div>
-          <Right text={item.vi} en={item.en} drawn={right ? redPen(marked).total : undefined} />
+          <Right text={item.vi} drawn={right ? redPen(marked).total : undefined} />
           <Echo item={item} />
         </>
       )}

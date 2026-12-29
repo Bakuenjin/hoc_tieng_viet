@@ -140,7 +140,7 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 |---|---|
 | Umformen | Anweisung und vietnamesischer Satz, kein Englisch |
 | Lücke | Fehlt das Wort für eine Person, die Situation, sonst die Bedeutung, nie beides |
-| Fehler finden | „Tap the mistake“ und der Satz. Die Situation bei jedem Satz, in dem eine Anrede falsch sein könnte, auch wenn der Fehler woanders steckt. Sonst verrät sie ihn |
+| Fehler finden | „Tap the mistake“, was der Satz heißen soll, und der Satz. Ohne die Bedeutung wäre „Ich habe drei Schwestern“ statt zwei kein Fehler. Die Situation bei jedem Satz, in dem eine Anrede falsch sein könnte, auch wenn der Fehler woanders steckt. Sonst verrät sie ihn |
 | Satz bauen | Situation und Bedeutung, denn die Anrede hängt vom Gegenüber ab |
 | Hören, Verstehen, Antworten, Zahlen, Töne, Wer spricht, Stammbaum | Nur die Frage. Was gesagt wurde, steht erst nach der Antwort da |
 | Gespräch | Der Satz des anderen zum Lesen und Hören, dann wie beim Satzbauen. Seine Übersetzung kommt erst nach der Antwort |
