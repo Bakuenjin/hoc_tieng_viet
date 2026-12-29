@@ -38,6 +38,18 @@ export const chapterDone = (p: Progress, c: Chapter) => !!p.tests[c.id]?.passed
 /** The chapter the learner is in. After the last test it is the last one. */
 export const currentChapter = (p: Progress): Chapter => CHAPTERS.find((c) => !chapterDone(p, c)) ?? CHAPTERS[CHAPTERS.length - 1]
 
+export const chapterState = (p: Progress, c: Chapter): StepState => (chapterDone(p, c) ? 'done' : currentChapter(p) === c ? 'now' : 'later')
+
+/** How far a chapter is, or what waits in it. */
+export function aboutChapter(p: Progress, c: Chapter): string {
+  const state = chapterState(p, c)
+  if (state === 'done') return `Done, ${p.tests[c.id].best} of ${RULES.testSize} in the test`
+  if (state === 'later') return `${c.rounds.length} lessons, ${c.rounds.flatMap((r) => r.words).length} words`
+  const step = currentStep(p)!
+  const steps = stepsOf(c)
+  return `Step ${steps.findIndex((s) => s.id === step.id) + 1} of ${steps.length}: ${nameOf(step)}`
+}
+
 /** What comes next. Nothing once every test is passed. */
 export function currentStep(p: Progress): Step | undefined {
   const c = currentChapter(p)

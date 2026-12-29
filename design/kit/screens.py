@@ -39,12 +39,12 @@ def mark(what, color):
     """What stands in the box of a step: a number or an icon."""
     if isinstance(what, int): return f'<span style="font-size:20px;font-weight:600;color:{c(color)}">{what}</span>'
     return svg(what, 24, color)
-def step(r, what, name, state, kind, last=False):
+def step(r, what, name, state, kind, last=False, end=None):
     """A step: coloured in is done, outlined is now, dashed comes later. The line shows the way."""
     done, now = kind == "done", kind == "now"
     box = drawn(r, 2, 2, 2, mark(what, "flag" if done else "ink" if now else "pencil"), "ink" if done or now else "staff", not (done or now), "yellow" if done else "box" if now else None, "display:grid;place-items:center;")
     line = "" if last else at(r + 2, 3, 1, 1, "", f"width:0;border-left:2px {'solid' if done else 'dashed'} {c('ink' if done else 'staff')};margin-left:-1px", "div", 'aria-hidden="true" ')
-    return box + line + t(r, 5, 9, name, "head", color="text" if done or now else "pencil", weight=600 if done or now else 500) + t(r+1, 5, 9 if done else 11, state, "small", color="pencil") + (icon(r, 14, "right") if done else "")
+    return box + line + t(r, 5, 9, name, "head", color="text" if done or now else "pencil", weight=600 if done or now else 500) + t(r+1, 5, 9 if done else 11, state, "small", color="pencil") + (icon(r, 14, end or "right") if done or end else "")
 def longline(r, h):
     """The way past the open step."""
     return at(r, 3, h, 1, "", f"width:0;border-left:2px dashed {c('staff')};margin-left:-1px", "div", 'aria-hidden="true" ')
@@ -56,11 +56,22 @@ def halves(r, words, topic, open=True):
     """The two halves of a lesson. Underlined once it is open."""
     return icon(r, 5, "right") + t(r, 7, 8, link(words, "H-Words")) + icon(r+2, 5, "grammar") + t(r+2, 7, 8, link(topic, "H-Grammar") if open else topic, color="text" if open else "pencil")
 def start():
-    return (t(1, 2, 13, "Chapter 1", "small", color="pencil") + t(2, 2, 13, "Meeting the family", "ask", tag="h1")
+    return (tap(1, 2, "back", "Back", "H-Chapters") + t(1, 4, 9, "All chapters", "small", color="pencil") + t(2, 2, 13, "Meeting the family", "ask", tag="h1")
         + step(5, "tones", "Six tones", "Heard", "done") + step(8, 1, "Hello", "11 words, “Greeting someone”", "done")
         + step(11, 2, hl("How are you?", "pink"), "The words are in. Now the grammar.", "now", True) + longline(13, 9)
         + halves(14, "11 words", "Yes/no questions") + button(18, 5, 10, "Start the grammar", "H-Grammar", "grammar") + later(22))
 screen("H-Start", "Learn: the path", "today", start)
+
+def chapters():
+    """All chapters, drawn like the steps inside them. The whole row can be tapped."""
+    rows = [("Meeting the family", "Done, 7 of 7 in the test", "done"), ("At the table", "Step 2 of 5: Taste and hunger", "now"), ("A later chapter", "3 lessons, 24 words", "later")]
+    out = t(1, 2, 13, "All chapters", "title", tag="h1")
+    for i, (name, state, kind) in enumerate(rows):
+        r, now = 4 + 3*i, kind == "now"
+        line = "" if i == len(rows) - 1 else at(r + 2, 3, 1, 1, "", f"width:0;border-left:2px {'solid' if kind == 'done' else 'dashed'} {c('ink' if kind == 'done' else 'staff')};margin-left:-1px", "div", 'aria-hidden="true" ')
+        out += step(r, i + 1, hl(name, "yellow") if now else name, state, kind, True, "next") + line + at(r, 2, 2, 13, "", "z-index:1", "a", f'href="H-Start.dc.html" aria-label="{name}: {state}" data-ink="box" ')
+    return out
+screen("H-Chapters", "All chapters", "today", chapters)
 
 def pattern(r, parts, col=2):
     out = ""; x = col
@@ -147,7 +158,7 @@ def tonerow(r, key, name, how, word):
 screen("H-Tones", "Six tones", "today", lambda: t(1, 2, 13, "Six tones", "title", tag="h1") + t(4, 2, 13, "The tone is part of the word.") + "".join(tonerow(6 + 3*i, *x) for i, x in enumerate(TONES6))
     + t(25, 2, 13, "Train your ears", "head", tag="h2") + rule(26, 2, 13) + button(27, 2, 9, "Listen to 12 words", "H-ToneQuiz", "listen") + button(27, 12, 3, "Pairs", "H-ToneQuiz", "", "second"))
 
-screen("H-First", "Learn, very first start", "today", lambda: LABEL(94, 20) + t(5, 2, 13, "Chapter 1", "small", color="pencil") + t(6, 2, 13, "Meeting the family", "ask", tag="h1")
+screen("H-First", "Learn, very first start", "today", lambda: LABEL(94, 20) + tap(5, 2, "back", "Back", "H-Chapters") + t(5, 4, 9, "All chapters", "small", color="pencil") + t(6, 2, 13, "Meeting the family", "ask", tag="h1")
     + step(9, "tones", hl("Six tones", "blue"), "Just listen, 3 minutes", "now", True) + longline(11, 4) + button(12, 5, 10, "Start", "H-First", "listen")
     + step(15, 1, "Hello", "11 words, then “Greeting someone”", "later") + step(18, 2, "How are you?", "11 words, then “Yes/no questions”", "later") + later(21))
 

@@ -12,7 +12,7 @@
 const rounds = ['c1r1', 'c1r2', 'c1r3', 'c2r1', 'c2r2', 'c2r3']
 const chapters = ['c1', 'c2']
 const routes = [
-  '/', '/chapter/c1', '/practise', '/look', '/look/words', '/look/grammar', '/look/texts', '/tones', '/tones/pairs', '/fixes', '/settings', '/family', '/proof',
+  '/', '/chapters', '/chapter/c1', '/chapter/c2', '/practise', '/look', '/look/words', '/look/grammar', '/look/texts', '/tones', '/tones/pairs', '/fixes', '/settings', '/family', '/proof',
   ...rounds.flatMap((r) => [`/words/${r}`, `/grammar/${r}`, `/run/grammar/${r}/mix`, `/run/words/${r}`]),
   ...chapters.flatMap((c) => [`/reading/${c}`, `/run/test/${c}`, ...['listen', 'questions', 'aloud', 'swap'].map((p) => `/run/story/${c}/${p}`)]),
   '/word/con', '/word/kh%E1%BB%8Fe', '/run/tones/mix', '/run/refresh', '/run/mixed', '/run/fix/all',

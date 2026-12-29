@@ -109,7 +109,8 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 ## 8. Navigation (Blatt 5 und 11)
 
 - Handy: drei Registerlaschen unten, mit Icon und Wort. **Learn** ist der Weg nach vorn, **Practise** alles Gelernte, **Look up** zum Nachschlagen. Die offene Lasche ist aus Papier, länger und halbfett.
-- Ab 800 px: dieselben Laschen links, waagerecht lesbar, eine Seite. Ab 1100 px liegen zwei Seiten offen, links die Übersicht, rechts die Seite dazu. Beim Pfad liegt rechts der aktuelle Schritt offen.
+- Ab 800 px: dieselben Laschen links, waagerecht lesbar, eine Seite. Ab 1100 px liegen zwei Seiten offen, links die Übersicht, rechts die Seite dazu. Beim Pfad liegt rechts der aktuelle Schritt offen, bei der Kapitel-Übersicht das gewählte Kapitel.
+- **Learn** öffnet immer das Kapitel, in dem man gerade ist. Der Pfeil darüber führt zu **All chapters**. Von Kapitel zu Kapitel geht es nur über diese Übersicht, nicht über Links am Anfang oder Ende eines Kapitels.
 - Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Übungen haben ein Kreuz statt des Pfeils.
 
 ## 9. Zeilen und Listen (Blatt 7)
@@ -118,6 +119,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Oben steht der Name als Abschnitt, darunter klein der Zustand in Bleistift. Rechts der Pfeil.
 - **Schritt auf dem Pfad:** Kasten mit Nummer oder Icon an einer Linie. Ausgemalt mit Haken rechts ist geschafft, umrandet ist jetzt dran, gestrichelt und in Bleistift kommt später. Zwischen geschafften Schritten ist die Linie durchgezogen, danach gestrichelt.
 - **Der aktuelle Schritt** ist als einziger markiert und hat den einzigen Knopf. Darunter stehen seine zwei Hälften: Wörter, dann Grammatik.
+- **Kapitel in der Übersicht:** gezeichnet wie ein Schritt auf dem Pfad, aber immer mit Pfeil rechts. Das aktuelle ist gelb markiert. Darunter steht, wie weit man ist, bei späteren, was sie enthalten.
 - **Bereich:** Markerfeld mit Icon, auf Practise und Look up.
 - **Thema:** Haken im Rand ist fertig, Kreuz ist fertig, aber wackelig.
 - **Übung:** rechts die letzten fünf Antworten, die neueste ganz rechts.
@@ -222,6 +224,7 @@ Fragen, die jedes Element besteht:
 | Fehlende und falsche Wörter im Satz, Tafel „Missing“ | gebaut | 29.12.2026 |
 | Gleiche Lücken zwischen geschriebenen Wörtern | gebaut | 29.12.2026 |
 | Falsche Aufgaben im Fortschritt rot, mit schmalem Papierrand | gebaut | 29.12.2026 |
+| Kapitel-Übersicht, Tafel „Chapters“ | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

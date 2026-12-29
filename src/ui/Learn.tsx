@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { CHAPTERS, ROUNDS } from '../content/index'
 import type { Chapter } from '../content/types'
-import { about, chapterDone, currentChapter, currentStep, grammarOpen, learned, nameOf, stateOf, stepsOf, todo, wordsDone, type Step } from '../lib/path'
+import { about, aboutChapter, chapterDone, chapterState, currentChapter, currentStep, grammarOpen, learned, nameOf, stateOf, stepsOf, todo, wordsDone, type Step } from '../lib/path'
 import { dueWords, topic } from '../lib/progress'
 import { useProgress } from '../lib/store'
+import { useSpread } from './fit'
 import { TopicPage } from './Grammar'
-import { Back, Button, Icon, Label, LinkRow, Mark, Note } from './kit'
+import { Back, Button, Icon, Label, LinkRow, Mark, Note, Title } from './kit'
 import { TextPage } from './Reading'
 import { TonesPage } from './Tones'
 import { PackPage } from './Words'
@@ -13,15 +14,14 @@ import { PackPage } from './Words'
 /** So many words have to wait before the path mentions them. */
 const DUE = 5
 
-/** The way through a chapter. One step is open, and it has the only button. */
-export function Learn({ chapter }: { chapter?: Chapter }) {
+/** The way through a chapter. One step is open, and it has the only button. `beside`: on a computer, the overview lies open next to it. */
+export function Learn({ chapter, beside }: { chapter?: Chapter; beside?: boolean }) {
   const p = useProgress()
+  const spread = useSpread()
   const [open, setOpen] = useState<string | null>(null)
   const c = chapter ?? currentChapter(p)
-  const i = CHAPTERS.indexOf(c)
-  const next = CHAPTERS[i + 1]
   const due = dueWords(p, new Date()).length
-  const fresh = !p.heard && !Object.keys(p.words).length
+  const fresh = !chapter && !p.heard && !Object.keys(p.words).length
   return (
     <>
       {fresh && (
@@ -29,9 +29,9 @@ export function Learn({ chapter }: { chapter?: Chapter }) {
           <Label />
         </div>
       )}
-      {i > 0 ? <Back href={`#/chapter/${CHAPTERS[i - 1].id}`}>Chapter {i}</Back> : <p className="small pencil">Chapter 1</p>}
+      {!(beside && spread) && <Back href="#/chapters">All chapters</Back>}
       <h1 className="ask">{c.title}</h1>
-      {due >= DUE && !chapter && (
+      {due >= DUE && c === currentChapter(p) && (
         <div className="g1">
           <LinkRow icon="repeat" href="#/run/refresh">
             {due} words to refresh
@@ -43,15 +43,7 @@ export function Learn({ chapter }: { chapter?: Chapter }) {
           <StepRow key={s.id} step={s} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} />
         ))}
       </ol>
-      {!chapterDone(p, c) ? (
-        next && <p className="small pencil g1">Then: {next.title}</p>
-      ) : next ? (
-        <div className="g1">
-          <LinkRow icon="next" href={currentChapter(p) === next ? '#/' : `#/chapter/${next.id}`}>
-            {next.title}
-          </LinkRow>
-        </div>
-      ) : (
+      {CHAPTERS.every((x) => chapterDone(p, x)) && c === currentChapter(p) && (
         <>
           <p className="text g1">That is all there is so far. A little practice keeps it fresh.</p>
           <div className="g1">
@@ -61,6 +53,33 @@ export function Learn({ chapter }: { chapter?: Chapter }) {
           </div>
         </>
       )}
+    </>
+  )
+}
+
+/** Every chapter on one page, drawn like the steps inside them. */
+export function Chapters() {
+  const p = useProgress()
+  return (
+    <>
+      <Title>All chapters</Title>
+      <ol className="path g1">
+        {CHAPTERS.map((c, i) => {
+          const state = chapterState(p, c)
+          return (
+            <li key={c.id} className={`step ${state === 'now' ? '' : state}`} aria-current={state === 'now' ? 'step' : undefined}>
+              <a className="stephead" href={`#/chapter/${c.id}`}>
+                <span className={`num ${state === 'done' ? 'full' : state === 'later' ? 'shut' : ''}`}>{i + 1}</span>
+                <span>
+                  <span className="head">{state === 'now' ? <Mark color="yellow">{c.title}</Mark> : c.title}</span>
+                  <span className="small pencil">{aboutChapter(p, c)}</span>
+                </span>
+                <Icon name="next" />
+              </a>
+            </li>
+          )
+        })}
+      </ol>
     </>
   )
 }

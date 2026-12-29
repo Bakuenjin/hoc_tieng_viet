@@ -10,7 +10,7 @@ import { FamilyPage } from './Family'
 import { FixesPage } from './Fixes'
 import { TopicPage } from './Grammar'
 import { Button, Icon, Label, Message, Title, type IconName } from './kit'
-import { Learn, StepPage } from './Learn'
+import { Chapters, Learn, StepPage } from './Learn'
 import { LookUp, MyGrammar, MyTexts, MyWords } from './LookUp'
 import { Practise } from './Practise'
 import { ProofPage } from './Proof'
@@ -64,7 +64,8 @@ function view(hash: string): View {
   if (!a) return overview('learn', <StepPage />)
   if (a === 'practise') return overview('practise', <FixesPage />)
   if (a === 'look') return b === 'words' ? page('look', <MyWords />) : b === 'grammar' ? page('look', <MyGrammar />) : b === 'texts' ? page('look', <MyTexts />) : overview('look', <MyWords />)
-  if (a === 'chapter' && chapterOf(b)) return { tab: 'learn', left: <Learn chapter={chapterOf(b)} />, right: <StepPage />, main: 'left' }
+  if (a === 'chapters') return { tab: 'learn', left: <Chapters />, right: <Learn beside />, main: 'left' }
+  if (a === 'chapter' && chapterOf(b)) return { tab: 'learn', left: <Chapters />, right: <Learn chapter={chapterOf(b)} beside />, main: 'right' }
 
   const round = roundById(a === 'run' ? c : b)
   const chapter = chapterOf(a === 'run' ? c : b)

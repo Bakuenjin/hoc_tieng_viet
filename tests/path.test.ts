@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CHAPTERS, ROUNDS } from '../src/content/index'
-import { about, currentChapter, currentStep, finishedRounds, grammarOpen, lesson, stateOf, stepsOf, textOpen, todo, wordsOpen } from '../src/lib/path'
+import { about, aboutChapter, chapterState, currentChapter, currentStep, finishedRounds, grammarOpen, lesson, stateOf, stepsOf, textOpen, todo, wordsOpen } from '../src/lib/path'
 import { emptyProgress, finishDrill, finishPart, finishTest, recall, type Progress } from '../src/lib/progress'
 
 const now = new Date(2027, 0, 1, 12)
@@ -65,4 +65,15 @@ test('the test skips a chapter, a failed one does not', () => {
   assert.ok(states(p).every((s) => s === 'done'))
   assert.equal(about(p, stepsOf(c1)[4]), 'Covered by the test')
   assert.ok(textOpen(p, c1) && wordsOpen(p, ROUNDS[3]) && !wordsOpen(p, ROUNDS[4]))
+})
+
+test('the overview says how far each chapter is', () => {
+  let p = emptyProgress()
+  assert.deepEqual(CHAPTERS.map((c) => chapterState(p, c)), ['now', 'later'])
+  assert.equal(aboutChapter(p, c1), 'Step 1 of 6: Six tones')
+  assert.match(aboutChapter(p, c2), /^3 lessons, \d+ words$/)
+  p = finishTest(p, c1, 7, [], now)
+  assert.deepEqual(CHAPTERS.map((c) => aboutChapter(p, c)), ['Done, 7 of 7 in the test', 'Step 1 of 5: Inviting'])
+  p = finishTest(p, c2, 6, [], now)
+  assert.deepEqual(CHAPTERS.map((c) => chapterState(p, c)), ['done', 'done'])
 })
