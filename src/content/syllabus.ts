@@ -455,6 +455,7 @@ export const SYLLABUS: PlannedRound[] = [
       { vi: 'phố', en: 'street in a town' },
       { vi: 'qua', en: 'past, across' },
       { vi: 'dừng', en: 'to stop' },
+      { vi: 'bên', en: 'side', note: '**bên trái** is on the left, **bên phải** on the right.' },
     ],
   },
   {

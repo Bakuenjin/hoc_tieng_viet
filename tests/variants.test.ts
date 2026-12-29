@@ -99,3 +99,7 @@ test('"đã" may stand where "rồi" and "chưa" say it already', () => {
   assert.ok(!variants('Em chưa ăn cơm.').some((v) => v.includes('đã')))
   assert.ok(!variants('Em ăn cơm.').some((v) => v.includes('đã')))
 })
+
+test('whoever is called gets no "ạ" of their own', () => {
+  assert.ok(!variants('Bác ơi, ga Hà Nội ở đâu ạ?').some((v) => /ơi ạ/i.test(v)))
+})

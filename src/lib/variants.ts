@@ -96,7 +96,7 @@ function politeParts(s: string): string[] {
   // A question tag keeps its "ạ".
   if (/, (có phải|phải|đúng) không/i.test(s)) return []
   const parts = s.match(/[^.,?!]+[.,?!]*\s*/g) ?? []
-  const open = parts.map((p, i) => (/^dạ[,.\s]*$/i.test(p) ? -1 : i)).filter((i) => i >= 0)
+  const open = parts.map((p, i) => (/^dạ[,.\s]*$|(?<!\p{L})(ơi|chào|alô)[,.!\s]*$/iu.test(p) ? -1 : i)).filter((i) => i >= 0)
   const has = (p: string) => / ạ(?=[.,?!\s]*$)/i.test(p)
   if (open.length < 2 || !parts.some(has)) return []
   return open
