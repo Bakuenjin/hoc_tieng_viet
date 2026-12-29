@@ -60,6 +60,16 @@ const RULES: Rule[] = [
   swap(/(?<![\p{L}])quyển(?![\p{L}])/iu, 'cuốn'),
   swap(/ đấy(?![\p{L}])/iu, ' đó'),
   swap(/ thế(?=[.?!]*$)/iu, ' vậy'),
+  swap(/ linh (?=(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín)(?!\p{L}))/iu, ' lẻ '),
+  swap(/ mươi lăm(?!\p{L})/iu, ' mươi nhăm'),
+  // "cái áo" or "chiếc áo", for one single thing
+  swap(/(?<!\p{L})cái (?=(?:áo|đồng hồ|điện thoại|ghế|bút|ô|mũ|túi|giường|xe)(?!\p{L}))/iu, 'chiếc '),
+  // "Em ăn rồi" or "Em đã ăn rồi", "Anh ăn chưa?" or "Anh đã ăn chưa?"
+  (s) => {
+    if (/(?<!\p{L})(đã|chưa có)(?!\p{L})/iu.test(s) || !/ (rồi|chưa)( ạ)?[.?!]*$/i.test(s) || /[,.;] /.test(s)) return []
+    const m = s.match(new RegExp(`^(?:.*? )?(?:${PERSON}|Nam|Lan|Minh|Hoa|Hùng|Mai|Tom|Anna|ấy|họ) (?=(?:có|${VERBS})(?!\\p{L}))`, 'iu'))
+    return m ? [`${m[0]}đã ${s.slice(m[0].length)}`] : []
+  },
   // "mở cửa giúp em" or "mở cửa hộ em"
   swap(new RegExp(` giúp (?=(?:${PERSON})(?: (?:với|nhé|được không|ạ)| *[.?!]*$))`, 'i'), ' hộ '),
   swap(new RegExp(` hộ (?=(?:${PERSON})(?: (?:với|nhé|được không|ạ)| *[.?!]*$))`, 'i'), ' giúp '),

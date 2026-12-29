@@ -352,6 +352,7 @@ export const SYLLABUS: PlannedRound[] = [
       { vi: 'cuối tuần', en: 'weekend' },
       { vi: 'trước', en: 'before, in front of; last' },
       { vi: 'sau', en: 'after, behind; next' },
+      { vi: 'nay', en: 'this (part of today)', note: 'After a part of the day: **tối nay** is this evening.' },
     ],
   },
   {

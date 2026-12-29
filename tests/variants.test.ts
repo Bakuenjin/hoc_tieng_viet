@@ -91,3 +91,11 @@ test('an answer may begin with yes', () => {
   for (const s of ['Có ạ, con đói quá', 'Vâng, con đói quá!', 'Dạ có, con đói quá', 'co a, con doi qua']) assert.notEqual(judge(s, all), 'wrong', s)
   for (const s of ['Có con đói quá', 'Không, con đói quá', 'Có ạ']) assert.equal(judge(s, all), 'wrong', s)
 })
+
+test('"đã" may stand where "rồi" and "chưa" say it already', () => {
+  assert.ok(variants('Em ăn cơm rồi.').includes('Em đã ăn cơm rồi.'))
+  assert.ok(variants('Bố ăn cơm chưa ạ?').includes('Bố đã ăn cơm chưa ạ?'))
+  assert.ok(variants('Anh có con chưa?').includes('Anh đã có con chưa?'))
+  assert.ok(!variants('Em chưa ăn cơm.').some((v) => v.includes('đã')))
+  assert.ok(!variants('Em ăn cơm.').some((v) => v.includes('đã')))
+})
