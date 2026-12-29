@@ -22,12 +22,12 @@ export function problemsIn(c: Chapter): string[] {
 
   /** Words of a sentence that nobody has taught yet. */
   const open = (s: string, known: Set<string>) => tokens(s).filter((w) => !known.has(w) && !NAMES.includes(w))
-  const sentence = (where: string, vi: string, known: Set<string>) => {
+  const sentence = (where: string, vi: string, known?: Set<string>) => {
     if (!/^\p{Lu}/u.test(vi)) say(where, `"${vi}" does not start with a capital letter`)
     if (!/[.?!]$/.test(vi)) say(where, `"${vi}" does not end with . ? or !`)
     if (vi !== vi.normalize('NFC')) say(where, `"${vi}" is not in NFC`)
     if (/\s{2}|\s[.,?!]/.test(vi)) say(where, `"${vi}" has a space too many`)
-    const un = open(vi, known)
+    const un = known ? open(vi, known) : []
     if (un.length) say(where, `"${vi}" uses words that are not taught yet: ${un.join(', ')}`)
   }
   const explained = (where: string, text: string, known: Set<string>) => {
@@ -42,7 +42,8 @@ export function problemsIn(c: Chapter): string[] {
     if (!i.en || !i.ask) say(where, `"${i.vi}" needs en and ask`)
     if (!/[.?!]$/.test(i.en)) say(where, `the English "${i.en}" does not end with . ? or !`)
     for (const a of i.alt ?? []) {
-      sentence(where, a, known)
+      // Someone may well know more than we taught, so other words are welcome here.
+      sentence(where, a)
       if (normalize(a) === normalize(i.vi)) say(where, `alt "${a}" is the sentence itself`)
     }
     if (i.from) sentence(where, i.from.vi, known)

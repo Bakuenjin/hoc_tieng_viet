@@ -1,7 +1,7 @@
 // The kinds of exercise. All share one frame and one way to correct.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { display, roundById } from '../../content/index'
-import { cap } from '../../content/people'
+import { cap, SELVES } from '../../content/people'
 import type { Item, Line } from '../../content/types'
 import { judge, sentenceIsRight } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
@@ -99,6 +99,12 @@ export function ExerciseView(props: Props<Exercise['type']>) {
     default:
       return <Build {...props} exercise={exercise} />
   }
+}
+
+/** The usual sentence has an "ạ" or an "I" that was left out. That is no mistake, but worth knowing. */
+const politer = (given: string, model: string) => {
+  const [g, m] = [tokens(given), tokens(model)]
+  return m.length > g.length && (m.includes('ạ') && !g.includes('ạ') || SELVES.includes(m[0]) && m.slice(1).join(' ') === g.join(' '))
 }
 
 function Build({ exercise: { type, item, tiles, topicId }, close, done, total, onDone, they }: Props<'say' | 'change' | 'hear'>) {
@@ -250,7 +256,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           <Right text={target} en={type === 'say' ? undefined : item.en} words={accents.length ? mine : undefined} drawn={result.right ? redPen(accents.length ? mine : []).total : undefined} />
           {result.right && normalize(target) !== normalize(item.vi) && (
             <p className="small pencil">
-              Also right: <span lang="vi">{item.vi}</span>
+              {politer(result.given, item.vi) ? 'Even more polite' : 'Also right'}: <span lang="vi">{item.vi}</span>
             </p>
           )}
           {result.accents === 'missing' && <p className="small pencil g1">Compare the accents.</p>}

@@ -1,5 +1,5 @@
 // Vietnamese spelling helpers: tones, plain letters, tone variants, tokens.
-import { COMPOUNDS } from '../content/syllabus'
+import { COMPOUNDS, SINGLES } from '../content/syllabus'
 
 export type Tone = 'ngang' | 'huyen' | 'sac' | 'hoi' | 'nga' | 'nang'
 
@@ -50,21 +50,28 @@ const MULTI = new Map<string, string[][]>()
 for (const w of COMPOUNDS) MULTI.set(plain(w), [...(MULTI.get(plain(w)) ?? []), syllables(w)])
 const LONGEST = Math.max(...COMPOUNDS.map((w) => syllables(w).length))
 
+const KNOWN = new Set(SINGLES)
+
 /** The accents may be missing, or one of them may be wrong. "Nam này" is still not "năm nay". */
 function isCompound(part: string[]): boolean {
   const known = MULTI.get(plain(part.join(' ')))
-  return !!known?.some((w) => part.every((s) => !hasMarks(s)) || w.filter((s, i) => s !== part[i]).length <= 1)
+  if (!known) return false
+  if (part.every((s) => !hasMarks(s)) || known.some((w) => w.every((s, i) => s === part[i]))) return true
+  return !part.every((s) => KNOWN.has(s)) && known.some((w) => w.filter((s, i) => s !== part[i]).length <= 1)
 }
 
 /** Words of a sentence, keeping learned words of several syllables together, also when their accents are missing. */
 export function tokens(s: string): string[] {
-  const all = syllables(s)
   const out: string[] = []
-  for (let i = 0; i < all.length; ) {
-    let n = Math.min(LONGEST, all.length - i)
-    while (n > 1 && !isCompound(all.slice(i, i + n))) n--
-    out.push(all.slice(i, i + n).join(' '))
-    i += n
+  // A longer word never goes on after a comma or a full stop.
+  for (const part of s.split(/[.,!?;:…]/)) {
+    const all = syllables(part)
+    for (let i = 0; i < all.length; ) {
+      let n = Math.min(LONGEST, all.length - i)
+      while (n > 1 && !isCompound(all.slice(i, i + n))) n--
+      out.push(all.slice(i, i + n).join(' '))
+      i += n
+    }
   }
   return out
 }

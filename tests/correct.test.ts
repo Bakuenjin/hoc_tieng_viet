@@ -115,12 +115,15 @@ test('compares with the accepted sentence that is really closest', () => {
   assert.equal(closest('ten cua chu la gi', all), all[2])
   assert.equal(closest('Tên chú là gì?', all), all[1])
   assert.equal(closest('Chú tên gì?', all), all[0])
+  // The wrong "I" is replaced, not just crossed out.
+  assert.equal(closest('Cháu chào mẹ ạ', ['Con chào mẹ ạ.', 'Chào mẹ ạ.', 'Con chào mẹ.']), 'Con chào mẹ ạ.')
 })
 
 test('with one word forgotten, nothing the learner wrote is crossed out', () => {
   for (const item of [...ROUNDS.flatMap((r) => r.pattern.items), ...CHAPTERS.flatMap((c) => c.finals)]) {
     const all = acceptedBy(item)
-    for (const right of all) {
+    // Some sentences can be said in very many ways. A dozen of them, evenly spread, is enough.
+    for (const right of all.filter((_, i) => i % Math.ceil(all.length / 12) === 0)) {
       const words = tokens(right)
       words.forEach((_, i) => {
         const given = words.filter((_, k) => k !== i).join(' ')

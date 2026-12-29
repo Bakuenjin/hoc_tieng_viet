@@ -59,3 +59,13 @@ test('learned pairs stay together, with or without accents', () => {
   assert.deepEqual(tokens('cam on moi nguoi'), ['cam on', 'moi nguoi'])
   assert.deepEqual(tokens('con ơn cảm'), ['con', 'ơn', 'cảm'])
 })
+
+test('longer words stay together, but only where they are one word', () => {
+  assert.deepEqual(tokens('Năm nay em hai mươi mốt tuổi.'), ['năm nay', 'em', 'hai', 'mươi', 'mốt', 'tuổi'])
+  assert.deepEqual(tokens('nam nay em bao nhieu tuoi'), ['nam nay', 'em', 'bao nhieu', 'tuoi'])
+  assert.deepEqual(tokens('Nam này'), ['nam', 'này'])
+  assert.deepEqual(tokens('Anh có thẻ không?'), ['anh', 'có', 'thẻ', 'không'])
+  assert.deepEqual(tokens('Anh có thể nói lại không?'), ['anh', 'có thể', 'nói', 'lại', 'không'])
+  assert.deepEqual(tokens('Có mấy người? Anh ơi!'), ['có', 'mấy', 'người', 'anh', 'ơi'])
+  assert.deepEqual(tokens('Em là người Anh.'), ['em', 'là', 'người anh'])
+})

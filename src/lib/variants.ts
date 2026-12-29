@@ -7,6 +7,11 @@ type Rule = (s: string) => string[]
 const YOU = 'cháu|con|em|anh|chị'
 const PERSON = `${YOU}|bố|mẹ|ông|bà|bác|chú|cô|cậu|dì`
 const KIN = 'vợ|chồng|bố|mẹ|anh trai|chị gái|em trai|em gái|con trai|con gái'
+/** What belongs to someone. "nhà em" is "nhà của em". */
+const THINGS = `${KIN}|nhà|quê|gia đình|bạn|người yêu|sinh nhật|điện thoại|xe máy|tóc|mắt|tay`
+/** Verbs and qualities. In a yes/no question "có" may be left out before them, but never before a noun: there it means "to have". */
+const VERBS =
+  'khỏe|đói|no|ngon|ăn|uống|nấu|đến|về|mời|cần|muốn|thích|hay|sống|nói|biết|hiểu|học|làm việc|làm|dạy|bận|rảnh|hiền|vui tính|vui|xinh|đẹp trai|đẹp|xa|gần|giỏi|to|nhỏ|mới|cũ|đắt|rẻ|mua|bán|lấy|vừa|chật|rộng|cay|mặn|ngọt|chua|nóng|lạnh|mát|xem|nghe|đọc|chơi|bơi|hát|đi bộ|đi|đợi|mất|mệt|khó|dễ|quan trọng|chán|cao|thấp|béo|gầy|dài|ngắn|nặng|nhẹ|nhanh|giống|thông minh|chăm|lười|đau|bị|ốm|sốt|ho|lo|nhớ|quên|đón|gặp|thuê|đặt|định|nổi tiếng|hút thuốc|dị ứng|yêu'
 const swap = (from: RegExp, to: string): Rule => (s) => (from.test(s) ? [s.replace(from, to)] : [])
 const end = '(?=[\\s.,?!]|$)'
 
@@ -20,8 +25,11 @@ const RULES: Rule[] = [
     return m ? OLDER[m[1].toLowerCase()].map((i) => `${i} chào ${m[1]}${m[2]}`) : []
   },
   swap(/^(?:Anh|Chị) mời em /i, 'Mời em '),
-  // "Dì có khỏe không ạ?" or "Dì khỏe không ạ?". Not with "có phải".
-  swap(/ có (?!phải )(?=[^.?!]* không( ạ)?[.?!]?$)/i, ' '),
+  // Going up in age, one of the two is enough: "Chào bác ạ" or "Cháu chào bác". Without both it sounds curt.
+  swap(/^(Dạ, )?(?:Cháu|Con|Em) (chào|mời|cảm ơn|xin lỗi) (?=.* ạ[.!]*$)/i, '$1$2 '),
+  (s) => (/ ạ[.!?]*$/i.test(s) && !/^(dạ, )?(chào|mời|cảm ơn|xin lỗi) (?!(anh|chị)(?!\p{L}))/iu.test(s) && new RegExp(`(?<!\\p{L})(${PERSON})(?!\\p{L})`, 'iu').test(s) ? [s.replace(/ ạ(?=[.!?]*$)/i, '')] : []),
+  // "Dì có khỏe không ạ?" or "Dì khỏe không ạ?". Only before verbs and qualities.
+  swap(new RegExp(` có (?=(?:${VERBS}) (?:[^.?!]* )?không( ạ)?[.?!]?$)`, 'i'), ' '),
   // "không phải là chú Nam" or "không phải chú Nam"
   swap(/ phải là /i, ' phải '),
   // "Đây có phải là chú Nam không ạ?" or "Có phải đây là chú Nam không ạ?"
@@ -41,8 +49,20 @@ const RULES: Rule[] = [
   swap(new RegExp(`^Tên (${PERSON}) là `, 'i'), 'Tên của $1 là '),
   // "Đây là ai ạ?" or "Ai đây ạ?"
   swap(/^Đây là ai/i, 'Ai đây'),
-  // "vợ cháu" or "vợ của cháu". Only when someone is introduced: "bố mẹ" elsewhere means the parents.
-  (s) => (/^đây|\. đây/i.test(s) ? each(s, new RegExp(`(${KIN}) (?:của )?(${YOU})${end}`, 'gi'), (m) => (/ của /i.test(m) ? m.replace(/ của /i, ' ') : m.replace(new RegExp(` (${YOU})$`, 'i'), ' của $1'))) : []),
+  // "vợ cháu" or "vợ của cháu", "nhà em" or "nhà của em"
+  (s) => each(s, new RegExp(`(?<![\\p{L}])(${THINGS}) (?:của )?(${YOU})${end}`, 'giu'), (m) => (/ của /i.test(m) ? m.replace(/ của /i, ' ') : m.replace(new RegExp(` (${YOU})$`, 'i'), ' của $1'))),
+  // Numbers are often said shorter: "hai mươi lăm" or "hai lăm". And "mươi tư" or "mươi bốn".
+  swap(/ (hai|ba|bốn|năm|sáu|bảy|tám|chín) mươi (?=(một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín)(?![\p{L}]))/iu, ' $1 '),
+  swap(/ mươi bốn(?![\p{L}])/iu, ' mươi tư'),
+  swap(/ mươi tư(?![\p{L}])/iu, ' mươi bốn'),
+  // Words from the south, or simply the other word. Not taught, but not wrong either.
+  swap(/(?<![\p{L}])nghìn(?![\p{L}])/iu, 'ngàn'),
+  swap(/(?<![\p{L}])quyển(?![\p{L}])/iu, 'cuốn'),
+  swap(/ đấy(?![\p{L}])/iu, ' đó'),
+  swap(/ thế(?=[.?!]*$)/iu, ' vậy'),
+  // "mở cửa giúp em" or "mở cửa hộ em"
+  swap(new RegExp(` giúp (?=(?:${PERSON})(?: (?:với|nhé|được không|ạ)| *[.?!]*$))`, 'i'), ' hộ '),
+  swap(new RegExp(` hộ (?=(?:${PERSON})(?: (?:với|nhé|được không|ạ)| *[.?!]*$))`, 'i'), ' giúp '),
   // "Con ăn cơm rồi ạ" or "Con ăn rồi ạ", the same with "về nhà"
   (s) => (/ (chưa|rồi)(?=[\s.,?!]|$)/i.test(s) ? [...swap(/ ăn cơm(?=[\s.,?!]|$)/i, ' ăn')(s), ...swap(/ về nhà(?=[\s.,?!]|$)/i, ' về')(s)] : []),
   // "Con khỏe ạ, cảm ơn bố." or "Con khỏe ạ, con cảm ơn bố."

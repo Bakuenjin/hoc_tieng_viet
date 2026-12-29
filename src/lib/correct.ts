@@ -14,7 +14,7 @@ export interface Correction {
 
 /** A single word whose move fixes the whole sentence. The later word is taken when both would do. */
 function findMove(have: string[], want: string[]): Correction['move'] {
-  if (have.length !== want.length) return undefined
+  if (have.length !== want.length || [...have].sort().join() !== [...want].sort().join()) return undefined
   for (let from = have.length - 1; from >= 0; from--) {
     const rest = have.filter((_, i) => i !== from)
     for (let to = 0; to <= rest.length; to++) {
@@ -32,7 +32,8 @@ export type Edit = { kind: 'keep'; at: number; to: number } | { kind: 'extra'; a
 /** Typed words count as the same when only their accents differ. Slips have the right accents, so there another accent is another word. */
 export function edits(given: string, right: string, typed = false): Edit[] {
   const [have, want] = [tokens(given), tokens(right)]
-  const same = (i: number, j: number) => (typed ? plain(have[i]) === plain(want[j]) : have[i] === want[j])
+  const [a, b] = typed ? [have.map(plain), want.map(plain)] : [have, want]
+  const same = (i: number, j: number) => a[i] === b[j]
   const [n, m] = [have.length, want.length]
   const len = Array.from({ length: n + 1 }, () => Array<number>(m + 1).fill(0))
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) len[i][j] = same(i, j) ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1])
@@ -60,11 +61,19 @@ export function correct(given: string, right: string): Correction {
   return move ? { struck: [move.from], move } : { struck: edits(given, right).flatMap((e) => (e.kind === 'extra' ? [e.at] : [])) }
 }
 
-/** How much the red pen would have to do. Only another accent is half a mistake, and crossing out or moving weighs a little more than writing in: what the learner wrote may well be right. */
+/**
+ * How much the red pen would have to do. Only another accent is half a mistake. Writing one word in weighs least,
+ * then putting one word in place of another, then crossing out or moving: what the learner wrote may well be right.
+ */
 export function distance(given: string, right: string): number {
   const [have, want] = [tokens(given), tokens(right)]
   if (findMove(have, want)) return 1.02
-  return edits(given, right, true).reduce((sum, e) => sum + (e.kind === 'extra' ? 1.01 : e.kind === 'missing' ? 1 : have[e.at] === want[e.to] ? 0 : 0.5), 0)
+  const all = edits(given, right, true)
+  return all.reduce((sum, e, i) => {
+    if (e.kind === 'keep') return sum + (have[e.at] === want[e.to] ? 0 : 0.5)
+    if (e.kind === 'missing') return sum + (all[i - 1]?.kind === 'extra' ? 0 : 1)
+    return sum + (all[i + 1]?.kind === 'missing' ? 1.005 : 1.01)
+  }, 0)
 }
 
 /** Does it end in "phải không?" or "đúng không?" */
