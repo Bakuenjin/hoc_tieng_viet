@@ -100,7 +100,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Flächen und Kästen haben eine kleine Lücke, als würde der Stift kurz abheben.
 - Farbe kommt vom Kästchen dahinter. Nur-Icon-Knöpfe haben immer einen Vorlesenamen.
 - Ein Icon zeigt, worum es geht, nicht irgendein Zeichen. Ein Minus heißt immer „weniger“ oder „entfernen“ und kommt sonst nirgends vor.
-- **Langsam** ist eine sprechende Schnecke. Haus und Körper sind je ein durchgehender Strich, das Haus eine Spirale mit anderthalb Windungen. Die Schallwelle greift den Lautsprecher auf, damit man beide als Paar liest.
+- **Langsam** ist die Schnecke aus Lucide (ISC-Lizenz), unverändert und ohne Schallwelle. Sie ist das einzige übernommene Zeichen, der Lizenztext steht in `public/licenses.txt`.
 - **Wörter** ist ein Stapel Karteikarten mit dem Buchstaben ă.
 
 ## 8. Navigation (Blatt 5 und 11)

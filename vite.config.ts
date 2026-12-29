@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // The whole course works offline, recordings included.
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,txt}'], navigateFallbackDenylist: [/licenses\.txt$/] },
       manifest: {
         name: 'Học tiếng Việt',
         short_name: 'Tiếng Việt',

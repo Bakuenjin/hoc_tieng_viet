@@ -85,7 +85,12 @@ export function SettingsPage() {
           </LinkRow>
         </div>
       </Section>
-      <p className="small pencil g1">Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite Việt Nam (OFL).</p>
+      <p className="small pencil g1">Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite Việt Nam (OFL). Snail: Lucide (ISC).</p>
+      <p className="small">
+        <a className="link" href="licenses.txt" target="_blank" rel="noreferrer">
+          All licences
+        </a>
+      </p>
       {ask && (
         <Dialog
           title={ask === 'reset' ? 'Start over?' : 'Load this file?'}
