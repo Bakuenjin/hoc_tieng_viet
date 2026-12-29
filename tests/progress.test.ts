@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CHAPTERS, chapterWords } from '../src/content/index'
-import { chapterGate, dueWords, emptyProgress, finishFinal, finishPattern, isHeld, isSecure, nextStep, patternGate, readProgress, recall, steps, storyGate, wordsGate, type Progress } from '../src/lib/progress'
+import { CHAPTERS, chapterWords, ROUNDS } from '../src/content/index'
+import { dueWords, emptyProgress, finishTest, isHeld, isSecure, markUsed, mood, newWordsPaused, pageClosed, readable, readProgress, recall, recordDrill, RULES, topic, topicForUnused, unusedWords, type Progress } from '../src/lib/progress'
+import { recommend } from '../src/lib/recommend'
 
-const [c1, c2] = CHAPTERS
 const day = (n: number, h = 12) => new Date(2027, 0, n, h)
 const learn = (p: Progress, vi: string, d: Date) => recall(recall(p, vi, true, d), vi, true, d)
 const learnAll = (p: Progress, words: string[], d: Date) => words.reduce((q, w) => learn(q, w, d), p)
+const page = (i: number) => ROUNDS[i].words.map((w) => w.vi)
 
 test('a word is secure after two recalls in a row, a mistake starts over', () => {
   let p = recall(emptyProgress(), 'bố', true, day(1))
@@ -39,60 +40,46 @@ test('extra practice does not delay the next check', () => {
   assert.deepEqual(dueWords(p, day(2)), ['bố'])
 })
 
-test('80 % of the words open the pattern, the pattern opens the next words', () => {
-  const [r1] = c1.rounds
-  const words = r1.words.map((w) => w.vi)
-  let p = learnAll(emptyProgress(), words.slice(0, 8), day(1))
-  assert.equal(patternGate(p, r1).open, false)
-  assert.equal(patternGate(p, r1).missing?.length, 3)
-  p = learn(p, words[8], day(1))
-  assert.equal(patternGate(p, r1).open, true)
-  assert.equal(wordsGate(p, c1, 1).open, false)
-  p = finishPattern(p, r1.id, 7, 10, [])
-  assert.equal(wordsGate(p, c1, 1).open, false)
-  p = finishPattern(p, r1.id, 8, 10, [])
-  assert.equal(wordsGate(p, c1, 1).open, true)
+test('new words pause at 15 learned words without a sentence, and only then', () => {
+  let p = learnAll(emptyProgress(), page(0), day(1))
+  assert.equal(newWordsPaused(p), false, 'one page alone never pauses')
+  p = learnAll(p, page(1).slice(0, 4), day(1))
+  assert.equal(unusedWords(p).length, RULES.unusedLimit)
+  assert.equal(newWordsPaused(p), true)
+  assert.equal(pageClosed(p, ROUNDS[2]), true)
+  assert.equal(pageClosed(p, ROUNDS[1]), false, 'a started page stays open')
+  p = markUsed(p, 'Con chào mẹ ạ.')
+  assert.equal(newWordsPaused(p), false)
+  assert.equal(pageClosed(p, ROUNDS[2]), false)
 })
 
-test('the text needs all patterns and almost all of its words', () => {
-  let p = c1.rounds.reduce((q, r) => finishPattern(q, r.id, 10, 10, []), emptyProgress())
-  assert.equal(storyGate(p, c1).open, false)
-  p = learnAll(p, chapterWords(c1).map((w) => w.vi), day(1))
-  assert.equal(storyGate(p, c1).open, true)
+test('the pause points to the topic that uses most of the unused words', () => {
+  const p = learnAll(emptyProgress(), [...page(0), ...page(1)], day(1))
+  assert.equal(topicForUnused(p).id, 'c1r2')
 })
 
-test('chapter 2 needs the final check and a second day', () => {
-  let p = learnAll(emptyProgress(), chapterWords(c1).map((w) => w.vi), day(1))
-  p = c1.rounds.reduce((q, r) => finishPattern(q, r.id, 10, 10, []), p)
-  assert.equal(chapterGate(p, 1).open, false)
-  p = finishFinal(p, c1, 5, [], day(1))
-  assert.equal(p.finals.c1.passed, false)
-  p = finishFinal(p, c1, 6, [], day(1))
-  assert.equal(chapterGate(p, 1).open, false)
-  assert.match(chapterGate(p, 1).reason!, /another day/)
-  p = chapterWords(c1).slice(0, 28).reduce((q, w) => recall(q, w.vi, true, day(2)), p)
-  assert.equal(chapterGate(p, 1).open, true)
+test('a topic works after enough right answers in several kinds of exercise', () => {
+  let p = emptyProgress()
+  assert.equal(mood(p, 'c1r1'), 'new')
+  for (let i = 0; i < 12; i++) p = recordDrill(p, 'c1r1', 'gap', true)
+  assert.equal(mood(p, 'c1r1'), 'started', 'one kind of exercise is not enough')
+  for (let i = 0; i < 4; i++) p = recordDrill(p, 'c1r1', 'say', true)
+  p = recordDrill(p, 'c1r1', 'spot', true)
+  assert.equal(mood(p, 'c1r1'), 'works')
+  assert.deepEqual(topic(p, 'c1r1').drills.gap, [true, true, true, true, true], 'keeps the last five')
+  for (const d of ['gap', 'say', 'spot'] as const) for (let i = 0; i < 4; i++) p = recordDrill(p, 'c1r1', d, false)
+  assert.equal(mood(p, 'c1r1'), 'shaky')
 })
 
-test('passing the final check first skips the chapter without a waiting day', () => {
-  const p = finishFinal(emptyProgress(), c1, 6, [], day(1))
-  assert.equal(chapterGate(p, 1).open, true)
-  assert.equal(storyGate(p, c1).open, true)
-  assert.equal(steps(p, c1).filter((s) => s.kind === 'words' && !s.done).length, 0)
-  assert.ok(dueWords(p, day(20)).length === chapterWords(c1).length, 'skipped words still come up in review')
-})
-
-test('failing the final check first changes nothing else', () => {
-  const p = finishFinal(emptyProgress(), c1, 3, [], day(1))
-  assert.deepEqual(p.words, {})
-  assert.equal(nextStep(p, c1)?.kind, 'toneIntro')
-})
-
-test('unlocking everything opens chapter 2', () => {
-  const p = emptyProgress()
-  p.settings.unlockAll = true
-  assert.equal(chapterGate(p, 1).open, true)
-  assert.ok(steps(p, c2).every((s) => s.gate.open))
+test('passing the test counts the chapter as known, failing changes nothing', () => {
+  const [c1] = CHAPTERS
+  const failed = finishTest(emptyProgress(), c1, 3, [], day(1))
+  assert.deepEqual(failed.words, {})
+  const p = finishTest(emptyProgress(), c1, 6, [], day(1))
+  assert.equal(readable(p, c1), 1)
+  assert.equal(newWordsPaused(p), false)
+  assert.ok(c1.rounds.every((r) => mood(p, r.id) === 'works'))
+  assert.equal(dueWords(p, day(20)).length, chapterWords(c1).length, 'skipped words still come up later')
 })
 
 test('progress survives saving and loading, other files are refused', () => {
@@ -100,5 +87,25 @@ test('progress survives saving and loading, other files are refused', () => {
   const q = readProgress(JSON.parse(JSON.stringify(p)))!
   assert.deepEqual(dueWords(q, day(2)), ['bố'])
   assert.ok(isHeld(recall(q, 'bố', true, day(2)), 'bố'))
-  for (const bad of [null, 1, {}, { version: 2, words: {} }, []]) assert.equal(readProgress(bad), null)
+  for (const bad of [null, 1, {}, { version: 1, words: {} }, []]) assert.equal(readProgress(bad), null)
+})
+
+test('there is always one suggestion, and it follows what the learner did', () => {
+  let p = emptyProgress()
+  assert.equal(recommend(p, day(1)).go, '#/run/words/c1r1')
+  p = learnAll(p, page(0), day(1))
+  assert.equal(recommend(p, day(1)).go, '#/run/grammar/c1r1/mix', 'words are there, grammar is next')
+  assert.equal(recommend(p, day(2)).go, '#/run/refresh', 'the next day, words come first')
+  p = learnAll(p, page(1), day(1))
+  assert.match(recommend(p, day(1)).why, /never been in a sentence/)
+  for (const r of ROUNDS) {
+    p = learnAll(p, r.words.map((w) => w.vi), day(1))
+    p = r.pattern.items.reduce((q, i) => markUsed(q, i.vi), p)
+    for (const d of ['gap', 'say', 'spot'] as const) for (let i = 0; i < 5; i++) p = recordDrill(p, r.id, d, true)
+  }
+  assert.equal(recommend(p, day(1)).area, 'reading')
+  for (const c of CHAPTERS) p = { ...p, stories: { ...p.stories, [c.id]: { questions: true } } }
+  assert.equal(recommend(p, day(1)).go, '#/run/test/c1')
+  for (const c of CHAPTERS) p = finishTest(p, c, 7, [], day(1))
+  assert.equal(recommend(p, day(1)).area, 'tones')
 })
