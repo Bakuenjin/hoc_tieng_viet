@@ -42,6 +42,20 @@ export function boxes(text: string, style: keyof typeof STYLES, air = 6): number
   return n
 }
 
+/** The row each word lands on when words of these widths fill lines of `cols` boxes. */
+export function rowsOf(widths: number[], cols: number): number[] {
+  let row = 0
+  let used = 0
+  return widths.map((w) => {
+    if (used && used + w > cols) {
+      row++
+      used = 0
+    }
+    used += w
+    return row
+  })
+}
+
 export const k = (n: number) => `calc(${n} * var(--k))`
 
 const query = (q: string) => {

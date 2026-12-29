@@ -124,6 +124,7 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Auftrag klein, Aufgabe
 
 - **Richtig:** Die Antwort wird doppelt unterstrichen, der Ton läuft, nach 1,3 Sekunden geht es weiter.
 - **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert, bei falscher Reihenfolge mit Pfeil. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
+- **Lücke:** Kasten 3 breit und 3 hoch, danach bleibt ein Kästchen frei. Passt der Satz nur so in eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
 - Kästchen zählen nur den ersten Versuch. Fehler kommen am Ende noch einmal.
 - Aufnahmen malen ein Kästchen pro Sekunde aus.
 

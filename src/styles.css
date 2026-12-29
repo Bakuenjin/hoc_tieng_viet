@@ -148,7 +148,7 @@ input { font: inherit; color: inherit; }
 /* ---- Handwriting */
 .hand { font: 300 1.4375rem/calc(2 * var(--k)) var(--hand); color: var(--ink); }
 .hand.pencil { color: var(--pencil); }
-p.hand { position: relative; display: flex; flex-wrap: wrap; min-height: calc(2 * var(--k)); }
+p.hand { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; min-height: calc(2 * var(--k)); }
 .w { position: relative; display: block; height: calc(2 * var(--k)); white-space: nowrap; font: inherit; color: inherit; }
 .w > span:not(.space) { position: relative; top: 0.8rem; }
 .space { position: absolute; }
@@ -161,9 +161,14 @@ p.hand { position: relative; display: flex; flex-wrap: wrap; min-height: calc(2 
 .pen path { vector-effect: non-scaling-stroke; }
 .pen.ringed { left: -10px; width: calc(100% + 8px); top: 0.7rem; height: 2.8rem; }
 .w.struck { color: var(--pencil); }
-.w.gap { text-align: center; }
+/* The box is one row higher than the words, so its line grows, wherever it stands. */
+.w.gap { margin-top: var(--k); text-align: center; }
+/* Under other words, one more row keeps it away from the dots above. */
+.w.gap.low { margin-top: calc(2 * var(--k)); }
+.w.gap:not(:last-child) { margin-right: var(--k); }
 .w.gap::before { content: ''; position: absolute; left: 0; right: -1px; top: calc(-1 * var(--k)); height: calc(3 * var(--k) + 1px); border: 2px dashed var(--ink); border-radius: 3px; }
 .hasgap { padding-top: var(--k); }
+.frame.answers { margin-top: calc(2 * var(--k)); }
 .hand-big { font: 300 2.875rem/calc(4 * var(--k)) var(--hand); color: var(--ink); height: calc(4 * var(--k)); white-space: nowrap; }
 .hand-big > span { position: relative; top: 1.6rem; }
 

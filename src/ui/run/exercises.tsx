@@ -226,7 +226,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
       <p className="small pencil g1">{item.ask}</p>
       <h1 className="ask">{item.en}</h1>
       {given === null ? (
-        <div className="hasgap g1">
+        <div className="g1">
           <Hand words={words} />
         </div>
       ) : (
@@ -234,7 +234,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
           <Right text={item.vi} />
         </div>
       )}
-      <div className="frame">
+      <div className="frame answers">
         {options.map((o) => (
           <HandBox key={o} text={display(o)} onClick={() => choose(o)} state={given === null ? undefined : o === answer ? 'ok' : o === given ? 'no' : 'off'} />
         ))}

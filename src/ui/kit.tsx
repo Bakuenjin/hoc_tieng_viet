@@ -4,7 +4,7 @@ import icons from '../../design/icons.json'
 import type { Voice } from '../content/types'
 import { play } from '../lib/audio'
 import { tokens, type Tone } from '../lib/vi'
-import { boxes, k, rem, useCols, useFonts } from './fit'
+import { boxes, k, rem, rowsOf, useCols, useFonts } from './fit'
 
 export type IconName = keyof typeof icons
 
@@ -319,9 +319,15 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
   useFonts()
   const ref = useRef<HTMLParagraphElement>(null)
   const cols = useCols(ref)
-  const widths = words.map((w) => (w.mark === 'gap' && !w.text ? 3 : Math.max(w.mark === 'gap' ? 3 : 1, boxes(w.text, 'hand', w.mark === 'gap' ? 14 : 10))))
-  const fits = widths.reduce((a, b) => a + b, 0) <= cols
-  const left = (i: number) => widths.slice(0, i).reduce((a, b) => a + b, 0) * 24
+  // The gap is three boxes wide, or two when that keeps the sentence on one line. After it, one box stays free.
+  const gap = words.findIndex((w) => w.mark === 'gap')
+  const free = gap >= 0 && gap < words.length - 1 ? 1 : 0
+  const size = (g: number) => words.map((w, i) => (i === gap ? g : boxes(w.text, 'hand', 10)))
+  const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
+  const widths = size(gap >= 0 && sum(size(3)) + free > cols && sum(size(2)) + free <= cols ? 2 : 3)
+  const low = gap >= 0 && rowsOf(widths.map((w, i) => (i === gap ? w + free : w)), cols)[gap] > 0
+  const fits = sum(widths) <= cols
+  const left = (i: number) => sum(widths.slice(0, i)) * 24
   let path = ''
   if (arrow && fits) {
     const a = left(arrow.from) + widths[arrow.from] * 9
@@ -332,7 +338,7 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
   return (
     <p ref={ref} className={`hand ${double ? 'double' : ''} ${pencil ? 'pencil' : ''} ${arrow && fits ? 'witharrow' : ''}`} lang="vi">
       {words.map((w, i) => {
-        const cls = `w ${w.mark ?? ''}`
+        const cls = `w ${w.mark ?? ''} ${i === gap && low ? 'low' : ''}`
         const style = { width: k(widths[i]) }
         const body = (
           <>
