@@ -123,6 +123,8 @@ test('calling someone first, or naming them again, is right', () => {
   assert.equal(judge('Bà ơi, cháu đói quá', ['Cháu đói quá!']), 'right')
   assert.equal(judge('Cháu uống nước thôi bác ạ', ['Cháu uống nước thôi ạ.']), 'right')
   assert.equal(judge('Cháu chào ạ', ['Cháu chào bác ạ.']), 'wrong')
+  assert.equal(judge('Xin lỗi chị, em không hiểu ạ', ['Em không hiểu ạ.']), 'right')
+  assert.equal(judge('Xin lỗi', ['Em không hiểu ạ.']), 'wrong')
   assert.ok(!variants('Em cảm ơn anh đã giúp em.').some((v) => v.includes('hộ')))
   assert.ok(variants('Anh tắt đèn giúp em nhé.').includes('Anh tắt đèn hộ em nhé.'))
 })

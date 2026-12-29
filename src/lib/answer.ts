@@ -17,6 +17,8 @@ const YES = /^\s*(?:dạ,?\s+)?(?:vâng|vang|có|co|ừ|u)(?:\s+(?:ạ|a))?\s*[,
 
 /** "Bà ơi, …": whoever speaks to someone may call them first. */
 const CALL = /^\s*\p{L}+(?:\s+\p{L}+)?\s+(?:ơi|oi)\s*[,.!]?\s*(?=\S)/iu
+/** "Xin lỗi, …" or "Xin lỗi chị, …" */
+const SORRY = /^\s*xin (?:lỗi|loi)(?:\s+\p{L}+)?(?:\s+(?:ạ|a))?\s*[,.!]\s*(?=\S)/iu
 /** "… thôi bác ạ": the person may be named once more before the "ạ". */
 const NAMED = /\s+(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị)(?=\s+ạ\s*[.!?]*\s*$)/iu
 
@@ -24,7 +26,7 @@ const NAMED = /\s+(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị)(?=\s+
 export function judge(input: string, accepted: string[]): Verdict {
   const verdict = compare(input, accepted)
   if (verdict !== 'wrong') return verdict
-  for (const extra of [YES, CALL, NAMED]) {
+  for (const extra of [YES, CALL, SORRY, NAMED]) {
     if (!extra.test(input)) continue
     const without = compare(input.replace(extra, ''), accepted)
     if (without !== 'wrong') return without
@@ -70,6 +72,9 @@ const SAME: [string, string][] = [
   ['phòng tắm', 'nhà tắm'],
   ['thanh toán', 'tính tiền'],
   ['a lô', 'alô'],
+  ['chụp hình', 'chụp ảnh'],
+  ['hình', 'ảnh'],
+  ['đá banh', 'đá bóng'],
   ['hằng ngày', 'mỗi ngày'],
   ['hàng ngày', 'mỗi ngày'],
 ]
