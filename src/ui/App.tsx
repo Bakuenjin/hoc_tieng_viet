@@ -1,31 +1,32 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
-import { CHAPTERS, roundById, ROUNDS, WORDS } from '../content/index'
+import { CHAPTERS, roundById, WORDS } from '../content/index'
+import type { Round } from '../content/types'
 import { stop } from '../lib/audio'
-import { recommend } from '../lib/recommend'
+import { grammarOpen, textOpen, wordsOpen } from '../lib/path'
+import { topic, type Drill } from '../lib/progress'
 import { drillsOf } from '../lib/session'
-import { secureIn, type Drill } from '../lib/progress'
 import { current, useCanSave, useProgress, useReady } from '../lib/store'
 import { FamilyPage } from './Family'
 import { FixesPage } from './Fixes'
-import { GrammarIndex, TopicPage } from './Grammar'
+import { TopicPage } from './Grammar'
 import { Button, Icon, Label, Message, Title, type IconName } from './kit'
+import { Learn, StepPage } from './Learn'
+import { LookUp, MyGrammar, MyTexts, MyWords } from './LookUp'
+import { Practise } from './Practise'
 import { ProofPage } from './Proof'
-import { ReadingIndex, TextPage } from './Reading'
-import { FixRun, GrammarRun, RefreshRun, TestRun, ToneRun, WordRun } from './run/runs'
+import { TextPage } from './Reading'
+import { FixRun, GrammarRun, MixedRun, RefreshRun, TestRun, ToneRun, WordRun } from './run/runs'
 import { StoryRun } from './run/story'
 import { SettingsPage } from './Settings'
-import { Today } from './Today'
 import { PairsPage, TonesPage } from './Tones'
-import { PackPage, WordPage, WordsIndex } from './Words'
+import { PackPage, WordPage } from './Words'
 
-type Tab = 'today' | 'words' | 'grammar' | 'tones' | 'reading'
+type Tab = 'learn' | 'practise' | 'look'
 
-const TABS: { id: Tab; label: string; color?: string }[] = [
-  { id: 'today', label: 'Today' },
-  { id: 'words', label: 'Words', color: 'm-yellow' },
-  { id: 'grammar', label: 'Grammar', color: 'm-pink' },
-  { id: 'tones', label: 'Tones', color: 'm-blue' },
-  { id: 'reading', label: 'Reading', color: 'm-green' },
+const TABS: { id: Tab; label: string; href: string; icon: IconName; color: string }[] = [
+  { id: 'learn', label: 'Learn', href: '#/', icon: 'today', color: 'm-yellow' },
+  { id: 'practise', label: 'Practise', href: '#/practise', icon: 'repeat', color: 'm-blue' },
+  { id: 'look', label: 'Look up', href: '#/look', icon: 'search', color: 'm-green' },
 ]
 
 const subscribe = (l: () => void) => {
@@ -44,11 +45,9 @@ interface View {
 }
 
 const INDEX: Record<Tab, () => ReactNode> = {
-  today: () => <Today />,
-  words: () => <WordsIndex />,
-  grammar: () => <GrammarIndex />,
-  tones: () => <TonesPage />,
-  reading: () => <ReadingIndex />,
+  learn: () => <Learn />,
+  practise: () => <Practise />,
+  look: () => <LookUp />,
 }
 
 /** What lies open for an address. */
@@ -56,65 +55,61 @@ function view(hash: string): View {
   const path = hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
   const [a, b, c, d] = path
   const page = (tab: Tab, right: ReactNode): View => ({ tab, left: INDEX[tab](), right, main: 'right' })
+  const overview = (tab: Tab, right: ReactNode): View => ({ tab, left: INDEX[tab](), right, main: 'left' })
   const p = current()
+  const chapterOf = (id?: string) => CHAPTERS.find((x) => x.id === id)
+  /** A lesson belongs to the path until it is done, then to the things to look up. */
+  const home = (r: Round): Tab => (topic(p, r.id).passed ? 'look' : 'learn')
 
-  if (a === 'words') {
-    const round = roundById(b)
-    if (round) return page('words', <PackPage round={round} />)
-    const open = ROUNDS.find((r) => secureIn(p, r) < r.words.length) ?? ROUNDS[0]
-    return { tab: 'words', left: <WordsIndex />, right: <PackPage round={open} />, main: 'left' }
-  }
-  if (a === 'word' && WORDS.has(b)) return page('words', <WordPage word={WORDS.get(b)!} />)
-  if (a === 'family') return page('words', <FamilyPage />)
-  if (a === 'grammar') {
-    const round = roundById(b)
-    if (round) return page('grammar', <TopicPage round={round} />)
-    const tip = roundById(recommend(p, new Date()).page.split('/')[2] ?? '') ?? ROUNDS[0]
-    return { tab: 'grammar', left: <GrammarIndex />, right: <TopicPage round={tip} />, main: 'left' }
-  }
-  if (a === 'tones') return b === 'pairs' ? page('tones', <PairsPage />) : { tab: 'tones', left: <TonesPage />, right: <PairsPage />, main: 'left' }
-  if (a === 'reading') {
-    const chapter = CHAPTERS.find((x) => x.id === b)
-    return chapter ? page('reading', <TextPage chapter={chapter} />) : { tab: 'reading', left: <ReadingIndex />, right: <TextPage chapter={CHAPTERS[0]} />, main: 'left' }
-  }
-  if (a === 'fixes') return page('today', <FixesPage />)
-  if (a === 'settings') return page('today', <SettingsPage />)
-  if (a === 'proof') return page('today', <ProofPage />)
+  if (!a) return overview('learn', <StepPage />)
+  if (a === 'practise') return overview('practise', <FixesPage />)
+  if (a === 'look') return b === 'words' ? page('look', <MyWords />) : b === 'grammar' ? page('look', <MyGrammar />) : b === 'texts' ? page('look', <MyTexts />) : overview('look', <MyWords />)
+  if (a === 'chapter' && chapterOf(b)) return { tab: 'learn', left: <Learn chapter={chapterOf(b)} />, right: <StepPage />, main: 'left' }
+
+  const round = roundById(a === 'run' ? c : b)
+  const chapter = chapterOf(a === 'run' ? c : b)
+  if (a === 'words' && round) return page(home(round), wordsOpen(p, round) ? <PackPage round={round} /> : <Shut />)
+  if (a === 'grammar' && round) return page(home(round), grammarOpen(p, round) ? <TopicPage round={round} /> : <Shut />)
+  if (a === 'reading' && chapter) return page(p.stories[chapter.id]?.questions ? 'look' : 'learn', textOpen(p, chapter) ? <TextPage chapter={chapter} /> : <Shut />)
+  if (a === 'tones') return page(p.heard ? 'look' : 'learn', b === 'pairs' ? <PairsPage /> : <TonesPage />)
+  if (a === 'word' && WORDS.has(b)) return page('look', <WordPage word={WORDS.get(b)!} />)
+  if (a === 'family') return page('look', <FamilyPage />)
+  if (a === 'fixes') return page('practise', <FixesPage />)
+  if (a === 'settings') return page('look', <SettingsPage />)
+  if (a === 'proof') return page('look', <ProofPage />)
 
   if (a === 'run') {
     const run = (tab: Tab, right: ReactNode): View => ({ ...page(tab, right), run: true })
-    const round = roundById(c)
-    const chapter = CHAPTERS.find((x) => x.id === c)
-    if (b === 'words' && round) return run('words', <WordRun round={round} />)
-    if (b === 'refresh') return run('words', <RefreshRun />)
-    if (b === 'grammar' && round && (d === 'mix' || drillsOf(round).includes(d as Drill))) return run('grammar', <GrammarRun round={round} kind={d as Drill | 'mix'} />)
-    if (b === 'fix') return run(c?.startsWith('tone:') ? 'tones' : 'grammar', <FixRun only={c} />)
-    if (b === 'tones') return run('tones', <ToneRun set={c === 'mix' ? null : Number(c)} />)
-    if (b === 'test' && chapter) return run('grammar', <TestRun chapter={chapter} />)
-    if (b === 'story' && chapter) return run('reading', <StoryRun chapter={chapter} part={d} />)
+    if (b === 'words' && round) return wordsOpen(p, round) ? run(home(round), <WordRun round={round} />) : page('learn', <Shut />)
+    if (b === 'grammar' && round && (d === 'mix' || drillsOf(round).includes(d as Drill))) return grammarOpen(p, round) ? run(home(round), <GrammarRun round={round} kind={d as Drill | 'mix'} />) : page('learn', <Shut />)
+    if (b === 'refresh') return run('practise', <RefreshRun />)
+    if (b === 'mixed') return run('practise', <MixedRun />)
+    if (b === 'fix') return run('practise', <FixRun only={c} />)
+    if (b === 'tones') return run('practise', <ToneRun set={c === 'mix' ? null : Number(c)} />)
+    if (b === 'test' && chapter) return run('learn', <TestRun chapter={chapter} />)
+    if (b === 'story' && chapter) return run('learn', <StoryRun chapter={chapter} part={d} />)
   }
-  if (a) return page('today', <Lost />)
-  return { tab: 'today', left: <Today />, right: <Suggested />, main: 'left' }
+  return page('learn', <Lost />)
 }
 
-/** On a computer, the suggested page already lies open on the right. */
-function Suggested() {
-  const p = useProgress()
-  const [, a, b] = recommend(p, new Date()).page.split('/')
-  const round = roundById(b)
-  if (a === 'words' && round) return <PackPage round={round} />
-  if (a === 'grammar' && round) return <TopicPage round={round} />
-  if (a === 'reading') return <TextPage chapter={CHAPTERS.find((c) => c.id === b) ?? CHAPTERS[0]} />
-  if (a === 'tones') return <PairsPage />
-  return <PackPage round={ROUNDS.find((r) => secureIn(p, r) < r.words.length) ?? ROUNDS[0]} />
-}
+/** Reached by an address, not by the path. */
+const Shut = () => (
+  <>
+    <Title sub="This comes later on your path.">Not open yet</Title>
+    <div className="g1">
+      <Button href="#/" w={8}>
+        To your path
+      </Button>
+    </div>
+  </>
+)
 
 const Lost = () => (
   <>
     <Title sub="Nothing is written here.">Empty page</Title>
     <div className="g1">
-      <Button href="#/" w={7}>
-        To Today
+      <Button href="#/" w={8}>
+        To your path
       </Button>
     </div>
   </>
@@ -143,10 +138,6 @@ export function App() {
 
   if (!ready) return null
   const v = view(hash)
-  const more: { href: string; icon: IconName; label: string }[] = [
-    { href: '#/fixes', icon: 'fix', label: 'Corrections' },
-    { href: '#/settings', icon: 'settings', label: 'Settings' },
-  ]
   return (
     <div className="app">
       <nav className="tabs" aria-label="Main">
@@ -154,18 +145,16 @@ export function App() {
           <Label />
         </a>
         {TABS.map((t) => (
-          <a key={t.id} className={t.color} href={t.id === 'today' ? '#/' : `#/${t.id}`} aria-current={t.id === v.tab ? 'page' : undefined}>
-            <Icon name={t.id} />
+          <a key={t.id} className={t.color} href={t.href} aria-current={t.id === v.tab ? 'page' : undefined}>
+            <Icon name={t.icon} />
             {t.label}
           </a>
         ))}
         <span className="more">
-          {more.map((m) => (
-            <a key={m.href} href={m.href}>
-              <Icon name={m.icon} />
-              {m.label}
-            </a>
-          ))}
+          <a href="#/settings">
+            <Icon name="settings" />
+            Settings
+          </a>
         </span>
       </nav>
       <div className="pages">

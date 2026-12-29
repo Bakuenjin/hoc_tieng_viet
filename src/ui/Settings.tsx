@@ -40,7 +40,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <Back href="#/">Today</Back>
+      <Back href="#/look">Look up</Back>
       <Title>Settings</Title>
       {message && <Message>{message}</Message>}
       <Section title="Speech">

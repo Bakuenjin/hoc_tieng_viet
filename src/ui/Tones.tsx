@@ -4,7 +4,7 @@ import type { Voice } from '../content/types'
 import { play } from '../lib/audio'
 import { TONE_SETS } from '../lib/session'
 import { TONE_WORD } from '../lib/spots'
-import { useProgress } from '../lib/store'
+import { update, useProgress } from '../lib/store'
 import { TONES, toneOf, type Tone } from '../lib/vi'
 import { Back, Button, Section, Staff, Tap, Title } from './kit'
 
@@ -19,9 +19,11 @@ export const TONE_HOW: Record<Tone, string> = {
 
 export function TonesPage() {
   const [next, setNext] = useState<Voice>('m')
+  const { heard } = useProgress()
   return (
     <>
-      <Title sub="The tone is part of the word.">Six tones</Title>
+      <Back href={heard ? '#/look' : '#/'}>{heard ? 'Look up' : 'Your path'}</Back>
+      <Title sub={heard ? 'The tone is part of the word.' : 'The tone is part of the word. Tap each one and just listen.'}>Six tones</Title>
       <ul>
         {toneExamples.map((w) => {
           const t = toneOf(w)
@@ -49,16 +51,30 @@ export function TonesPage() {
           )
         })}
       </ul>
-      <Section title="Train your ears">
-        <div className="pair g1">
-          <Button href="#/run/tones/mix" icon="listen" w={9}>
-            Listen to 12 words
-          </Button>
-          <Button href="#/tones/pairs" kind="second" w={3}>
-            Pairs
+      {heard ? (
+        <Section title="Train your ears">
+          <div className="pair g1">
+            <Button href="#/run/tones/mix" icon="listen" w={9}>
+              Listen to 12 words
+            </Button>
+            <Button href="#/tones/pairs" kind="second" w={3}>
+              Pairs
+            </Button>
+          </div>
+        </Section>
+      ) : (
+        <div className="g2">
+          <Button
+            icon="right"
+            onClick={() => {
+              update((q) => ({ ...q, heard: true }))
+              location.hash = '#/'
+            }}
+          >
+            I heard all six
           </Button>
         </div>
-      </Section>
+      )}
       <Section title="Letters that may surprise you">
         <dl className="letters">
           {[

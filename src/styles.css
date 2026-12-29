@@ -125,8 +125,8 @@ input { font: inherit; color: inherit; }
 .ruled::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 2px; background: var(--ink); transform-origin: left; }
 .row { position: relative; height: calc(2 * var(--k)); margin-top: var(--k); }
 .dense .row, .row.dense { margin-top: 0; }
-.row > a { display: grid; grid-template-columns: 1fr var(--k); align-items: start; height: 100%; color: var(--text); }
-.row > a.withlead { grid-template-columns: calc(3 * var(--k)) 1fr var(--k); }
+.row > a { display: grid; grid-template-columns: minmax(0, 1fr) var(--k); align-items: start; height: 100%; color: var(--text); }
+.row > a.withlead { grid-template-columns: calc(3 * var(--k)) minmax(0, 1fr) var(--k); }
 .row > a > .icon { stroke: var(--ink); }
 .row .small, .row .head { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .patch { display: grid; place-items: center; width: calc(2 * var(--k)); height: calc(2 * var(--k)); background: var(--m); color: var(--ink-on-marker); clip-path: polygon(1% 4%, 30% 0, 68% 5%, 99% 1%, 100% 50%, 97% 99%, 60% 95%, 25% 99%, 1% 96%, 3% 50%); }
@@ -359,3 +359,20 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 .score::after { content: ''; position: absolute; left: 0; top: 100%; width: calc(9 * var(--k)); height: 6px; border: solid var(--ink); border-width: 2px 0; }
 .result { display: grid; grid-template-columns: 1fr var(--k); gap: var(--k); min-height: calc(2 * var(--k)); }
 .line-text { font: 400 1.125rem/var(--k) var(--print); position: relative; top: 0.078rem; }
+
+/* ---- The path: boxes on a line. Coloured in is done, outlined is now, dashed comes later. */
+.step { position: relative; padding-bottom: var(--k); }
+.step.now { padding-bottom: calc(2 * var(--k)); }
+.step:last-child { padding-bottom: 0; }
+.step::before { content: ''; position: absolute; left: calc(var(--k) - 1px); top: calc(2 * var(--k)); bottom: 0; border-left: 2px dashed var(--staff); }
+.step.done::before { border-left: 2px solid var(--ink); }
+.step:last-child::before { display: none; }
+.stephead { display: grid; grid-template-columns: calc(3 * var(--k)) minmax(0, 1fr) auto; align-items: start; width: 100%; height: calc(2 * var(--k)); color: var(--text); }
+.stephead > .icon { stroke: var(--ink); }
+.stephead .small { white-space: nowrap; }
+.step.later .head { font-weight: 500; color: var(--pencil); }
+.stepbody { margin-left: calc(3 * var(--k)); }
+.linkrow.shut { color: var(--pencil); }
+.linkrow.shut::after { display: none; }
+.lesson { display: flex; gap: var(--k); margin-top: var(--k); }
+.step .notepad { scroll-margin-bottom: calc(var(--nav) + var(--k)); }

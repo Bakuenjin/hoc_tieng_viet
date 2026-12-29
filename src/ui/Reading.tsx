@@ -1,30 +1,15 @@
 import { useMemo, useState } from 'react'
-import { CHAPTERS, WORDS } from '../content/index'
+import { WORDS } from '../content/index'
 import type { Chapter, Word } from '../content/types'
-import { readable, type StoryPart } from '../lib/progress'
+import type { StoryPart } from '../lib/progress'
 import { useProgress } from '../lib/store'
-import { Back, Button, Check, Icon, LinkRow, Listen, Note, Rich, Row, Section, Tap, Title, wordsOf } from './kit'
+import { Back, Button, Check, Icon, Listen, Note, Rich, Section, Tap, Title, wordsOf } from './kit'
 import { linesOf, usePlayAll } from './run/story'
 
-const percent = (x: number) => `${Math.round(x * 100)} %`
-
-export function ReadingIndex() {
-  const p = useProgress()
-  return (
-    <>
-      <Title sub="Short conversations, made of the words you learn here.">Reading</Title>
-      <ul>
-        {CHAPTERS.map((c) => (
-          <Row key={c.id} href={`#/reading/${c.id}`} name={c.story.title} state={`You know ${percent(readable(p, c))} of the words`} sign={p.stories[c.id]?.questions || undefined} />
-        ))}
-      </ul>
-    </>
-  )
-}
-
+/** Extras once the text is understood. */
 const PARTS: { id: StoryPart; name: (c: Chapter) => string }[] = [
   { id: 'listen', name: () => 'Listen without the text' },
-  { id: 'questions', name: (c) => `Answer ${c.story.questions.length} questions` },
+  { id: 'questions', name: (c) => `The ${c.story.questions.length} questions again` },
   { id: 'aloud', name: (c) => `Read aloud as ${c.story.part}` },
   { id: 'swap', name: () => 'Change the story' },
 ]
@@ -37,12 +22,25 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
   const [english, setEnglish] = useState(false)
   const [open, setOpen] = useState<{ line: number; at: number; word: Word } | null>(null)
   const find = (t: string) => WORDS.get(t) ?? story.gloss.find((g) => g.vi === t)
-  const share = readable(p, chapter)
   const done = p.stories[chapter.id] ?? {}
   let n = -1
+  const back = <Back href={done.questions ? '#/look/texts' : '#/'}>{done.questions ? 'My texts' : 'Your path'}</Back>
+  if (!done.listen && !done.questions)
+    return (
+      <>
+        {back}
+        <Title sub={story.intro}>{story.title}</Title>
+        <p className="text g1">First you only listen. The text comes right after.</p>
+        <div className="g1">
+          <Button href={`#/run/story/${chapter.id}/listen`} icon="listen">
+            Listen
+          </Button>
+        </div>
+      </>
+    )
   return (
     <>
-      <Back href="#/reading">Reading</Back>
+      {back}
       <div className="between">
         <h1 className="title">{story.title}</h1>
         <span className="g1">
@@ -50,7 +48,7 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
         </span>
       </div>
       <p className="text g1">{story.intro}</p>
-      <p className="text g1">{share < 0.6 ? `You know ${percent(share)} of the words, so this one is hard. Tap any word.` : 'Tap a word to look it up.'}</p>
+      <p className="text g1">Tap a word to look it up.</p>
       <div className="g1">
         <Check on={english} onClick={() => setEnglish(!english)}>
           English
@@ -108,18 +106,24 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
           })}
         </div>
       ))}
-      <Section title="Exercises" sub="Any order, as often as you like">
-        <ul>
-          {PARTS.map((x) => (
-            <li key={x.id} className="drill">
-              <a href={`#/run/story/${chapter.id}/${x.id}`}>
-                <span className="text">{x.name(chapter)}</span>
-                {done[x.id] && <Icon name="right" />}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {done.questions ? (
+        <Section title="More with this text" sub="Any order, as often as you like">
+          <ul>
+            {PARTS.map((x) => (
+              <li key={x.id} className="drill">
+                <a href={`#/run/story/${chapter.id}/${x.id}`}>
+                  <span className="text">{x.name(chapter)}</span>
+                  {done[x.id] && <Icon name="right" />}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : (
+        <div className="g2">
+          <Button href={`#/run/story/${chapter.id}/questions`}>Answer {story.questions.length} questions</Button>
+        </div>
+      )}
       {story.tip && (
         <Note turn={-1.2}>
           <b className="strong">{story.tip.title}</b>
@@ -128,16 +132,6 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
           ))}
         </Note>
       )}
-      {share < 0.95 && (
-        <div className="g1">
-          <LinkRow icon="words" href="#/words">
-            Learn more of its words
-          </LinkRow>
-        </div>
-      )}
-      <div className="g1">
-        <Button href={`#/run/story/${chapter.id}/questions`}>Answer the questions</Button>
-      </div>
     </>
   )
 }

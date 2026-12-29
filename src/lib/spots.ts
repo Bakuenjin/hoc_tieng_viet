@@ -133,3 +133,11 @@ export function explainSpot(key: string, s: Spot): string {
 
 export const tonesOf = (key: string): Tone[] => key.split(':')[1].split('|') as Tone[]
 export { toneOf }
+
+/** A short name for a weak spot, like "huyền or sắc". */
+export function spotTitle(key: string, s: Spot): string {
+  if (key.startsWith('tone:')) return tonesOf(key).map((t) => TONE_WORD[t]).join(' or ')
+  if (key.startsWith('order:')) return 'Word order'
+  if (key.startsWith('polite:')) return 'The polite ạ'
+  return `${s.bad} or ${s.good}`
+}

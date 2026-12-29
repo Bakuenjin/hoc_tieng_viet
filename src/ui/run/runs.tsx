@@ -1,45 +1,41 @@
 // What a practice consists of, and what stands at its end.
 import { useMemo, useState, type ReactNode } from 'react'
-import { ROUNDS } from '../../content/index'
 import type { Chapter, Round } from '../../content/types'
-import { dueWords, finishTest, isSecure, mood, passTopic, RULES, secureIn, topic, weakestWords, type Drill } from '../../lib/progress'
-import { recommend } from '../../lib/recommend'
-import { drillSession, DRILL_NAMES, mixSession, refreshSentences, setsForTones, spotSession, testSession, TONE_SETS, toneQuestions, wordQueue, type Exercise, type WordCard } from '../../lib/session'
+import { dueWords, finishDrill, finishTest, isSecure, RULES, topic, weakestWords, type Drill } from '../../lib/progress'
+import { finishedRounds, learned, lesson } from '../../lib/path'
+import { drillSession, DRILL_NAMES, drillsOf, mixSession, refreshSentences, reviewSession, setsForTones, spotSession, testSession, TONE_SETS, toneQuestions, wordQueue, type Exercise, type WordCard } from '../../lib/session'
 import { openSpots } from '../../lib/spots'
 import { current, update, useProgress } from '../../lib/store'
-import { Button, Check, LinkRow, Listen, Sign } from '../kit'
+import { Button, Check, Listen, Sign } from '../kit'
 import { WordCards } from './cards'
 import { Exercises } from './exercises'
 import { Frame, useEnter } from './frame'
 import { ToneQuiz } from './tones'
 
+const PATH = { label: 'Back to your path', href: '#/' }
+const PRACTISE = { label: 'Back to Practise', href: '#/practise' }
+
 const go = (hash: string) => {
   location.hash = hash
 }
 
-/** The end of every practice: a number, what it means, the sentences, and where to go. */
-function Result({ kicker, score, text, list, right, close, again, back, children }: { kicker: string; score: string; text: string; list?: Exercise[]; right?: boolean[]; close: string; again?: () => void; back: string; children?: ReactNode }) {
-  const tip = recommend(useProgress(), new Date())
-  useEnter(() => go(close))
+/** The end of every practice: a number, what it means, one way on, and the sentences. */
+function Result({ kicker, score, text, list, right, close, next, again, children }: { kicker: string; score: string; text: string; list?: Exercise[]; right?: boolean[]; close: string; next: { label: string; href: string }; again?: () => void; children?: ReactNode }) {
+  useEnter(() => go(next.href))
   return (
     <Frame
       close={close}
       foot={
-        <>
-          <LinkRow icon="next" href={tip.go}>
-            Next: {tip.title}
-          </LinkRow>
-          <div className="pair g1">
-            <Button href={close} w={again ? 8 : undefined}>
-              {back}
+        <div className="pair">
+          <Button href={next.href} w={again ? 8 : undefined}>
+            {next.label}
+          </Button>
+          {again && (
+            <Button kind="second" w={4} onClick={again}>
+              Again
             </Button>
-            {again && (
-              <Button kind="second" w={4} onClick={again}>
-                Again
-              </Button>
-            )}
-          </div>
-        </>
+          )}
+        </div>
       }
     >
       <p className="small pencil g1">{kicker}</p>
@@ -88,9 +84,19 @@ export function WordRun({ round }: { round: Round }) {
     // Everything known already: write them all once more.
     return open.length ? open : round.words.map((w): WordCard => ({ vi: w.vi, stage: 'write' }))
   }, [round, n])
-  const close = `#/words/${round.id}`
+  const passed = topic(p, round.id).passed
+  const close = passed ? `#/words/${round.id}` : '#/'
   if (over !== n) return <WordCards key={n} start={start} close={close} onOver={() => setOver(n)} />
-  return <Result kicker={round.title} score={`${secureIn(p, round)} of ${round.words.length}`} text="Each of them recalled twice without help. Tomorrow a short refresh shows which ones stay." close={close} back="Back to the page" again={again} />
+  return (
+    <Result
+      kicker={round.title}
+      score={`${learned(p, round)} of ${round.words.length}`}
+      text={passed ? 'Each of them recalled without help.' : 'Each of them recalled twice without help. Now you can use them in sentences.'}
+      close={close}
+      next={passed ? { label: 'Back to the words', href: close } : { label: 'Now the grammar', href: `#/grammar/${round.id}` }}
+      again={again}
+    />
+  )
 }
 
 const MOST = 25
@@ -104,7 +110,7 @@ export function RefreshRun() {
     return {
       start: words.map((vi): WordCard => ({ vi, stage: 'write' })),
       sentences: refreshSentences(
-        ROUNDS.filter((r) => mood(current(), r.id) === 'works'),
+        finishedRounds(current()),
         3,
       ),
     }
@@ -113,15 +119,15 @@ export function RefreshRun() {
   const at = step.n === n ? step.at : 0
   const to = (i: number) => setStep({ n, at: i })
   const left = dueWords(p, new Date()).length
-  if (at === 0 && start.length) return <WordCards key={n} start={start} close="#/words" onOver={() => to(sentences.length ? 1 : 2)} />
-  if (at === 1) return <Exercises key={n} list={sentences} close="#/words" repeat onOver={() => to(2)} />
+  if (at === 0 && start.length) return <WordCards key={n} start={start} close="#/practise" onOver={() => to(sentences.length ? 1 : 2)} />
+  if (at === 1) return <Exercises key={n} list={sentences} close="#/practise" repeat onOver={() => to(2)} />
   return (
     <Result
       kicker="Refresh"
       score={`${start.length}`}
       text={start.length ? (left ? `words refreshed. ${left} more are waiting.` : 'words refreshed. Nothing else is due today.') : 'No words yet. Learn your first page, then they come back here.'}
-      close="#/words"
-      back="Back to Words"
+      close="#/practise"
+      next={left ? PRACTISE : PATH}
       again={start.length ? again : undefined}
     />
   )
@@ -129,9 +135,11 @@ export function RefreshRun() {
 
 // ---- Grammar
 
+/** One part of a lesson, or a free repetition of it. */
 export function GrammarRun({ round, kind }: { round: Round; kind: Drill | 'mix' }) {
   const { n, again } = useRounds()
-  const [right, setRight] = useState<{ n: number; list: boolean[] } | null>(null)
+  const p = useProgress()
+  const [right, setRight] = useState<{ n: number; list: boolean[]; wasOpen: boolean } | null>(null)
   const list = useMemo(() => {
     const { seen } = topic(current(), round.id)
     return kind === 'mix' ? mixSession(round, seen) : drillSession(round, kind, seen)
@@ -145,24 +153,37 @@ export function GrammarRun({ round, kind }: { round: Round; kind: Drill | 'mix' 
         close={close}
         repeat
         onOver={(r) => {
-          if (kind === 'mix' && r.filter(Boolean).length / r.length >= RULES.topicPass - 1e-9) update((p) => passTopic(p, round.id))
-          setRight({ n, list: r })
+          const wasOpen = !topic(current(), round.id).passed
+          if (kind !== 'mix') update((q) => finishDrill(q, round.id, kind, drillsOf(round)))
+          setRight({ n, list: r, wasOpen })
         }}
       />
     )
   const good = right.list.filter(Boolean).length
+  const { next, done, parts } = lesson(p, round)
+  const over = right.wasOpen && topic(p, round.id).passed
   return (
     <Result
-      kicker={`${round.pattern.title}: ${kind === 'mix' ? 'everything mixed' : DRILL_NAMES[kind]}`}
+      kicker={`${round.pattern.title}: ${kind === 'mix' ? 'everything mixed' : DRILL_NAMES[kind].toLowerCase()}`}
       score={`${good} of ${right.list.length}`}
-      text={good === right.list.length ? 'All right the first time.' : good / right.list.length >= RULES.topicPass - 1e-9 ? 'Right the first time. This works.' : 'Right the first time. Another round brings other sentences.'}
+      text={over ? 'That was the last part. This lesson is done.' : `${good === right.list.length ? 'All right the first time.' : 'Right the first time.'}${right.wasOpen ? ` Part ${done} of ${parts.length} is done.` : ''}`}
       list={list}
       right={right.list}
       close={close}
-      back="Back to the topic"
-      again={again}
+      next={over ? PATH : right.wasOpen && next ? { label: `Next: ${DRILL_NAMES[next].toLowerCase()}`, href: `#/run/grammar/${round.id}/${next}` } : { label: 'Back to the topic', href: close }}
+      again={right.wasOpen ? undefined : again}
     />
   )
+}
+
+/** Sentences from everything that is finished. */
+export function MixedRun() {
+  const { n, again } = useRounds()
+  const [right, setRight] = useState<{ n: number; list: boolean[] } | null>(null)
+  const list = useMemo(() => reviewSession(finishedRounds(current()), (id) => topic(current(), id).seen), [n])
+  if (list.length && right?.n !== n) return <Exercises key={n} list={list} close="#/practise" repeat onOver={(r) => setRight({ n, list: r })} />
+  const good = right?.list.filter(Boolean).length ?? 0
+  return <Result kicker="Mixed sentences" score={`${good} of ${list.length}`} text={list.length ? 'Right the first time.' : 'Finish your first lesson, then sentences from it show up here.'} list={list} right={right?.list} close="#/practise" next={list.length ? PRACTISE : PATH} again={list.length ? again : undefined} />
 }
 
 export function TestRun({ chapter }: { chapter: Chapter }) {
@@ -175,7 +196,7 @@ export function TestRun({ chapter }: { chapter: Chapter }) {
       <Exercises
         key={n}
         list={list}
-        close="#/grammar"
+        close="#/"
         repeat={false}
         count={false}
         onOver={(r) => {
@@ -190,11 +211,11 @@ export function TestRun({ chapter }: { chapter: Chapter }) {
     <Result
       kicker={`Test: ${chapter.title}`}
       score={`${good} of ${right.list.length}`}
-      text={passed ? 'It works in sentences you had never seen.' : `${RULES.testPass} are a pass. The next try brings other sentences.`}
+      text={passed ? 'It works in sentences you had never seen. This chapter is done.' : `${RULES.testPass} are a pass. The next try brings other sentences.`}
       list={list}
       right={right.list}
-      close="#/grammar"
-      back="Back to Grammar"
+      close="#/"
+      next={passed ? PATH : { label: 'Practise first', href: '#/practise' }}
       again={again}
     >
       {passed && (
@@ -227,7 +248,7 @@ export function FixRun({ only }: { only: string }) {
   const [step, setStep] = useState({ n: 0, at: 0, right: 0 })
   const now = step.n === n ? step : { n, at: 0, right: 0 }
   const total = plan.sentences.length + plan.tones.length
-  const close = '#/fixes'
+  const close = '#/practise'
   if (now.at === 0 && plan.sentences.length) return <Exercises key={n} list={plan.sentences} close={close} repeat onOver={(r) => setStep({ n, at: plan.tones.length ? 1 : 2, right: r.filter(Boolean).length })} />
   if (now.at < 2 && plan.tones.length) return <ToneQuiz key={n} list={plan.tones} close={close} onOver={(r) => setStep({ n, at: 2, right: now.right + r })} />
   const left = openSpots(p).length
@@ -237,7 +258,7 @@ export function FixRun({ only }: { only: string }) {
       score={total ? `${now.right} of ${total}` : '0'}
       text={total ? (left ? `Right the first time. ${left} ${left === 1 ? 'line is' : 'lines are'} still open. Three good days clear a line.` : 'Right the first time. No open lines left.') : 'This line is gone already.'}
       close={close}
-      back="To the corrections"
+      next={PRACTISE}
       again={total ? again : undefined}
     />
   )
@@ -248,8 +269,8 @@ export function ToneRun({ set }: { set: number | null }) {
   const chosen = set === null ? undefined : TONE_SETS[set]
   const list = useMemo(() => (chosen ? toneQuestions([chosen], 6) : toneQuestions(TONE_SETS, 12)), [chosen, n])
   const [right, setRight] = useState<{ n: number; good: number } | null>(null)
-  const close = chosen ? '#/tones/pairs' : '#/tones'
+  const close = chosen ? '#/tones/pairs' : '#/practise'
   if (right?.n !== n) return <ToneQuiz key={n} list={list} close={close} onOver={(good) => setRight({ n, good })} />
-  return <Result kicker={chosen ? chosen.map((w) => w.vi).join(' ') : 'All tones'} score={`${right.good} of ${list.length}`} text="There is no pass mark here. Ears need time, so come back whenever you like." close={close} back="Back to Tones" again={again} />
+  return <Result kicker={chosen ? chosen.map((w) => w.vi).join(' ') : 'All tones'} score={`${right.good} of ${list.length}`} text="There is no pass mark here. Ears need time, so come back whenever you like." close={close} next={chosen ? { label: 'Back to the pairs', href: close } : PRACTISE} again={again} />
 }
 

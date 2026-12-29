@@ -5,7 +5,7 @@ import type { Chapter, Line } from '../../content/types'
 import { play, preload, stop } from '../../lib/audio'
 import { finishPart } from '../../lib/progress'
 import { swapSession } from '../../lib/session'
-import { update } from '../../lib/store'
+import { current, update } from '../../lib/store'
 import { useCols } from '../fit'
 import { Boxes, Button, Listen, Message, Note, Rich, Tap, TextLink, Title } from '../kit'
 import { useRecorder } from '../recorder'
@@ -43,8 +43,10 @@ export function usePlayAll(lines: Line[]) {
 export function StoryRun({ chapter, part }: { chapter: Chapter; part?: string }) {
   const close = `#/reading/${chapter.id}`
   const over = (name: 'listen' | 'questions' | 'aloud' | 'swap') => () => {
+    // With the questions, the text is done. The path shows what comes next.
+    const onward = name === 'questions' && !current().stories[chapter.id]?.questions
     update((p) => finishPart(p, chapter.id, name))
-    location.hash = close
+    location.hash = onward ? '#/' : close
   }
   if (part === 'questions') return <Questions chapter={chapter} close={close} onOver={over('questions')} />
   if (part === 'aloud') return <Aloud chapter={chapter} close={close} onOver={over('aloud')} />

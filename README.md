@@ -13,15 +13,15 @@ npm run dev
 
 ## How learning works
 
-Words, grammar, tones and texts are always open, in any order and as often as you like. The start page suggests one thing and says why.
+A chapter is a path: tones, lessons, a text, a test. Exactly one step is open at a time, and pressing the big button leads through the whole course.
 
+- **A lesson** starts with its words. Once all of them are known, its grammar opens and runs in short parts, one after the other.
 - **A word is known** after two recalls in a row without help. It then comes back for a check on later days (FSRS).
-- **A topic works** when 8 of 10 mixed sentences are right the first time.
+- **Only what lies ahead is locked.** Finished things can be repeated any time, under "Practise" and "Look up".
 - **Mistakes that repeat** become a line in "Corrections" with their own practice. Three good days clear a line.
-- **The only limit:** new word pages pause while 15 known words have never been used in a right sentence.
-- **Each chapter has a test** with sentences nobody has seen before. 6 of 7 is a pass, and its topics count as working.
+- **Each chapter has a test** with sentences nobody has seen before. 6 of 7 is a pass. Passing it first skips the chapter.
 
-All values are in `RULES` in `src/lib/progress.ts` and `SPOT_RULES` in `src/lib/spots.ts`.
+The path is in `src/lib/path.ts`, all values are in `RULES` in `src/lib/progress.ts` and `SPOT_RULES` in `src/lib/spots.ts`.
 
 ## Where things are
 

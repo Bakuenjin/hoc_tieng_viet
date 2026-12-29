@@ -1,43 +1,18 @@
-import { CHAPTERS, ROUNDS } from '../content/index'
 import type { Round } from '../content/types'
-import { mood, RULES, topic, wordsForTopic } from '../lib/progress'
-import { DRILL_NAMES, drillsOf } from '../lib/session'
+import { lesson } from '../lib/path'
+import { topic } from '../lib/progress'
+import { DRILL_NAMES } from '../lib/session'
 import { useProgress } from '../lib/store'
-import { Back, Button, HandBox, LinkRow, Listen, Marks, Note, Rich, Row, Section, Title } from './kit'
-
-const MOOD = { new: 'New', started: 'Started', works: 'Works', shaky: 'Needs care' } as const
-
-export function GrammarIndex() {
-  const p = useProgress()
-  return (
-    <>
-      <Title sub="Open whatever you like.">Grammar</Title>
-      <ul>
-        {ROUNDS.map((r) => {
-          const m = mood(p, r.id)
-          return <Row key={r.id} href={`#/grammar/${r.id}`} name={r.pattern.title} state={MOOD[m]} sign={m === 'works' ? true : m === 'shaky' ? false : undefined} />
-        })}
-      </ul>
-      <Section title="Test yourself" sub={`${RULES.testSize} sentences you have never seen. A pass counts as known.`}>
-        <ul>
-          {CHAPTERS.map((c) => {
-            const t = p.tests[c.id]
-            return <Row key={c.id} href={`#/run/test/${c.id}`} name={c.title} state={t ? `Best: ${t.best} of ${RULES.testSize}` : 'Not tried yet'} sign={t?.passed || undefined} />
-          })}
-        </ul>
-      </Section>
-    </>
-  )
-}
+import { Back, Boxes, Button, HandBox, Listen, Marks, Note, Rich, Section, Title } from './kit'
 
 export function TopicPage({ round }: { round: Round }) {
   const p = useProgress()
   const { pattern, note } = round
   const state = topic(p, round.id)
-  const words = wordsForTopic(p, round)
+  const { parts, done, next } = lesson(p, round)
   return (
     <>
-      <Back href="#/grammar">Grammar</Back>
+      <Back href={state.passed ? '#/look/grammar' : '#/'}>{state.passed ? 'My grammar' : 'Your path'}</Back>
       <Title
         sub={
           <Rich>{pattern.lead}</Rich>
@@ -57,33 +32,40 @@ export function TopicPage({ round }: { round: Round }) {
           </div>
         ))}
       </div>
-      {words.known / words.all < 0.6 && (
-        <div className="g1">
-          <p className="text">
-            {words.missing.length} of its {words.all} words are new to you.
+      {next && !state.passed ? (
+        <Section title="Your lesson">
+          <p className="lesson">
+            <Boxes n={parts.length} done={done} label={`${done} of ${parts.length} parts done`} />
+            <span className="text pencil">
+              {done} of {parts.length} parts
+            </span>
           </p>
-          <LinkRow icon="words" href={`#/words/${round.id}`}>
-            Learn them first
-          </LinkRow>
-        </div>
+          <p className="text strong g1">
+            {done ? 'Next' : 'First'}: {DRILL_NAMES[next].toLowerCase()}
+          </p>
+          <div className="g1">
+            <Button href={`#/run/grammar/${round.id}/${next}`}>{done ? 'Continue' : 'Start'}</Button>
+          </div>
+        </Section>
+      ) : (
+        <Section title="Practise again" sub="Any order, as often as you like">
+          <ul>
+            {parts.map((d) => (
+              <li key={d} className="drill">
+                <a href={`#/run/grammar/${round.id}/${d}`}>
+                  <span className="text">{DRILL_NAMES[d]}</span>
+                  <Marks results={state.drills[d] ?? []} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="g1">
+            <Button href={`#/run/grammar/${round.id}/mix`} icon="mix">
+              Mix them all
+            </Button>
+          </div>
+        </Section>
       )}
-      <Section title="Exercises" sub="Any order, as often as you like">
-        <ul>
-          {drillsOf(round).map((d) => (
-            <li key={d} className="drill">
-              <a href={`#/run/grammar/${round.id}/${d}`}>
-                <span className="text">{DRILL_NAMES[d]}</span>
-                <Marks results={state.drills[d] ?? []} />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="g1">
-          <Button href={`#/run/grammar/${round.id}/mix`} icon="mix">
-            Mix them all
-          </Button>
-        </div>
-      </Section>
       <Note>
         <b className="strong">Remember</b>
         <Rich>{pattern.remember}</Rich>

@@ -112,6 +112,9 @@ export function mixSession(r: Round, seen: string[], rng: Rng = Math.random): Ex
   return warm
 }
 
+/** Ten exercises from everything that is finished. */
+export const reviewSession = (rounds: Round[], seen: (id: string) => string[], rng: Rng = Math.random): Exercise[] => shuffle(rounds.flatMap((r) => mixSession(r, seen(r.id), rng)), rng).slice(0, MIX_SIZE)
+
 /** Five sentences around one weak spot. */
 export function spotSession(key: string, spot: Spot, rng: Rng = Math.random): Exercise[] {
   const [kind, rest] = key.split(':')

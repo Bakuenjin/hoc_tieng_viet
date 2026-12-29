@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ROUNDS } from '../src/content/index'
-import { emptyProgress, unusedWords, type Progress } from '../src/lib/progress'
+import { emptyProgress, type Progress } from '../src/lib/progress'
 import { seeded } from '../src/lib/random'
 import { setsForTones, spotSession, toneQuestions, TONE_SETS, type Exercise } from '../src/lib/session'
 import { diagnose, openSpots, sentencesFor } from '../src/lib/spots'
@@ -47,13 +47,6 @@ test('a new mistake starts the good days over', () => {
   p = wrong(p, 'Con chào mẹ ạ.', 'Cháu chào mẹ ạ', day(3))
   p = right(p, 'Con chào mẹ ạ.', day(3))
   assert.equal(openSpots(p).length, 1)
-})
-
-test('right sentences use up words, wrong ones do not', () => {
-  const words = Object.fromEntries(['con', 'chào', 'mẹ', 'ạ'].map((w) => [w, { seen: true, streak: 2, secureOn: '2027-01-01' }]))
-  const p = { ...emptyProgress(), words }
-  assert.equal(unusedWords(wrong(p, 'Con chào mẹ ạ.', 'Cháu chào mẹ ạ')).length, 4)
-  assert.equal(unusedWords(right(p, 'Con chào mẹ ạ.')).length, 0)
 })
 
 test('every kind of weak spot has sentences to practise', () => {

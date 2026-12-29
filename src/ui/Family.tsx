@@ -55,7 +55,7 @@ export function FamilyPage() {
   const [node, setNode] = useState<TreeNode>()
   return (
     <>
-      <Back href="#/words">Words</Back>
+      <Back href="#/look">Look up</Back>
       <Title sub="Tap a person.">Family</Title>
       <FamilyTree
         focus={node}

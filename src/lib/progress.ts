@@ -1,9 +1,9 @@
 // What the learner knows. Pure functions, no storage, no UI.
 import { createEmptyCard, fsrs, Rating, type Card } from 'ts-fsrs'
-import { ALL_WORDS, chapterWords, CHAPTERS, ROUNDS, storyWords, WORDS } from '../content/index'
+import { ALL_WORDS, chapterWords, storyWords, WORDS } from '../content/index'
 import type { Chapter, Round } from '../content/types'
 import type { Spot } from './spots'
-import { tokens, type Tone } from './vi'
+import type { Tone } from './vi'
 
 export interface WordState {
   seen: boolean
@@ -19,7 +19,10 @@ export interface WordState {
 export type Drill = 'gap' | 'change' | 'spot' | 'who' | 'family' | 'hear' | 'say'
 
 export interface TopicState {
+  /** Every part of the lesson was done, or the chapter's test was passed. */
   passed: boolean
+  /** Parts of the lesson that are done. */
+  parts: Drill[]
   /** Sentences already practised, so new ones come first. */
   seen: string[]
   /** The last answers of each exercise, newest last. */
@@ -43,8 +46,8 @@ export interface Progress {
   version: 2
   words: Record<string, WordState>
   topics: Record<string, TopicState>
-  /** Words that were part of a sentence the learner got right. */
-  used: Record<string, true>
+  /** The six tones were listened to once. */
+  heard: boolean
   spots: Record<string, Spot>
   tones: Partial<Record<Tone, { right: number; total: number }>>
   stories: Record<string, Partial<Record<StoryPart, true>>>
@@ -58,7 +61,7 @@ export const emptyProgress = (): Progress => ({
   version: 2,
   words: {},
   topics: {},
-  used: {},
+  heard: false,
   spots: {},
   tones: {},
   stories: {},
@@ -73,14 +76,10 @@ export const emptyProgress = (): Progress => ({
 export const RULES = {
   /** Correct active recalls in a row that make a word secure. */
   secureStreak: 2,
-  /** Share of right first answers that makes a topic work. */
+  /** Share of right first answers that counts as good. */
   topicPass: 0.8,
   /** Answers kept per exercise. */
   drillMemory: 5,
-  /** The one hard limit: this many learned words without a sentence pause new words. */
-  unusedLimit: 15,
-  /** Share of a text's words that makes it a good recommendation. */
-  readable: 0.95,
   testSize: 7,
   testPass: 6,
 }
@@ -151,47 +150,26 @@ export const weakestWords = (p: Progress, n: number): string[] =>
 export const secureWords = (p: Progress) => ALL_WORDS.filter((w) => isSecure(p, w.vi))
 export const secureIn = (p: Progress, r: Round) => r.words.filter((w) => isSecure(p, w.vi)).length
 
-// ---- The one hard limit
-
-/** Learned words that have never been in a sentence the learner got right. */
-export const unusedWords = (p: Progress): string[] => secureWords(p).map((w) => w.vi).filter((v) => !p.used[v])
-
-export const newWordsPaused = (p: Progress) => unusedWords(p).length >= RULES.unusedLimit
-
-/** A started page can always be finished. Only untouched pages are clipped shut. */
-export const pageClosed = (p: Progress, r: Round) => newWordsPaused(p) && !r.words.some((w) => p.words[w.vi]?.seen)
-
-/** The topic that puts most of the unused words into sentences. */
-export function topicForUnused(p: Progress): Round {
-  const open = new Set(unusedWords(p))
-  const score = (r: Round) => new Set(r.pattern.items.flatMap((i) => tokens(i.vi)).filter((w) => open.has(w))).size
-  return ROUNDS.reduce((best, r) => (score(r) > score(best) ? r : best), ROUNDS[0])
-}
-
-export const markUsed = (p: Progress, sentence: string): Progress => {
-  const fresh = tokens(sentence).filter((w) => WORDS.has(w) && !p.used[w])
-  return fresh.length ? { ...p, used: { ...p.used, ...Object.fromEntries(fresh.map((w) => [w, true as const])) } } : p
-}
-
 // ---- Grammar topics
 
-export const topic = (p: Progress, id: string): TopicState => p.topics[id] ?? { passed: false, seen: [], drills: {} }
+const NEW_TOPIC: TopicState = { passed: false, parts: [], seen: [], drills: {} }
+export const topic = (p: Progress, id: string): TopicState => ({ ...NEW_TOPIC, ...p.topics[id] })
 
 export function recordDrill(p: Progress, id: string, drill: Drill, right: boolean, sentence?: string): Progress {
   const t = topic(p, id)
   const drills = { ...t.drills, [drill]: [...(t.drills[drill] ?? []), right].slice(-RULES.drillMemory) }
   const next = { ...t, drills, seen: sentence && !t.seen.includes(sentence) ? [...t.seen, sentence] : t.seen }
-  return { ...p, topics: { ...p.topics, [id]: { ...next, passed: next.passed || worksByNow(next) } } }
-}
-
-/** Enough recent answers in at least three kinds of exercise, and enough of them right. */
-function worksByNow(t: TopicState): boolean {
-  const tried = Object.values(t.drills)
-  const all = tried.flat()
-  return tried.length >= 3 && all.length >= 10 && all.filter(Boolean).length / all.length >= RULES.topicPass - 1e-9
+  return { ...p, topics: { ...p.topics, [id]: next } }
 }
 
 export const passTopic = (p: Progress, id: string): Progress => ({ ...p, topics: { ...p.topics, [id]: { ...topic(p, id), passed: true } } })
+
+/** One part of a lesson is done. With the last one, the topic is. */
+export function finishDrill(p: Progress, id: string, drill: Drill, all: Drill[]): Progress {
+  const t = topic(p, id)
+  const parts = t.parts.includes(drill) ? t.parts : [...t.parts, drill]
+  return { ...p, topics: { ...p.topics, [id]: { ...t, parts, passed: t.passed || all.every((d) => parts.includes(d)) } } }
+}
 
 export type TopicMood = 'new' | 'started' | 'works' | 'shaky'
 
@@ -205,13 +183,6 @@ export function mood(p: Progress, id: string): TopicMood {
   return all.length >= 5 && share < 0.6 ? 'shaky' : 'started'
 }
 
-/** How many of the words a topic uses are learned. */
-export function wordsForTopic(p: Progress, r: Round): { known: number; all: number; missing: string[] } {
-  const need = [...new Set(r.pattern.items.flatMap((i) => tokens(i.vi)))].filter((w) => WORDS.has(w))
-  const missing = need.filter((w) => !isSecure(p, w))
-  return { known: need.length - missing.length, all: need.length, missing }
-}
-
 // ---- Texts and tests
 
 export function readable(p: Progress, c: Chapter): number {
@@ -220,8 +191,6 @@ export function readable(p: Progress, c: Chapter): number {
 }
 
 export const finishPart = (p: Progress, id: string, part: StoryPart): Progress => ({ ...p, stories: { ...p.stories, [id]: { ...p.stories[id], [part]: true } } })
-
-export const chapterWorks = (p: Progress, c: Chapter) => c.rounds.every((r) => topic(p, r.id).passed)
 
 export function finishTest(p: Progress, c: Chapter, right: number, practised: string[], now: Date): Progress {
   const old = p.tests[c.id]
@@ -237,7 +206,6 @@ export function finishTest(p: Progress, c: Chapter, right: number, practised: st
       const { card } = scheduler.next(createEmptyCard(now), now, Rating.Good)
       next = setWord(next, w.vi, { seen: true, streak: RULES.secureStreak, secureOn: dayKey(now), held: true, card })
     }
-    next = markUsed(next, w.vi)
   }
   for (const r of c.rounds) next = passTopic(next, r.id)
   return next
@@ -259,4 +227,3 @@ export function readProgress(data: unknown): Progress | null {
   return { ...base, ...d, settings: { ...base.settings, ...d.settings } }
 }
 
-export const allTestsPassed = (p: Progress) => CHAPTERS.every((c) => p.tests[c.id]?.passed)

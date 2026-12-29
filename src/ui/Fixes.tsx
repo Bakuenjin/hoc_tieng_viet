@@ -6,7 +6,7 @@ export function FixesPage() {
   const spots = openSpots(useProgress())
   return (
     <>
-      <Back href="#/">Today</Back>
+      <Back href="#/practise">Practise</Back>
       <Title sub={spots.length ? 'Three good days, and a line is gone.' : 'Nothing goes wrong again and again right now. Mistakes that repeat show up here.'}>Corrections</Title>
       {spots.length > 0 && (
         <>

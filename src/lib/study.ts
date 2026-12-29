@@ -1,5 +1,5 @@
 // What one answer changes: the exercise, the words in it, and the weak spots.
-import { recordDrill, markUsed, hearTone, type Progress } from './progress'
+import { hearTone, recordDrill, type Progress } from './progress'
 import type { Exercise, ToneQuestion } from './session'
 import { addMistake, confusion, diagnose, sentenceRight, toneMistake, toneRight, type Mistake } from './spots'
 import { tokens, toneOf } from './vi'
@@ -22,7 +22,7 @@ function mistake(e: Exercise, given: string): Mistake | null {
 export function study(p: Progress, e: Exercise, a: Answer, now: Date): Progress {
   const sentence = e.type === 'family' ? undefined : e.item.vi
   let next = recordDrill(p, e.topicId, e.type, a.right, sentence)
-  if (a.right && e.type !== 'family') next = sentenceRight(markUsed(next, e.item.vi), e.item, e.topicId, now)
+  if (a.right && e.type !== 'family') next = sentenceRight(next, e.item, e.topicId, now)
   if (!a.right) {
     const m = mistake(e, a.given)
     if (m) next = addMistake(next, m, e.topicId)

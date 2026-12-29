@@ -1,16 +1,17 @@
-import { useMemo, useRef, useState } from 'react'
-import { ALL_WORDS, CHAPTERS, ROUNDS, wordVoice } from '../content/index'
+import { useMemo, useState } from 'react'
+import { ROUNDS, wordVoice } from '../content/index'
 import type { Round, Voice, Word } from '../content/types'
 import { play } from '../lib/audio'
-import { dueWords, isHeld, isSecure, newWordsPaused, pageClosed, secureIn, secureWords, topicForUnused, unusedWords, type Progress } from '../lib/progress'
+import { learned } from '../lib/path'
+import { isHeld, isSecure, topic, type Progress } from '../lib/progress'
 import { roundOf, TONE_SETS } from '../lib/session'
-import { useProgress } from '../lib/store'
-import { plain, syllables, toneOf, tokens } from '../lib/vi'
-import { boxes, useFonts } from './fit'
-import { Back, Button, HandSentence, IconButton, LinkRow, Listen, Note, Rich, Row, Section, Sign, Staff, Tap, TextLink, Title } from './kit'
-import { TONE_HOW } from './Tones'
-import { useRecorder } from './recorder'
 import { TONE_WORD } from '../lib/spots'
+import { useProgress } from '../lib/store'
+import { syllables, toneOf, tokens } from '../lib/vi'
+import { boxes, useFonts } from './fit'
+import { Back, Button, HandSentence, IconButton, LinkRow, Listen, Note, Rich, Section, Sign, Staff, TextLink, Title } from './kit'
+import { useRecorder } from './recorder'
+import { TONE_HOW } from './Tones'
 
 /** Tick: known. Cross: known once, but missed since. Nothing: still new. */
 const signOf = (p: Progress, vi: string): boolean | undefined => {
@@ -19,7 +20,7 @@ const signOf = (p: Progress, vi: string): boolean | undefined => {
   return !(w.streak === 0 || (w.held === false && w.streak < 2))
 }
 
-function WordRow({ word }: { word: Word }) {
+export function WordRow({ word }: { word: Word }) {
   const p = useProgress()
   useFonts()
   const sign = signOf(p, word.vi)
@@ -39,138 +40,39 @@ function WordRow({ word }: { word: Word }) {
   )
 }
 
-export function WordsIndex() {
-  const p = useProgress()
-  const [query, setQuery] = useState<string | null>(null)
-  const field = useRef<HTMLInputElement>(null)
-  const known = secureWords(p).length
-  const due = dueWords(p, new Date()).length
-  const q = plain(query ?? '')
-  const found = q ? ALL_WORDS.filter((w) => plain(w.vi).includes(q) || w.en.toLowerCase().includes((query ?? '').trim().toLowerCase())) : []
-  return (
-    <>
-      <div className="between">
-        <h1 className="title">Words</h1>
-        <span className="g1">
-          <Tap
-            icon={query === null ? 'search' : 'close'}
-            label={query === null ? 'Search' : 'Close search'}
-            onClick={() => {
-              setQuery(query === null ? '' : null)
-              setTimeout(() => field.current?.focus())
-            }}
-          />
-        </span>
-      </div>
-      {query !== null ? (
-        <>
-          <div className="writing g1">
-            <input ref={field} className="writeline print" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search words" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-          </div>
-          <p className="small pencil">English, or Vietnamese without accents</p>
-          <ul className="g1">
-            {found.map((w) => (
-              <WordRow key={w.vi} word={w} />
-            ))}
-          </ul>
-          {q && !found.length && (
-            <>
-              <p className="text pencil">No words found for “{query}”.</p>
-              <p>
-                <TextLink onClick={() => setQuery(null)}>Show all pages</TextLink>
-              </p>
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <p className="text g1">{known ? `${known} known${due ? `, ${due} to refresh` : ', all fresh'}` : `${ALL_WORDS.length} words on ${ROUNDS.length} pages`}</p>
-          {known > 0 && (
-            <div className="g1">
-              <Button href="#/run/refresh" icon="repeat" w={9} kind={due ? 'main' : 'second'}>
-                {due ? `Refresh ${due} ${due === 1 ? 'word' : 'words'}` : 'Practise anyway'}
-              </Button>
-            </div>
-          )}
-          <Section title="Pages">
-            <ul>
-              {ROUNDS.map((r, i) => {
-                const have = secureIn(p, r)
-                const all = have === r.words.length
-                const shut = !all && pageClosed(p, r)
-                const seen = r.words.some((w) => p.words[w.vi]?.seen)
-                return (
-                  <Row
-                    key={r.id}
-                    href={`#/words/${r.id}`}
-                    name={r.title}
-                    state={shut ? 'Clipped shut' : seen ? `${have} of ${r.words.length} known` : `New, ${r.words.length} words`}
-                    icon={shut ? 'clip' : 'next'}
-                    lead={<span className={`num ${all ? 'full' : shut ? 'shut' : ''}`}>{i + 1}</span>}
-                  />
-                )
-              })}
-            </ul>
-          </Section>
-          <div className="g2">
-            <LinkRow icon="family" href="#/family">
-              Family tree
-            </LinkRow>
-          </div>
-        </>
-      )}
-    </>
-  )
-}
-
-/** Shown when too many words wait for their first sentence. */
-export function LimitNote({ here }: { here: boolean }) {
-  const p = useProgress()
-  const topic = topicForUnused(p)
-  return (
-    <Note clip turn={-0.8}>
-      <h2>{here ? 'This page is clipped shut' : 'The next page is clipped shut'}</h2>
-      <p>
-        {unusedWords(p).length} of your words have never been in a sentence. New ones come after some “{topic.pattern.title}”. Everything else stays open.
-      </p>
-      <a className="notebutton" href={`#/run/grammar/${topic.id}/mix`}>
-        Do the grammar
-      </a>
-    </Note>
-  )
-}
-
+/** The words of one lesson. */
 export function PackPage({ round }: { round: Round }) {
   const p = useProgress()
-  const have = secureIn(p, round)
+  const have = learned(p, round)
   const all = have === round.words.length
   const seen = round.words.some((w) => p.words[w.vi]?.seen)
-  const shut = !all && pageClosed(p, round)
+  const done = topic(p, round.id).passed && all
   return (
     <>
-      <Back href="#/words">Words, page {ROUNDS.indexOf(round) + 1}</Back>
+      <Back href={done ? '#/look/words' : '#/'}>{done ? 'My words' : 'Your path'}</Back>
       <Title>{round.title}</Title>
       <ul className="g1">
         {round.words.map((w) => (
           <WordRow key={w.vi} word={w} />
         ))}
       </ul>
-      {shut ? (
-        <LimitNote here />
-      ) : (
-        <>
-          <div className="g1">
-            <Button href={`#/run/words/${round.id}`} icon={all ? 'repeat' : 'words'} kind={all ? 'second' : 'main'} w={9}>
-              {all ? 'Write them again' : seen ? `Learn the other ${round.words.length - have}` : `Learn ${round.words.length} words`}
-            </Button>
-          </div>
-          <div className="g1">
-            <LinkRow icon="grammar" href={`#/grammar/${round.id}`}>
-              {round.pattern.title}
-            </LinkRow>
-          </div>
-          {all && newWordsPaused(p) && <LimitNote here={false} />}
-        </>
+      <div className="g1">
+        {all && !done ? (
+          <Button href={`#/grammar/${round.id}`} icon="grammar">
+            Now the grammar
+          </Button>
+        ) : (
+          <Button href={`#/run/words/${round.id}`} icon={all ? 'repeat' : 'words'} kind={all ? 'second' : 'main'}>
+            {all ? 'Write them again' : seen ? `Learn the other ${round.words.length - have}` : `Learn ${round.words.length} words`}
+          </Button>
+        )}
+      </div>
+      {done && (
+        <div className="g1">
+          <LinkRow icon="grammar" href={`#/grammar/${round.id}`}>
+            {round.pattern.title}
+          </LinkRow>
+        </div>
       )}
     </>
   )
@@ -263,4 +165,3 @@ export function WordPage({ word }: { word: Word }) {
   )
 }
 
-export const chapterOf = (round: Round) => CHAPTERS.find((c) => c.rounds.includes(round))!
