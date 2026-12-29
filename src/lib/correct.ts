@@ -60,8 +60,12 @@ export function correct(given: string, right: string): Correction {
   return move ? { struck: [move.from], move } : { struck: edits(given, right).flatMap((e) => (e.kind === 'extra' ? [e.at] : [])) }
 }
 
-/** The accepted sentence that is closest to what was written. */
-export function closest(given: string, accepted: string[]): string {
+/** Does it end in "phải không?" or "đúng không?" */
+const hasTag = (s: string) => /(phai|dung) khong( a)?$/.test(syllables(s).map(plain).join(' '))
+
+/** The accepted sentence that is closest to what was written. "…, phải không?" is right, but only offered to someone who tried it: the course teaches "có phải là … không". */
+export function closest(given: string, all: string[]): string {
+  const accepted = hasTag(given) ? all : all.filter((a, i) => i === 0 || !hasTag(a))
   const off = (a: string) => correct(given, a).struck.length + Math.abs(tokens(a).length - tokens(given).length)
   return accepted.reduce((best, a) => (off(a) < off(best) ? a : best), accepted[0])
 }
@@ -94,6 +98,8 @@ export function reason(item: Item, given: string, target = item.vi, typed = fals
   if (move) return `**${have[move.from]}** belongs somewhere else.`
   if ([...want].sort().join() === [...have].sort().join()) return 'Right words, different order.'
 
+  // Before other words "có" is often dropped, so it needs saying that it stays here.
+  if (missing.length === 1 && !extra.length && want[missing[0]] === 'có' && want[missing[0] + 1] === 'phải') return `**có** stays here. ${ruleFor(want, missing[0] + 1) ?? ''}`.trim()
   if (missing.length && !extra.length) {
     if (missing.length > 3) return 'Several words are missing.'
     const rule = missing.length === 1 ? ruleFor(want, missing[0]) : undefined

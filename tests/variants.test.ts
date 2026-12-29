@@ -16,7 +16,7 @@ const RIGHT: Record<string, string[]> = {
   'Món này có ngon không?': ['Món này ngon không?'],
   'Bố có đói không ạ?': ['Bố đói không ạ?'],
   'Đây không phải là chú Nam.': ['Đây không phải chú Nam.'],
-  'Đây có phải là chú Nam không ạ?': ['Đây có phải chú Nam không ạ?', 'Có phải đây là chú Nam không ạ?'],
+  'Đây có phải là chú Nam không ạ?': ['Đây có phải chú Nam không ạ?', 'Có phải đây là chú Nam không ạ?', 'Đây là chú Nam, phải không ạ?', 'Đây là chú Nam có phải không ạ?', 'Đây là chú Nam, đúng không ạ?'],
   'Cháu tên là Tom ạ.': ['Cháu tên Tom ạ.', 'Tên cháu là Tom ạ.', 'Tên của cháu là Tom ạ.'],
   'Em tên là gì?': ['Tên em là gì?', 'Tên của em là gì?', 'Em tên gì?'],
   'Đây là ai ạ?': ['Ai đây ạ?'],
@@ -31,7 +31,7 @@ const RIGHT: Record<string, string[]> = {
 const WRONG: Record<string, string[]> = {
   'Dì có khỏe không ạ?': ['Dì có khỏe ạ?', 'Dì có không khỏe ạ?', 'Dì không khỏe ạ?', 'Dì có khỏe không?'],
   'Đây không phải là chú Nam.': ['Đây không là chú Nam.', 'Đây phải là chú Nam.'],
-  'Đây có phải là chú Nam không ạ?': ['Đây phải là chú Nam không ạ?', 'Đây có là chú Nam không ạ?'],
+  'Đây có phải là chú Nam không ạ?': ['Đây phải là chú Nam không ạ?', 'Đây có là chú Nam không ạ?', 'Đây là chú Nam không ạ?', 'Đây là chú Nam ạ, phải không?', 'Đây là chú Nam, phải không?'],
   'Con chào bố mẹ ạ.': ['Con chào bố của mẹ ạ.', 'Con chào bố mẹ.', 'Cháu chào bố mẹ ạ.'],
   'Con khỏe ạ, cảm ơn bố.': ['Con khỏe, cảm ơn bố.', 'Con khỏe ạ, cháu cảm ơn bố.'],
   'Con chưa ăn cơm ạ.': ['Con ăn chưa ạ.', 'Con chưa cơm ạ.'],

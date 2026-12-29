@@ -96,5 +96,13 @@ test('the reason says what is missing, too much or different', () => {
   assert.equal(reason(item, 'Đây không phải là là chồng cháu'), '**là** does not belong here.')
   assert.equal(reason(item, 'Đây không phải là vợ cháu'), 'It is **chồng**, not **vợ**.')
   assert.equal(reason({ ...item, vi: 'Cháu no rồi ạ, cảm ơn dì.' }, 'Con no roi ạ cam on cậu', undefined, true), 'It is **cháu**, not **con**, and **dì**, not **cậu**.')
+  assert.equal(reason({ ...item, vi: 'Đây có phải là chú Hùng không ạ?' }, 'Đây phải là chú Hùng không ạ?'), '**có** stays here. The question form of **là** is **có phải là ... không**.')
   assert.equal(reason({ ...item, vi: 'Con chào mẹ ạ.' }, 'Con chào mẹ'), '**ạ** at the end makes it polite.')
+})
+
+test('the question tag is only offered to someone who tried it', () => {
+  const all = ['Đây có phải là chú Hùng không ạ?', 'Đây là chú Hùng, phải không ạ?']
+  assert.equal(closest('Đây là chú Hùng không ạ?', all), all[0])
+  assert.equal(closest('Đây phải là chú Hùng không ạ?', all), all[0])
+  assert.equal(closest('Đây là cô Hùng phai không ạ?', all), all[1])
 })

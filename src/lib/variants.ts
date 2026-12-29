@@ -17,6 +17,11 @@ const RULES: Rule[] = [
   swap(/ phải là /i, ' phải '),
   // "Đây có phải là chú Nam không ạ?" or "Có phải đây là chú Nam không ạ?"
   swap(/^Đây có phải (?:là )?/i, 'Có phải đây là '),
+  // or "Đây là chú Nam, phải không ạ?", which already expects a yes
+  (s) => {
+    const m = s.match(/^Đây có phải (?:là )?(.+) không( ạ)?([.?!]?)$/i)
+    return m ? ['phải', 'có phải', 'đúng'].map((tag) => `Đây là ${m[1]}, ${tag} không${m[2] ?? ''}${m[3]}`) : []
+  },
   // "Cháu tên là Tom" or "Cháu tên Tom" or "Tên cháu là Tom"
   swap(/ tên là /i, ' tên '),
   (s) => {
@@ -49,6 +54,8 @@ function each(s: string, at: RegExp, change: (m: string) => string): string[] {
 }
 
 function politeParts(s: string): string[] {
+  // A question tag keeps its "ạ".
+  if (/, (có phải|phải|đúng) không/i.test(s)) return []
   const parts = s.match(/[^.,?!]+[.,?!]*\s*/g) ?? []
   const open = parts.map((p, i) => (/^dạ[,.\s]*$/i.test(p) ? -1 : i)).filter((i) => i >= 0)
   const has = (p: string) => / ạ(?=[.,?!\s]*$)/i.test(p)
