@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { CHAPTERS, ROUNDS } from '../src/content/index'
+import { judge } from '../src/lib/answer'
+import { emptyProgress } from '../src/lib/progress'
+import { acceptedBy, accepts } from '../src/lib/session'
+import { study } from '../src/lib/study'
+import { variants } from '../src/lib/variants'
+import { normalize } from '../src/lib/vi'
+
+const items = [...ROUNDS.flatMap((r) => r.pattern.items), ...CHAPTERS.flatMap((c) => [...c.finals, ...c.story.swap.items])]
+const item = (vi: string) => items.find((i) => i.vi === vi)!
+
+const RIGHT: Record<string, string[]> = {
+  'Dì có khỏe không ạ?': ['Dì khỏe không ạ?'],
+  'Món này có ngon không?': ['Món này ngon không?'],
+  'Bố có đói không ạ?': ['Bố đói không ạ?'],
+  'Đây không phải là chú Nam.': ['Đây không phải chú Nam.'],
+  'Đây có phải là chú Nam không ạ?': ['Đây có phải chú Nam không ạ?', 'Có phải đây là chú Nam không ạ?'],
+  'Cháu tên là Tom ạ.': ['Cháu tên Tom ạ.', 'Tên cháu là Tom ạ.'],
+  'Đây là ai ạ?': ['Ai đây ạ?'],
+  'Đây là vợ cháu ạ.': ['Đây là vợ của cháu ạ.'],
+  'Đây không phải là chồng cháu. Đây là anh trai cháu ạ.': ['Đây không phải là chồng của cháu. Đây là anh trai cháu ạ.', 'Đây không phải chồng cháu ạ. Đây là anh trai của cháu.'],
+  'Con khỏe ạ, cảm ơn bố.': ['Con khỏe, cảm ơn bố ạ.', 'Dạ, con khỏe ạ, con cảm ơn bố.'],
+  'Con khỏe ạ, còn bố?': ['Con khỏe, còn bố ạ?'],
+  'Bố ăn cơm chưa ạ?': ['Bố ăn chưa ạ?'],
+  'Con chưa ăn cơm ạ.': ['Con chưa ăn ạ.', 'Dạ, con chưa ăn ạ.'],
+  'Con về nhà rồi ạ.': ['Con về rồi ạ.'],
+}
+const WRONG: Record<string, string[]> = {
+  'Dì có khỏe không ạ?': ['Dì có khỏe ạ?', 'Dì có không khỏe ạ?', 'Dì không khỏe ạ?', 'Dì có khỏe không?'],
+  'Đây không phải là chú Nam.': ['Đây không là chú Nam.', 'Đây phải là chú Nam.'],
+  'Đây có phải là chú Nam không ạ?': ['Đây phải là chú Nam không ạ?', 'Đây có là chú Nam không ạ?'],
+  'Con chào bố mẹ ạ.': ['Con chào bố của mẹ ạ.', 'Con chào bố mẹ.', 'Cháu chào bố mẹ ạ.'],
+  'Con khỏe ạ, cảm ơn bố.': ['Con khỏe, cảm ơn bố.', 'Con khỏe ạ, cháu cảm ơn bố.'],
+  'Con chưa ăn cơm ạ.': ['Con ăn chưa ạ.', 'Con chưa cơm ạ.'],
+  'Con mời bố ăn cơm ạ.': ['Con mời bố ăn ạ.'],
+}
+
+test('what people really say is right', () => {
+  for (const [vi, all] of Object.entries(RIGHT)) for (const s of all) assert.equal(judge(s, acceptedBy(item(vi))), 'right', s)
+})
+
+test('the mistakes of the lessons stay mistakes', () => {
+  for (const [vi, all] of Object.entries(WRONG)) for (const s of all) assert.equal(judge(s, acceptedBy(item(vi))), 'wrong', s)
+  for (const i of items) if (i.wrong) assert.equal(judge(i.wrong.vi, acceptedBy(i)), 'wrong', i.wrong.vi)
+})
+
+test('no variant says what another sentence of the course says', () => {
+  const meaning = new Map(items.map((i) => [normalize(i.vi), i.en]))
+  for (const i of items)
+    for (const v of acceptedBy(i)) {
+      const other = meaning.get(normalize(v))
+      if (other && other !== i.en) assert.ok(/^(hello|please|this|i'm home|are you|have|has)/i.test(other) && normalize(v) === normalize(i.vi), `${i.vi} → ${v}: ${other}`)
+    }
+})
+
+test('variants look like sentences and stay few', () => {
+  for (const i of items)
+    for (const v of variants(i.vi)) {
+      assert.match(v, /^\p{Lu}/u, v)
+      assert.doesNotMatch(v, / {2}| [.,?!]|dạ,? ạ/i, v)
+      assert.ok(variants(i.vi).length < 100, i.vi)
+    }
+})
+
+test('listening accepts only what was said', () => {
+  const i = item('Dì có khỏe không ạ?')
+  assert.ok(accepts(i, 'dì khỏe không ạ'))
+  assert.ok(!accepts(i, 'dì khỏe không ạ', true))
+})
+
+test('a wrong "I" is noticed in a shortened sentence too', () => {
+  const p = study(emptyProgress(), { type: 'say', topicId: 'c2r3', item: item('Con chưa ăn cơm ạ.'), tiles: [] }, { right: false, given: 'Cháu chưa ăn ạ' }, new Date(2027, 0, 1))
+  assert.ok(p.spots['self:con'])
+})

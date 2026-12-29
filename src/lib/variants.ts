@@ -1,0 +1,81 @@
+// Other ways to say the same thing. A right answer must never be marked wrong because we wrote it down differently.
+import { cap } from '../content/people'
+import { normalize } from './vi'
+
+type Rule = (s: string) => string[]
+
+const YOU = 'cháu|con|em|anh|chị'
+const PERSON = `${YOU}|bố|mẹ|ông|bà|bác|chú|cô|cậu|dì`
+const KIN = 'vợ|chồng|bố|mẹ|anh trai|chị gái|em trai|em gái|con trai|con gái'
+const swap = (from: RegExp, to: string): Rule => (s) => (from.test(s) ? [s.replace(from, to)] : [])
+const end = '(?=[\\s.,?!]|$)'
+
+const RULES: Rule[] = [
+  // "Dì có khỏe không ạ?" or "Dì khỏe không ạ?". Not with "có phải".
+  swap(/ có (?!phải )(?=[^.?!]* không( ạ)?[.?!]?$)/i, ' '),
+  // "không phải là chú Nam" or "không phải chú Nam"
+  swap(/ phải là /i, ' phải '),
+  // "Đây có phải là chú Nam không ạ?" or "Có phải đây là chú Nam không ạ?"
+  swap(/^Đây có phải (?:là )?/i, 'Có phải đây là '),
+  // "Cháu tên là Tom" or "Cháu tên Tom" or "Tên cháu là Tom"
+  swap(/ tên là /i, ' tên '),
+  (s) => {
+    const m = s.match(new RegExp(`^(${PERSON}) tên (?:là )?(.+)$`, 'i'))
+    return m ? [`Tên ${m[1].toLowerCase()} là ${m[2]}`] : []
+  },
+  // "Đây là ai ạ?" or "Ai đây ạ?"
+  swap(/^Đây là ai/i, 'Ai đây'),
+  // "vợ cháu" or "vợ của cháu". Only when someone is introduced: "bố mẹ" elsewhere means the parents.
+  (s) => (/^đây|\. đây/i.test(s) ? each(s, new RegExp(`(${KIN}) (?:của )?(${YOU})${end}`, 'gi'), (m) => (/ của /i.test(m) ? m.replace(/ của /i, ' ') : m.replace(new RegExp(` (${YOU})$`, 'i'), ' của $1'))) : []),
+  // "Con ăn cơm rồi ạ" or "Con ăn rồi ạ", the same with "về nhà"
+  (s) => (/ (chưa|rồi)(?=[\s.,?!]|$)/i.test(s) ? [...swap(/ ăn cơm(?=[\s.,?!]|$)/i, ' ăn')(s), ...swap(/ về nhà(?=[\s.,?!]|$)/i, ' về')(s)] : []),
+  // "Con khỏe ạ, cảm ơn bố." or "Con khỏe ạ, con cảm ơn bố."
+  (s) => {
+    const self = s.replace(/^Dạ, /i, '').match(new RegExp(`^(${YOU})${end}`, 'i'))?.[1].toLowerCase()
+    if (!self) return []
+    return [...swap(/, cảm ơn /i, `, ${self} cảm ơn `)(s), ...swap(new RegExp(`([.,] )${self} cảm ơn `, 'i'), '$1cảm ơn ')(s)]
+  },
+  // A polite answer may start with "Dạ".
+  (s) => (/^Dạ, /i.test(s) ? [cap(s.slice(4))] : / ạ[.,!]/.test(`${s}.`) && !s.includes('?') ? [`Dạ, ${s[0].toLowerCase()}${s.slice(1)}`] : []),
+  // One "ạ" is enough. It may stand after any part, or after all of them.
+  politeParts,
+]
+
+/** Applies a change to each match on its own. */
+function each(s: string, at: RegExp, change: (m: string) => string): string[] {
+  return [...s.matchAll(at)].map((m) => s.slice(0, m.index) + change(m[0]) + s.slice(m.index + m[0].length))
+}
+
+function politeParts(s: string): string[] {
+  const parts = s.match(/[^.,?!]+[.,?!]*\s*/g) ?? []
+  const open = parts.map((p, i) => (/^dạ[,.\s]*$/i.test(p) ? -1 : i)).filter((i) => i >= 0)
+  const has = (p: string) => / ạ(?=[.,?!\s]*$)/i.test(p)
+  if (open.length < 2 || !parts.some(has)) return []
+  return open
+    .map((i) => parts.map((p, k) => (k !== i ? p : has(p) ? p.replace(/ ạ(?=[.,?!\s]*$)/i, '') : p.replace(/(?=[.,?!\s]*$)/, ' ạ'))))
+    .filter((v) => v.some(has))
+    .map((v) => v.join(''))
+}
+
+/** No sentence comes near this. It only keeps a careless new rule from running forever. */
+const MOST = 200
+
+const cache = new Map<string, string[]>()
+
+/** The sentence itself, then everything the rules make of it, alone and combined. */
+export function variants(sentence: string): string[] {
+  const known = cache.get(sentence)
+  if (known) return known
+  const out = [sentence]
+  const seen = new Set([normalize(sentence)])
+  for (let i = 0; i < out.length && out.length < MOST; i++)
+    for (const rule of RULES)
+      for (const v of rule(out[i])) {
+        const w = cap(v.replace(/([.?!] )(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()))
+        if (seen.has(normalize(w))) continue
+        seen.add(normalize(w))
+        out.push(w)
+      }
+  cache.set(sentence, out)
+  return out
+}

@@ -1,10 +1,11 @@
 // Builds practice sessions. Pure functions with an injectable random source.
 import { ALL_WORDS, CHAPTERS, roundById, ROUNDS, vocabularyUpTo } from '../content/index'
-import { NAMES, SELVES, TREE, type TreeNode } from '../content/people'
+import { cap, NAMES, SELVES, TREE, type TreeNode } from '../content/people'
 import type { Chapter, Item, Round, Voice, Word } from '../content/types'
 import type { Drill } from './progress'
 import { pick, shuffle, type Rng } from './random'
 import { sentencesFor, tonesOf, type Spot } from './spots'
+import { variants } from './variants'
 import { lookalikes, normalize, tokens, toneOf } from './vi'
 
 export type Exercise = { topicId: string } & (
@@ -154,10 +155,11 @@ export function gapCue(item: Item): string {
 /** A wrong "I" can only be told from a wrong "you" when the situation is clear. Other mistakes stand in the sentence itself. */
 export const spotCue = (item: Item): string | undefined => (SELVES.includes(tokens(item.wrong!.vi)[item.wrong!.at]) ? item.ask : undefined)
 
-export const acceptedBy = (item: Item) => [item.vi, ...(item.alt ?? [])]
+/** Everything that is right: our sentence, the alternatives written next to it, and what the rules allow for each of them. */
+export const acceptedBy = (item: Item): string[] => [...new Set([item.vi, ...(item.alt ?? []).map(cap), ...[item.vi, ...(item.alt ?? []).map(cap)].flatMap(variants)])]
 
 /** Is this order of tiles one of the accepted answers? */
-export const accepts = (item: Item, given: string) => acceptedBy(item).some((a) => normalize(a) === normalize(given))
+export const accepts = (item: Item, given: string, heard = false) => (heard ? [item.vi] : acceptedBy(item)).some((a) => normalize(a) === normalize(given))
 
 // ---- Learning words
 

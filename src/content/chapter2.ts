@@ -309,7 +309,7 @@ export const chapter2: Chapter = {
         lead: 'The quality follows directly. There is no word for "is".',
         frames: [{ en: 'This dish is so good!', slots: [{ vi: 'Món này', label: 'thing' }, { vi: 'ngon', label: 'quality', hot: true }, { vi: 'quá', label: 'so' }] }, { en: 'Is this dish good?', slots: [{ vi: 'Món này', label: 'thing' }, { vi: 'có', label: '', hot: true }, { vi: 'ngon', label: 'quality' }, { vi: 'không', label: '', hot: true }] }],
         remember: 'No **là** before **ngon**, **đói** or **no**.',
-        notes: ['This works like **khỏe** in chapter 1: no **là**.', 'In casual offers, the **có** is often dropped: **Cháu ăn thêm cơm không?**'],
+        notes: ['This works like **khỏe** in chapter 1: no **là**.', 'Here too, **có** is often left out: **Món này ngon không?** In offers, that is the usual way: **Cháu ăn thêm cơm không?**'],
         examples: [
           { scene: 'to anyone', vi: 'Món này ngon quá!', en: 'This dish is so good!', voice: 'm' },
           { scene: 'to a friend', vi: 'Món này có ngon không?', en: 'Is this dish good?', voice: 'f' },
@@ -336,7 +336,7 @@ export const chapter2: Chapter = {
         lead: '**chưa** stands before the verb, **rồi** after it.',
         frames: [{ en: "I haven't eaten yet.", slots: [{ vi: 'Con', label: 'person' }, { vi: 'chưa', label: 'not yet', hot: true }, { vi: 'ăn', label: 'verb' }] }, { en: 'I have already eaten.', slots: [{ vi: 'Con', label: 'person' }, { vi: 'ăn', label: 'verb' }, { vi: 'rồi', label: 'already', hot: true }] }, { en: 'Have you eaten yet, Mum?', slots: [{ vi: 'Mẹ', label: 'person' }, { vi: 'ăn', label: 'verb' }, { vi: 'chưa', label: 'yet?', hot: true }] }],
         remember: '**chưa** before, **rồi** after the verb. At the end, **chưa** asks "yet?"',
-        notes: ['Short answers: **Rồi ạ** (yes) and **Chưa ạ** (not yet).', '"Have you eaten yet?" is also a normal way to say hello.'],
+        notes: ['When it is clear anyway, **cơm** is left out: **Con ăn rồi ạ.**', 'Short answers: **Rồi ạ** (yes) and **Chưa ạ** (not yet).', '"Have you eaten yet?" is also a normal way to say hello.'],
         examples: [
           { scene: 'to your father', vi: 'Bố ăn cơm chưa ạ?', en: 'Have you eaten yet, Dad?', voice: 'f' },
           { scene: 'he answers', vi: 'Bố ăn rồi.', en: 'I have.', voice: 'm' },

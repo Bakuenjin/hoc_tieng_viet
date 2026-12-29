@@ -1,6 +1,7 @@
 // What one answer changes: the exercise, the words in it, and the weak spots.
 import { hearTone, recordDrill, type Progress } from './progress'
-import type { Exercise, ToneQuestion } from './session'
+import { closest } from './correct'
+import { acceptedBy, type Exercise, type ToneQuestion } from './session'
 import { addMistake, confusion, diagnose, sentenceRight, toneMistake, toneRight, type Mistake } from './spots'
 import { tokens, toneOf } from './vi'
 
@@ -16,7 +17,8 @@ function mistake(e: Exercise, given: string): Mistake | null {
   if (e.type === 'spot') return diagnose(e.item, e.item.wrong!.vi, e.topicId)
   if (e.type === 'family') return confusion(given, e.ask === 'self' ? e.node.self : e.node.vi, e.ask === 'self' ? 0 : 9)
   if (e.type === 'who') return null
-  return diagnose(e.item, given, e.topicId)
+  // Compared with the way the learner tried to say it.
+  return diagnose({ ...e.item, vi: closest(given, acceptedBy(e.item)) }, given, e.topicId)
 }
 
 export function study(p: Progress, e: Exercise, a: Answer, now: Date): Progress {

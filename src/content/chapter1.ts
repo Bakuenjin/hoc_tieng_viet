@@ -314,7 +314,7 @@ export const chapter1: Chapter = {
         lead: '**có** and **không** stand around the quality.',
         frames: [{ en: 'Is Mum well?', slots: [{ vi: 'Mẹ', label: 'person' }, { vi: 'có', label: '', hot: true }, { vi: 'khỏe', label: 'quality' }, { vi: 'không', label: '', hot: true }] }, { en: 'Mum is not well.', slots: [{ vi: 'Mẹ', label: 'person' }, { vi: 'không', label: 'not', hot: true }, { vi: 'khỏe', label: 'quality' }] }],
         remember: '**có** before, **không** after. On its own, **không** in front means "not".',
-        notes: ['There is no word for "am" or "are" here.'],
+        notes: ['In everyday questions, **có** is often left out: **Bố khỏe không ạ?** Both are right.', 'There is no word for "am" or "are" here.'],
         examples: [
           { scene: 'to your bác', vi: 'Bác có khỏe không ạ?', en: 'How are you?', voice: 'm' },
           { scene: 'your bác answers', vi: 'Bác khỏe, còn cháu?', en: "I'm well, and you?", voice: 'f' },
@@ -348,6 +348,7 @@ export const chapter1: Chapter = {
         remember: '**là** only stands before nouns, never before words like **khỏe**.',
         notes: [
           'There is no single word for "my". Use whatever you call yourself with this listener. With close family, **của** can be dropped.',
+          'After **phải**, **là** is often left out: **Đây không phải chú Nam.**',
           'Use **là** only before nouns. Before words like **khỏe**, leave it out.',
         ],
         examples: [

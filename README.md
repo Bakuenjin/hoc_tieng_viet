@@ -17,6 +17,7 @@ A chapter is a path: tones, lessons, a text, a test. Exactly one step is open at
 
 - **A lesson** starts with its words. Once all of them are known, its grammar opens and runs in short parts, one after the other.
 - **A word is known** after two recalls in a row without help. It then comes back for a check on later days (FSRS).
+- **Every usual way to say it is right.** `src/lib/variants.ts` knows which words can be left out or moved, for example **có** in "Dì (có) khỏe không ạ?". Only when listening does the exact sentence count.
 - **Accents can be typed without a Vietnamese keyboard.** On a computer, plain keys turn into Vietnamese letters (Telex: `aa` is â, `as` is á, `dd` is đ). On phones this is off, they have their own keyboard. Plain letters are always enough, then the accent is asked.
 - **Only what lies ahead is locked.** Finished things can be repeated any time, under "Practise" and "Look up".
 - **Mistakes that repeat** become a line in "Corrections" with their own practice. Three good days clear a line.

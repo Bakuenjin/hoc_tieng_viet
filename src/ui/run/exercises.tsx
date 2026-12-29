@@ -9,7 +9,7 @@ import { closest, correct, reason } from '../../lib/correct'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
-import { syllables, tokens } from '../../lib/vi'
+import { normalize, syllables, tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
@@ -89,9 +89,11 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
     if (typing) field.current?.focus({ preventScroll: true })
   }, [typing])
 
+  // Heard is heard: only the sentence that was said is right.
+  const accepted = type === 'hear' ? [item.vi] : acceptedBy(item)
   const check = () => {
     if (result || !given.trim()) return
-    const v = typing ? judge(given, acceptedBy(item)) : accepts(item, given) ? 'right' : 'wrong'
+    const v = typing ? judge(given, accepted) : accepts(item, given, type === 'hear') ? 'right' : 'wrong'
     setResult({ right: v === 'right' || v === 'plain', given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined })
     void play(item.vi, item.voice)
   }
@@ -105,7 +107,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
     setChosen([])
   }
 
-  const target = result ? closest(result.given, acceptedBy(item)) : item.vi
+  const target = result ? closest(result.given, accepted) : item.vi
   const fix = result && !result.right && !result.accents ? correct(result.given, target) : null
   const why = !result ? '' : result.accents === 'wrong' ? 'The words are right, but some accents are not.' : reason({ ...item, vi: target }, result.given)
   // A transformation is about one rule, and the sentence names it. Nothing is said twice.
@@ -174,6 +176,11 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
             </>
           )}
           <Right text={target} en={type === 'say' ? undefined : item.en} />
+          {result.right && normalize(target) !== normalize(item.vi) && (
+            <p className="small pencil">
+              Also right: <span lang="vi">{item.vi}</span>
+            </p>
+          )}
           {result.accents === 'missing' && <p className="small pencil g1">Compare the accents.</p>}
           {result.right && item.gap && (
             <div className="g1">
