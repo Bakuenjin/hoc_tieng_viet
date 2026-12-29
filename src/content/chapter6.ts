@@ -1151,7 +1151,7 @@ export const chapter6: Chapter = {
       title: 'A book, two pens',
       words: plannedWords('c6r1'),
       pattern: {
-        title: 'Number + counter + thing',
+        title: 'Number + counter',
         lead: 'Between a number and a thing stands a counter: **cái** for most things, **quyển** for books.',
         frames: [
           { slots: [{ vi: 'Em', label: 'person' }, { vi: 'có', label: 'have' }, { vi: 'hai', label: 'number' }, { vi: 'quyển', label: 'counter', hot: true }, { vi: 'sách', label: 'thing' }], en: 'I have two books.' },

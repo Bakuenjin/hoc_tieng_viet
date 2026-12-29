@@ -3,7 +3,7 @@ import { ALL_WORDS, CHAPTERS, roundById, ROUNDS, vocabularyUpTo } from '../conte
 import { cap, NAMES, SELVES, TREE, type TreeNode } from '../content/people'
 import type { Chapter, Gap, Item, Mistake, Round, Voice, Word } from '../content/types'
 import type { Drill } from './progress'
-import { pick, shuffle, type Rng } from './random'
+import { pick, seeded, shuffle, type Rng } from './random'
 import { sentencesFor, tonesOf, type Spot } from './spots'
 import { variants } from './variants'
 import { lookalikes, normalize, tokens, toneOf } from './vi'
@@ -115,8 +115,19 @@ export function varied(rng: Rng) {
 const whos = (r: Round) => [...new Set(r.pattern.items.flatMap((i) => i.who ?? []))]
 
 /** The kinds of exercise a topic has enough sentences for. */
+/** Sentences whose meaning can be asked: two others in the lesson have to mean something clearly different. */
+const asksMeaning = new WeakMap<Round, Set<Item>>()
+function clear(r: Round): Set<Item> {
+  let known = asksMeaning.get(r)
+  if (!known) asksMeaning.set(r, (known = new Set(r.pattern.items.filter((i) => otherMeanings(i, r, 2, seeded(1)).length === 2 && otherMeanings(i, r, 2, seeded(2)).length === 2))))
+  return known
+}
+
+/** Which sentences of the lesson can be used for this exercise? */
+const fits = (d: Exclude<Drill, 'family'>, r: Round) => (d === 'mean' ? (i: Item) => clear(r).has(i) : FITS[d])
+
 export const drillsOf = (r: Round): Drill[] =>
-  KEEP.filter((d) => (d === 'family' ? !!r.family : d === 'who' ? whos(r).length >= 4 : r.pattern.items.filter(FITS[d]).length >= DRILL_SIZE))
+  KEEP.filter((d) => (d === 'family' ? !!r.family : d === 'who' ? whos(r).length >= 4 : r.pattern.items.filter(fits(d, r)).length >= DRILL_SIZE))
     .slice(0, MOST_PARTS)
     .sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
 
@@ -147,7 +158,11 @@ export function otherMeanings(item: Item, r: Round, n: number, rng: Rng): string
 function make(drill: Exclude<Drill, 'family'>, item: Item, r: Round, rng: Rng, extra = 3): Exercise {
   if (drill === 'gap') return { type: 'gap', topicId: r.id, item, options: shuffle(item.gap!.options, rng) }
   if (drill === 'spot') return { type: 'spot', topicId: r.id, item }
-  if (drill === 'mean') return { type: 'mean', topicId: r.id, item, options: shuffle([item.en, ...otherMeanings(item, r, 2, rng)], rng) }
+  if (drill === 'mean') {
+    let others = otherMeanings(item, r, 2, rng)
+    for (let s = 0; others.length < 2 && s < 5; s++) others = otherMeanings(item, r, 2, seeded(s))
+    return { type: 'mean', topicId: r.id, item, options: shuffle([item.en, ...others], rng) }
+  }
   if (drill === 'reply') return { type: 'reply', topicId: r.id, item, options: shuffle([item.vi, ...item.reply!.not], rng) }
   if (drill === 'digits') return { type: 'digits', topicId: r.id, item }
   if (drill === 'who') return { type: 'who', topicId: r.id, item, options: shuffle([item.who!, ...pick(whos(r).filter((w) => w !== item.who), 2, rng)], rng) }
@@ -169,7 +184,7 @@ const inOrder = (items: Item[], seen: string[], rng: Rng) => [...shuffle(items.f
 /** Five exercises of one kind. */
 export function drillSession(r: Round, drill: Drill, seen: string[], rng: Rng = Math.random): Exercise[] {
   if (drill === 'family') return familyQuestions(r, DRILL_SIZE, rng)
-  const queue = inOrder(r.pattern.items.filter(FITS[drill]), seen, rng)
+  const queue = inOrder(r.pattern.items.filter(fits(drill, r)), seen, rng)
   if (drill !== 'gap' && drill !== 'spot') return queue.slice(0, DRILL_SIZE).map((i) => make(drill, i, r, rng))
   const next = varied(rng)
   return Array.from({ length: DRILL_SIZE }, () => next(drill, queue)).filter(present).map((i) => make(drill, i, r, rng))
@@ -188,7 +203,7 @@ export function mixSession(r: Round, seen: string[], rng: Rng = Math.random): Ex
   const plan: [Exclude<Drill, 'family'>, number][] = [['mean', 1], ['who', 1], ['digits', 1], ['reply', 1], ['gap', 2], ['spot', 1], ['change', 1], ['hear', 1]]
   for (const [drill, n] of plan)
     for (let k = 0; k < n && has.includes(drill); k++) {
-      const i = drill === 'gap' || drill === 'spot' ? next(drill, queue) : take(FITS[drill])
+      const i = drill === 'gap' || drill === 'spot' ? next(drill, queue) : take(fits(drill, r))
       if (i) out.push(make(drill, i, r, rng))
     }
   const warm = shuffle(out, rng).slice(0, MIX_SIZE - 2)

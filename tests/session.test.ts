@@ -43,6 +43,7 @@ test('choices contain the right answer exactly once', () => {
   for (const r of ROUNDS)
     for (let s = 0; s < 30; s++)
       for (const e of [...mixSession(r, [], seeded(s)), ...drillsOf(r).flatMap((d) => drillSession(r, d, [], seeded(s)))]) {
+        if (e.type === 'mean' || e.type === 'reply') assert.equal(new Set(e.options).size, 3, `${r.id} ${e.type}: ${e.item.vi}`)
         const right = e.type === 'gap' ? tokens(e.item.vi)[e.item.gap!.at] : e.type === 'who' ? e.item.who! : e.type === 'family' ? (e.ask === 'them' ? e.node.vi : e.node.self) : null
         if (right === null || !('options' in e)) continue
         assert.equal(e.options.filter((o) => o === right).length, 1)
