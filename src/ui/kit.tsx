@@ -194,11 +194,11 @@ export const Marks = ({ results, n = 5 }: { results: boolean[]; n?: number }) =>
   </span>
 )
 
-/** Coloured-in boxes. */
-export const Boxes = ({ done, n, label }: { done: number; n: number; label: string }) => (
+/** Coloured-in boxes, in red where the first answer was wrong. */
+export const Boxes = ({ done, n, label, wrong }: { done: number; n: number; label: string; wrong?: boolean[] }) => (
   <span className="boxes" role="img" aria-label={label} style={{ width: `calc(${n} * var(--k) + 1px)` }}>
     {Array.from({ length: n }, (_, i) => (
-      <i key={i} className={i < done ? 'on' : ''} />
+      <i key={i} className={i >= done ? '' : wrong?.[i] ? 'on wrong' : 'on'} />
     ))}
   </span>
 )

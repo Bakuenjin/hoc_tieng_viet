@@ -152,9 +152,9 @@ def marks(r, col, s, n=5):
     for i, ch in enumerate(s.ljust(n, "-")):
         if ch != "-": out += icon(r, col + i, "right" if ch == "1" else "wrong", "ink" if ch == "1" else "red")
     return out
-def boxes(r, col, n, done, color="ink"):
-    """Progress: coloured-in boxes."""
-    return "".join(at(r, col + i, 1, 1, "", f"margin:1px 0 0 1px;background:{c(color)}" if i < done else "", "span", 'aria-hidden="true" ') for i in range(n)) + at(r, col, 1, n, "", f"box-sizing:border-box;width:calc(100% + 1px);height:calc(100% + 1px);border:2px solid {c('ink')};border-radius:3px", "div", f'role="img" aria-label="{done} of {n}" data-ink="box" ')
+def boxes(r, col, n, done, color="ink", wrong=()):
+    """Progress: coloured-in boxes, in red where the first answer was wrong."""
+    return "".join(at(r, col + i, 1, 1, "", f"margin:1px 0 0 1px;background:{c("red" if i in wrong else color)}" if i < done else "", "span", 'aria-hidden="true" ') for i in range(n)) + at(r, col, 1, n, "", f"box-sizing:border-box;width:calc(100% + 1px);height:calc(100% + 1px);border:2px solid {c('ink')};border-radius:3px", "div", f'role="img" aria-label="{done} of {n}" data-ink="box" ')
 CURVE = {"ngang": "M4 26H92", "huyen": "M4 40C34 44 64 54 92 66", "sac": "M4 44C34 44 66 30 92 8", "hoi": "M4 38C20 74 42 74 58 66S82 54 92 52", "nga": "M4 42C16 40 28 44 38 50M52 34C66 26 80 16 92 6", "nang": "M4 40C22 44 36 56 42 74"}
 def staff(r, col, tone, h=2, w=2, color="ink"):
     """The tone on the lines: four lines, low to high, like notes."""

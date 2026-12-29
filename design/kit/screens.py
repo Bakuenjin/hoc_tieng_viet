@@ -82,7 +82,7 @@ def grammar():
         + t(20, 2, 13, "Your lesson", "head", tag="h2") + rule(21, 2, 13) + boxes(22, 2, 6, 2) + t(22, 9, 6, "2 of 6 parts", color="pencil") + t(24, 2, 13, "Next: find the mistake", weight=600) + button(26, 2, 13, "Continue", "H-Exercise"))
 screen("H-Grammar", "A grammar lesson", "today", lambda: grammar())
 
-def head(done): return tap(1, 2, "close", "Close", "H-Grammar") + boxes(1, 5, 10, done)
+def head(done, *wrong): return tap(1, 2, "close", "Close", "H-Grammar") + boxes(1, 5, 10, done, wrong=wrong)
 def ask(): return t(3, 2, 13, "You tell your mother", "small", color="pencil") + t(4, 2, 13, "I haven't eaten yet.", "ask", tag="h1")
 screen("H-Exercise", "Exercise: build a sentence", "today", lambda: head(4) + ask() + laid(8, 2, 13, ["Con", "chưa"])
     + slip("ăn", 58, 284, -2) + slip("cơm", 132, 296, 1.5) + slip("rồi", 222, 280, -1) + slip("ạ", 304, 292, 2) + slip("cháu", 84, 366, 1) + slip("nấu", 190, 360, -2)
@@ -91,7 +91,7 @@ screen("H-Exercise", "Exercise: build a sentence", "today", lambda: head(4) + as
 SOLVED = "Con chưa ăn cơm ạ."
 def corrected(r, col=2):
     return flowing(r, "Con ăn", ("chưa", "moved"), "cơm ạ.", col=col)
-screen("H-Fixed", "Exercise: corrected", "today", lambda: head(5) + ask() + corrected(9)
+screen("H-Fixed", "Exercise: corrected", "today", lambda: head(5, 2) + ask() + corrected(9)
     + icon(12, 0, "wrong", "red") + t(12, 2, 13, f'{vi("chưa","red")} stands before the verb.', color="red") + icon(15, 0, "right") + flowing(14, SOLVED) + done(16, 2, 13)
     + tap(18, 2, "listen", "Listen", "H-Fixed") + tap(18, 4, "slow", "Slowly", "H-Fixed") + tap(18, 6, "record", "Record yourself", "H-Fixed")
     + glued(118, 494, 236, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', 1.5, "note", "", True)
@@ -199,14 +199,14 @@ screen("H-Type", "Type a long sentence", "today", lambda: head(4) + t(3, 2, 13, 
     + tap(26, 2, "listen", "Hear it", "H-Type") + t(26, 4, 6, link("Hear it", "H-Type")) + t(26, 9, 6, link("Use word slips", "H-Exercise"), extra="text-align:right;white-space:nowrap;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
 screen("H-Accents", "Right words, wrong accents", "today", lambda: head(4) + t(3, 2, 13, "Is this chú Hùng?", "ask", tag="h1") + icon(7, 0, "right") + flowing(6, "Đây có phải", ("la", "accents", "là", "la"), "chú") + flowing(8, "Hùng không", ("à?", "accents", "ạ?", "a?")) + done(10, 2, 13)
     + t(12, 2, 13, f'Look at the accents of {vi("là")} and {vi("ạ")}.') + tap(14, 2, "listen", "Listen", "H-Accents") + tap(14, 4, "slow", "Slowly", "H-Accents") + tap(14, 6, "record", "Record yourself", "H-Accents") + button(28, 2, 13, "Continue", "H-Who"))
-screen("H-Missing", "A forgotten and a wrong word", "today", lambda: head(5) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband.", "ask", tag="h1") + flowing(7, "Đây không", ("phải", "added"), "là", ("vợ", "struck")) + flowing(9, ("chồng", "added"), "cháu.")
+screen("H-Missing", "A forgotten and a wrong word", "today", lambda: head(5, 1, 3) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband.", "ask", tag="h1") + flowing(7, "Đây không", ("phải", "added"), "là", ("vợ", "struck")) + flowing(9, ("chồng", "added"), "cháu.")
     + icon(12, 0, "wrong", "red") + t(12, 2, 13, "Compare it with the right one.", color="red")
     + icon(15, 0, "right") + flowing(14, "Đây không phải là") + flowing(16, "chồng cháu.") + done(18, 2, 13) + tap(20, 2, "listen", "Listen", "H-Missing") + tap(20, 4, "slow", "Slowly", "H-Missing") + button(28, 2, 13, "Continue", "H-Who"))
 screen("H-Spot", "Find the mistake: tap a word", "today", lambda: head(5) + t(3, 2, 13, "You greet your father.", "small", color="pencil") + t(4, 2, 13, "Tap the mistake", "ask", tag="h1") + laid(7, 2, 13, ["Cháu", "chào", "bố", "ạ."], False))
-screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6) + t(3, 2, 13, "Tap the mistake", "ask", tag="h1") + flowing(6, "Con ăn", ("chưa", "ring"), "cơm ạ.")
+screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6, 3) + t(3, 2, 13, "Tap the mistake", "ask", tag="h1") + flowing(6, "Con ăn", ("chưa", "ring"), "cơm ạ.")
     + said(9, True, f'{vi("chưa")} belongs before the verb.') + icon(12, 0, "right") + flowing(11, SOLVED) + done(13, 2, 13) + t(14, 2, 13, "I haven't eaten yet.", "small", color="pencil")
     + tap(16, 2, "listen", "Listen", "H-Mistake") + tap(16, 4, "slow", "Slowly", "H-Mistake") + button(28, 2, 13, "Continue", "H-Who"))
-screen("H-Who", "Listen: who is talking?", "today", lambda: head(7) + t(3, 2, 13, "Who is talking to whom?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow")))
+screen("H-Who", "Listen: who is talking?", "today", lambda: head(7, 2, 5) + t(3, 2, 13, "Who is talking to whom?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow")))
     + choice(10, "A child to their mother", "on") + choice(13, "A grandchild to their grandmother") + choice(16, "A mother to her child") + button(28, 2, 13, "Check", "H-Family", "right"))
 screen("H-ToneQuiz", "Which word do you hear?", "repeat", lambda: head(4) + t(3, 2, 13, "Which word do you hear?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow"))) + tonebox(10, 2, "bố", "sac", "father") + tonebox(10, 9, "bồ", "huyen", "lover") + tonebox(18, 2, "bổ", "hoi", "nutritious") + tonebox(18, 9, "bộ", "nang", "set"))
 

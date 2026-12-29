@@ -61,7 +61,7 @@ sheet("R3-Farben", "Farben und Markieren", "Jede Farbe ist ein Stift. Rot gehör
     + mk(23, 2, t(23, 2, 8, hl("already", "pink"), weight=600), "Markiert", "Darum geht es. Einmal pro Abschnitt.") + mk(26, 2, t(26, 2, 8, link("Explain", "H-Grammar")), "Unterstrichen", "Kann man antippen.")
     + mk(29, 2, hand(28, 2, 8, "chưa ăn") + done(30, 2, 4), "Doppelt unterstrichen", "Fertig und richtig.") + mk(32, 2, t(32, 2, 8, "chưa", weight=600) + drawn(32, 5, 1, 2, "", "ink", True), "Gestrichelter Kasten", "Hier fehlt etwas.")
     + mk(23, 26, flowing(22, ("ăn", "struck"), ("chưa", "struck"), col=26, w=8), "Rot durchgestrichen", "Falsch, bleibt aber lesbar.") + mk(26, 26, t(26, 26, 8, "cháu", weight=600) + wave(27, 26, 2), "Rote Wellenlinie", "Unsicher, kommt bald wieder.")
-    + mk(29, 26, t(29, 26, 8, "rồi", weight=600) + over(28, 25, 2, 4, "M40 20C16 18 8 34 20 42S66 48 68 34S46 18 28 24"), "Rot eingekreist", "Genau hier hinschauen.") + mk(32, 26, boxes(32, 26, 7, 4), "Ausgemalte Kästchen", "Fortschritt. Ein Kästchen je Aufgabe."))
+    + mk(29, 26, t(29, 26, 8, "rồi", weight=600) + over(28, 25, 2, 4, "M40 20C16 18 8 34 20 42S66 48 68 34S46 18 28 24"), "Rot eingekreist", "Genau hier hinschauen.") + mk(32, 26, boxes(32, 26, 7, 4, wrong=(2,)), "Ausgemalte Kästchen", "Fortschritt. Rot: beim ersten Mal falsch."))
 
 # 4 Knöpfe
 def lab(r, col, w, a, b=""): return t(r, col, w, a, weight=600) + (t(r+1, col, w, b, "small", color="pencil", rows=2) if b else "")
@@ -126,7 +126,7 @@ sheet("R8-Uebungen", "Übungen", "Jede Übung hat denselben Aufbau. Wer eine ken
     + shift(tap(1, 2, "close", "Close", "H-Start") + boxes(1, 5, 10, 3), 1, 6) + t(9, 3, 13, "You tell your mother", "small", color="pencil") + t(10, 3, 13, "I haven't eaten yet.", "ask") + flowing(14, "Con", ("", "gap"), "ăn cơm ạ.", col=3)
     + "".join(drawn(18, x, 3, 4) + hand(18, x, 4, w, extra="text-align:center;") for x, w in [(3, "chưa"), (7, "rồi"), (11, "quá")]) + icon(22, 3, "wrong", "red") + t(22, 5, 13, f'{vi("rồi","red")} comes after the verb.', color="red") + button(28, 3, 13, "Continue")
     + "".join(num(6 + 3*i, 23, i+1) + t(6 + 3*i, 25, 21, a, weight=600) + t(7 + 3*i, 25, 23, b, "small", color="pencil", rows=2) for i, (a, b) in enumerate([
-        ("Kopf", "Schließen und Kästchen. Jede Aufgabe malt eins aus, Wiederholungen zählen nicht."), ("Situation", "Klein, in Bleistift. Nur wenn man sie zum Lösen braucht."), ("Aufgabe", "2 hoch: was zu tun oder zu sagen ist. Nur das Nötige, nie die halbe Lösung."),
+        ("Kopf", "Schließen und Kästchen. Jede Aufgabe malt eins aus, eine falsche in Rot. Wiederholungen zählen nicht."), ("Situation", "Klein, in Bleistift. Nur wenn man sie zum Lösen braucht."), ("Aufgabe", "2 hoch: was zu tun oder zu sagen ist. Nur das Nötige, nie die halbe Lösung."),
         ("Antwort", "Schreiblinie, Kästen oder Wortzettel. Nur eine Art pro Aufgabe."), ("Urteil", "Zeichen im Rand plus ein Satz mit dem Grund. Nie nur „falsch“."), ("Knopf", "Unten, volle Breite. Erst Check, danach Continue.")]))
     + t(25, 23, 25, "Nach der Antwort", "head", tag="h2") + rule(26, 23, 25)
     + icon(27, 23, "right") + t(27, 25, 23, "Richtig: doppelt unterstrichen, Ton läuft, der Grund steht dabei.") + icon(29, 23, "wrong", "red") + t(29, 25, 23, "Falsch: Deine Antwort bleibt stehen und wird rot korrigiert. Darunter steht der richtige Satz. Weiter geht es erst mit Continue.", rows=3))

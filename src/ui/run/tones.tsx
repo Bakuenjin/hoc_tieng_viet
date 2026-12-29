@@ -6,11 +6,11 @@ import { update } from '../../lib/store'
 import { studyTone } from '../../lib/study'
 import { toneOf } from '../../lib/vi'
 import { IconButton, Staff } from '../kit'
-import { Frame, Next, Reason, useDigits, useEnter } from './frame'
+import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
 
 export function ToneQuiz({ list, close, onOver }: { list: ToneQuestion[]; close: string; onOver: (right: number) => void }) {
   const [i, setI] = useState(0)
-  const [right, setRight] = useState(0)
+  const [results, setResults] = useState<boolean[]>([])
   useEffect(() => list.slice(i, i + 3).forEach((q) => q.set.forEach((w) => preload(w.vi, q.voice))), [list, i])
   const q = list[i]
   if (!q) return null
@@ -19,21 +19,21 @@ export function ToneQuiz({ list, close, onOver }: { list: ToneQuestion[]; close:
       key={i}
       q={q}
       close={close}
-      done={i}
+      done={results}
       total={list.length}
       onDone={(given) => {
         update((p) => studyTone(p, q, given, new Date()))
-        const now = right + (given === q.answer.vi ? 1 : 0)
-        setRight(now)
+        const now = [...results, given === q.answer.vi]
+        setResults(now)
         setI(i + 1)
         scrollTo(0, 0)
-        if (i + 1 === list.length) onOver(now)
+        if (i + 1 === list.length) onOver(now.filter(Boolean).length)
       }}
     />
   )
 }
 
-function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: string; done: number; total: number; onDone: (given: string) => void }) {
+function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: string; done: Done; total: number; onDone: (given: string) => void }) {
   const [given, setGiven] = useState<string | null>(null)
   const right = given === q.answer.vi
   useEffect(() => void play(q.answer.vi, q.voice), [q])

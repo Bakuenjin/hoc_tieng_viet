@@ -62,7 +62,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Bleistift:** Nebensachen und Übersetzungen.
 - **Rotstift:** nur Korrekturen. Nie für Knöpfe, auch nicht für „Löschen“ oder „Aufnehmen“.
 - **Marker:** Gelb für Wörter, Rosa für Grammatik, Blau für Töne, Grün für Lesen. In Übungen zeigt Blau außerdem die gewählte Antwort.
-- Farbe ist nie das einzige Zeichen. Icon, Wort oder Haken stehen immer dabei.
+- Farbe ist nie das einzige Zeichen. Icon, Wort oder Haken stehen immer dabei. Einzige Ausnahme sind die roten Kästchen im Fortschritt: Haken und Kreuz stehen dafür am Ende in der Liste.
 
 ## 5. Markieren (Blatt 3)
 
@@ -79,7 +79,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | Rote Wellenlinie | Unsicher, kommt bald wieder |
 | Rot eingekreist | Genau hier war der Fehler |
 | Gestrichelter Kasten | Hier fehlt etwas |
-| Ausgemalte Kästchen | Fortschritt oder Zeit |
+| Ausgemalte Kästchen | Fortschritt oder Zeit. Rot heißt: beim ersten Versuch falsch |
 | Haken oder Kreuz im Rand | Kann ich, kann ich noch nicht |
 
 ## 6. Knöpfe und Felder (Blatt 4)
@@ -147,7 +147,7 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 - Das gilt überall, auch bei Wörtern und Tönen. Nichts springt von selbst weiter.
 - **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert, bei falscher Reihenfolge mit Pfeil. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch. Er steht im Satz wie ein Wort, mit derselben Lücke davor und danach. Spart das eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
-- Kästchen zählen nur den ersten Versuch. Fehler kommen am Ende noch einmal.
+- Kästchen zählen nur den ersten Versuch. Falsche sind rot und bleiben es, auch wenn die Aufgabe am Ende noch einmal kommt und stimmt. Das gilt für Übungen, Töne und Tests. Gibt es mehr Aufgaben als Kästchen, teilen sich zwei eins, und es wird rot, sobald eine davon falsch war. Beim Wörterlernen und bei Fragen zum Text zeigen die Kästchen, wie viel schon sitzt, dort gibt es kein Rot.
 - Aufnahmen malen ein Kästchen pro Sekunde aus.
 
 ## 11. Zettel und Meldungen (Blatt 9)
@@ -221,6 +221,7 @@ Fragen, die jedes Element besteht:
 | Falsche Akzente im Satz, Tafel „Accents“ | gebaut | 29.12.2026 |
 | Fehlende und falsche Wörter im Satz, Tafel „Missing“ | gebaut | 29.12.2026 |
 | Gleiche Lücken zwischen geschriebenen Wörtern | gebaut | 29.12.2026 |
+| Falsche Aufgaben im Fortschritt rot | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

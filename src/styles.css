@@ -146,6 +146,7 @@ input { font: inherit; color: inherit; }
 .boxes { position: relative; display: flex; height: var(--k); }
 .boxes i { flex: none; width: var(--k); height: var(--k); }
 .boxes i.on { background: var(--ink); border: 1px solid var(--paper); border-width: 1px 0 0 1px; }
+.boxes i.wrong { background: var(--red); }
 .runhead { display: flex; gap: calc(2 * var(--k)); height: var(--k); }
 
 /* ---- Handwriting. Between two words there is half a box, also while typing: 12 px, and the space of the font is 0.3em. */

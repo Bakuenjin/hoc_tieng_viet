@@ -14,12 +14,12 @@ import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
 import { typesTelex, ViInput } from '../ViInput'
-import { Frame, Next, Reason, useDigits, useEnter } from './frame'
+import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
 
 interface Props<T extends Exercise['type']> {
   exercise: Extract<Exercise, { type: T }>
   close: string
-  done: number
+  done: Done
   total: number
   onDone: (a: Answer) => void
 }
@@ -430,7 +430,7 @@ export function Exercises({ list, close, repeat, count = true, onOver }: { list:
     scrollTo(0, 0)
     if (!next.length) onOver(results)
   }
-  return <ExerciseView key={turn} exercise={exercise} close={close} done={Math.min(turn, list.length)} total={list.length} onDone={onDone} />
+  return <ExerciseView key={turn} exercise={exercise} close={close} done={first} total={list.length} onDone={onDone} />
 }
 
 /** A question about a text. */
