@@ -145,6 +145,7 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 
 - **Richtig:** Die Antwort wird doppelt unterstrichen, danach spricht die Stimme. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
 - **Fehlende und falsche Wörter** korrigiert der Rotstift direkt im Satz. Bei mehr als 6 Änderungen, oder wenn mehr falsch als richtig ist, streicht er nur durch.
+- Verglichen wird immer mit der richtigen Lösung, die dem eigenen Satz am nächsten ist. Was richtig geschrieben ist, wird nie durchgestrichen. Ein vergessenes letztes Wort steht vor dem Satzzeichen.
 - Der Grund nennt das Wort: „**phải** is missing“, nie „Something is missing“.
 - **Akzente** zählen in Sätzen nicht, nur beim Wörterschreiben. Wer sie versucht, darf nie schlechter dastehen als jemand, der sie weglässt. Stimmen die Wörter, ist der Satz richtig und doppelt unterstrichen, und der Rotstift korrigiert die Akzente darin. Der Hinweis dazu steht ohne Haken.
 - Falsche Akzente werden direkt im Satz gezeigt, nie nur mit Worten. Gehören beide Akzente über den Buchstaben, rückt der richtige 7 px höher.

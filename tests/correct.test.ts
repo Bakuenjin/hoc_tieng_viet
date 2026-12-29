@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ROUNDS } from '../src/content/index'
+import { CHAPTERS, ROUNDS } from '../src/content/index'
+import { judge } from '../src/lib/answer'
+import { acceptedBy } from '../src/lib/session'
 import { accentMistakes, accentReason, closest, correct, edits, reason, sharedLetter } from '../src/lib/correct'
 import { tokens } from '../src/lib/vi'
 
@@ -105,4 +107,29 @@ test('the question tag is only offered to someone who tried it', () => {
   assert.equal(closest('Đây là chú Hùng không ạ?', all), all[0])
   assert.equal(closest('Đây phải là chú Hùng không ạ?', all), all[0])
   assert.equal(closest('Đây là cô Hùng phai không ạ?', all), all[1])
+})
+
+test('compares with the accepted sentence that is really closest', () => {
+  const all = ['Chú tên là gì ạ?', 'Tên chú là gì ạ?', 'Tên của chú là gì ạ?']
+  assert.equal(closest('Tên của chú là gì?', all), all[2])
+  assert.equal(closest('ten cua chu la gi', all), all[2])
+  assert.equal(closest('Tên chú là gì?', all), all[1])
+  assert.equal(closest('Chú tên gì?', all), all[0])
+})
+
+test('with one word forgotten, nothing the learner wrote is crossed out', () => {
+  for (const item of [...ROUNDS.flatMap((r) => r.pattern.items), ...CHAPTERS.flatMap((c) => c.finals)]) {
+    const all = acceptedBy(item)
+    for (const right of all) {
+      const words = tokens(right)
+      words.forEach((_, i) => {
+        const given = words.filter((_, k) => k !== i).join(' ')
+        // Right anyway, perhaps with another accent.
+        if (!given || judge(given, all) !== 'wrong') return
+        const target = closest(given, all)
+        const extra = edits(given, target).filter((e) => e.kind === 'extra')
+        assert.ok(!extra.length || /(phải|đúng) không/.test(right), `${given} → ${target}`)
+      })
+    }
+  }
 })

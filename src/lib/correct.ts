@@ -60,14 +60,20 @@ export function correct(given: string, right: string): Correction {
   return move ? { struck: [move.from], move } : { struck: edits(given, right).flatMap((e) => (e.kind === 'extra' ? [e.at] : [])) }
 }
 
+/** How much the red pen would have to do. Only another accent is half a mistake, and crossing out or moving weighs a little more than writing in: what the learner wrote may well be right. */
+export function distance(given: string, right: string): number {
+  const [have, want] = [tokens(given), tokens(right)]
+  if (findMove(have, want)) return 1.02
+  return edits(given, right, true).reduce((sum, e) => sum + (e.kind === 'extra' ? 1.01 : e.kind === 'missing' ? 1 : have[e.at] === want[e.to] ? 0 : 0.5), 0)
+}
+
 /** Does it end in "phải không?" or "đúng không?" */
 const hasTag = (s: string) => /(phai|dung) khong( a)?$/.test(syllables(s).map(plain).join(' '))
 
 /** The accepted sentence that is closest to what was written. "…, phải không?" is right, but only offered to someone who tried it: the course teaches "có phải là … không". */
 export function closest(given: string, all: string[]): string {
   const accepted = hasTag(given) ? all : all.filter((a, i) => i === 0 || !hasTag(a))
-  const off = (a: string) => correct(given, a).struck.length + Math.abs(tokens(a).length - tokens(given).length)
-  return accepted.reduce((best, a) => (off(a) < off(best) ? a : best), accepted[0])
+  return accepted.reduce((best, a) => (distance(given, a) < distance(given, best) ? a : best), accepted[0])
 }
 
 const list = (words: string[]) => words.map((w) => `**${w}**`).join(', ').replace(/, ([^,]*)$/, ' and $1')

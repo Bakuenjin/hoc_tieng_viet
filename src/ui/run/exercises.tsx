@@ -158,6 +158,14 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           })
         : own.map((text, i) => ({ text, mark: fix?.struck.includes(i) ? 'struck' : undefined }))
 
+  // A forgotten last word goes in front of the full stop or question mark, not behind it.
+  mine.forEach((w, i) => {
+    const stop = w.mark === 'added' && i > 0 && !mine[i + 1] ? mine[i - 1].text.match(/[.?!]+$/)?.[0] : undefined
+    if (!stop) return
+    mine[i - 1] = { ...mine[i - 1], text: mine[i - 1].text.slice(0, -stop.length) }
+    mine[i] = { ...w, text: w.text + stop }
+  })
+
   return (
     <Frame
       close={close}
