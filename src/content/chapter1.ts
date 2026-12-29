@@ -32,7 +32,7 @@ const greetings: Item[] = [
 
 // ---- Round 2: có ... không
 
-const YESNO = 'A yes/no question puts the word between **có** and **không**.'
+const YESNO = 'A yes/no question ends with **không**. **có** can stand before the word, but does not have to.'
 
 const howAreYou: Item[] = [
   ...ELDERS.map((p): Item => ({

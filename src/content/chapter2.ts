@@ -63,7 +63,7 @@ const describing: Item[] = [
       voice: flip(voice),
       ask: `You ask a friend about the ${en}.`,
       from: { vi: `${thing} này ngon.`, task: 'Turn it into a question.' },
-      gap: { at: 2, options: ['có', 'là', 'quá'], why: 'A yes/no question puts the quality between **có** and **không**.' },
+      gap: { at: 2, options: ['có', 'là', 'quá'], why: 'A yes/no question ends with **không**. **có** can stand before the quality, but does not have to.' },
     },
     {
       vi: `${thing} này không ngon.`,
