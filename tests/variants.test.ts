@@ -141,4 +141,8 @@ test('numbers may be typed as digits', () => {
   assert.equal(judge('Cái này 25.000', ['Cái này hai mươi lăm nghìn.']), 'right')
   assert.equal(judge('Số của em là 0912', ['Số của em là không chín một hai.']), 'right')
   assert.equal(judge('Em 32 tuổi', ['Em ba mươi mốt tuổi.']), 'wrong')
+  assert.equal(judge('Cái này 200k ạ', ['Cái này hai trăm nghìn ạ.']), 'right')
+  assert.equal(judge('Cho em 2kg cam', ['Cho em hai cân cam.']), 'right')
+  assert.equal(judge('Cái này 200.000đ', ['Cái này hai trăm nghìn.']), 'right')
+  assert.ok(!variants('Cam bốn mươi một cân.').includes('Cam bốn một cân.'))
 })

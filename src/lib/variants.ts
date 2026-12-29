@@ -55,7 +55,7 @@ const RULES: Rule[] = [
   // "vợ cháu" or "vợ của cháu", "nhà em" or "nhà của em"
   (s) => each(s, new RegExp(`(?<![\\p{L}])(${THINGS}) (?:của )?(${YOU})${end}`, 'giu'), (m) => (/ của /i.test(m) ? m.replace(/ của /i, ' ') : m.replace(new RegExp(` (${YOU})$`, 'i'), ' của $1'))),
   // Numbers are often said shorter: "hai mươi lăm" or "hai lăm". And "mươi tư" or "mươi bốn".
-  swap(/ (hai|ba|bốn|năm|sáu|bảy|tám|chín) mươi (?=(một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín)(?![\p{L}]))/iu, ' $1 '),
+  swap(/ (hai|ba|bốn|năm|sáu|bảy|tám|chín) mươi (?=(mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín)(?![\p{L}]))/iu, ' $1 '),
   swap(/ mươi bốn(?![\p{L}])/iu, ' mươi tư'),
   swap(/ mươi tư(?![\p{L}])/iu, ' mươi bốn'),
   // "Em ăn rồi" or "Em đã ăn rồi", "Anh ăn chưa?" or "Anh đã ăn chưa?"

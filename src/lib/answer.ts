@@ -79,6 +79,8 @@ const SAME: [string, string][] = [
   ['điện', 'đèn'],
   ['chén', 'bát'],
   ['nha', 'nhé'],
+  ['dù', 'ô'],
+  ['lớn', 'to'],
   ['chụp hình', 'chụp ảnh'],
   ['hình', 'ảnh'],
   ['đá banh', 'đá bóng'],
@@ -107,7 +109,12 @@ const spelled = (s: string) => normalize(s).replace(/(?<=[bcdđghklmnprstvx])[y�
 
 /** "31 tuổi", "25.000": numbers may be typed as digits. One that starts with 0 is read digit by digit. */
 const spellOut = (s: string) =>
-  s.replace(/\d{1,3}(?:[.,]\d{3})+|\d+/g, (n) => {
+  // "200k", "2kg", "200.000đ"
+  s
+    .replace(/(\d)\s*k(?!\p{L})/giu, '$1 nghìn')
+    .replace(/(\d)\s*kg(?!\p{L})/giu, '$1 cân')
+    .replace(/(\d)\s*(?:đ|vnd|vnđ)(?!\p{L})/giu, '$1')
+    .replace(/\d{1,3}(?:[.,]\d{3})+|\d+/g, (n) => {
     const digits = n.replace(/\D/g, '')
     return digits.length > 9 || /^0\d/.test(digits) ? [...digits].map((d) => inWords(Number(d))).join(' ') : inWords(Number(digits))
   })
