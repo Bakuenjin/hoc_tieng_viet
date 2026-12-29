@@ -20,7 +20,7 @@ export function TonesPage() {
           const t = toneOf(w)
           return (
             <li key={w} className="tonerow">
-              <Staff tone={t} w={3} h={2} />
+              <Staff tone={t} w={3} h={2} word={w} />
               <span>
                 <span className="head" lang="vi">
                   {TONE_WORD[t]}

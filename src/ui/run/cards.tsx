@@ -8,10 +8,12 @@ import { accentMistakes, toneLine } from '../../lib/correct'
 import { isSecure, markSeen, recall, secureWords } from '../../lib/progress'
 import { afterAnswer, meaningOptions, spellingOptions, type WordCard } from '../../lib/session'
 import { TONE_HOW, TONE_WORD } from '../../lib/spots'
+import { sound } from '../../lib/sounds'
 import { current, keepData, update } from '../../lib/store'
 import { plain, syllables, toneOf } from '../../lib/vi'
 import { Button, Hand, Icon, IconButton, Listen, Rich, Sign, Staff, TextLink } from '../kit'
 import { typesTelex, ViInput } from '../ViInput'
+import { ticked } from './exercises'
 import { Frame, Next, Reason, useDigits, useEnter } from './frame'
 
 const other = (v: Voice): Voice => (v === 'm' ? 'f' : 'm')
@@ -62,7 +64,7 @@ const Big = ({ word }: { word: string }) => {
         <p className="hand-big" lang="vi">
           <span>{word}</span>
         </p>
-        {tones.length === 1 && <Staff tone={tones[0]} w={5} h={4} />}
+        {tones.length === 1 && <Staff tone={tones[0]} w={5} h={4} word={word} waits />}
       </div>
       {tones.length === 1 && (
         <p className="small pencil">
@@ -110,7 +112,11 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
   const [given, setGiven] = useState<number | null>(null)
   const right = given !== null && options[given] === word.en
   useEffect(() => void play(word.vi, voice), [word, voice])
-  const choose = (i: number) => given === null && setGiven(i)
+  const choose = (i: number) => {
+    if (given !== null) return
+    setGiven(i)
+    ticked(options[i] === word.en)
+  }
   useDigits(options.length, choose, given === null)
   const next = () => onAnswer(right)
   useEnter(given === null ? undefined : next)
@@ -159,6 +165,9 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const finish = (right: boolean, given: string, boxes = false) => {
     setResult({ right, given, boxes })
     setPhase('done')
+    if (right) (boxes ? sound.right() : ticked(true))
+    // With only the accent wrong, the red pen is heard instead.
+    else if (boxes || (given && plain(given) !== plain(word.vi))) sound.wrong()
     void play(word.vi, voice)
   }
   const check = () => {
@@ -214,7 +223,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
               </span>
               <span className="staffs">
                 {syllables(o).map((s, k) => (
-                  <Staff key={k} tone={toneOf(s)} />
+                  <Staff key={k} tone={toneOf(s)} word={phase === 'done' && o === word.vi && !o.includes(' ') ? o : undefined} />
                 ))}
               </span>
             </button>
@@ -228,7 +237,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
             (accents.length ? (
               <div className="said g1">
                 <Sign ok={false} />
-                <Hand words={result.given.split(' ').map((text, at) => ({ text, right: accents.find((m) => m.at === at)?.right }))} />
+                <Hand words={result.given.split(' ').map((text, at) => ({ text, right: accents.find((m) => m.at === at)?.right }))} fresh />
               </div>
             ) : (
               <p className="text red said g1">
@@ -237,7 +246,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
               </p>
             ))}
           <div className="said g1">
-            <Sign ok />
+            <Sign ok fresh={result.right} />
             <p className="hand-big" lang="vi">
               <span>{word.vi}</span>
             </p>

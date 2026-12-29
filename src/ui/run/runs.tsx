@@ -1,12 +1,13 @@
 // What a practice consists of, and what stands at its end.
 import { useMemo, useState, type ReactNode } from 'react'
+import { CHAPTERS } from '../../content/index'
 import type { Chapter, Round } from '../../content/types'
 import { dueWords, finishDrill, finishTest, isSecure, RULES, topic, weakestWords, type Drill } from '../../lib/progress'
 import { finishedRounds, learned, lesson } from '../../lib/path'
 import { drillSession, DRILL_NAMES, drillsOf, mixSession, refreshSentences, reviewSession, setsForTones, spotSession, testSession, TONE_SETS, toneQuestions, wordQueue, type Exercise, type WordCard } from '../../lib/session'
 import { openSpots } from '../../lib/spots'
 import { current, update, useProgress } from '../../lib/store'
-import { Button, Check, Listen, Sign } from '../kit'
+import { Button, Check, Listen, Sign, Stamp } from '../kit'
 import { WordCards } from './cards'
 import { Exercises } from './exercises'
 import { Frame, useEnter } from './frame'
@@ -20,7 +21,7 @@ const go = (hash: string) => {
 }
 
 /** The end of every practice: a number, what it means, one way on, and the sentences. */
-function Result({ kicker, score, text, list, right, close, next, again, children }: { kicker: string; score: string; text: string; list?: Exercise[]; right?: boolean[]; close: string; next: { label: string; href: string }; again?: () => void; children?: ReactNode }) {
+function Result({ kicker, score, text, list, right, close, next, again, stamp, children }: { stamp?: string; kicker: string; score: string; text: string; list?: Exercise[]; right?: boolean[]; close: string; next: { label: string; href: string }; again?: () => void; children?: ReactNode }) {
   useEnter(() => go(next.href))
   return (
     <Frame
@@ -38,10 +39,13 @@ function Result({ kicker, score, text, list, right, close, next, again, children
         </div>
       }
     >
-      <p className="small pencil g1">{kicker}</p>
-      <h1 className="display score">
-        <span>{score}</span>
-      </h1>
+      <div className={stamp ? 'stamped' : undefined}>
+        <p className="small pencil g1">{kicker}</p>
+        <h1 className="display score">
+          <span>{score}</span>
+        </h1>
+        {stamp && <Stamp note={stamp} />}
+      </div>
       <p className="text g1">{text}</p>
       {list && right && (
         <ul className="g1">
@@ -210,6 +214,7 @@ export function TestRun({ chapter }: { chapter: Chapter }) {
   return (
     <Result
       kicker={`Test: ${chapter.title}`}
+      stamp={passed ? `CHAPTER ${CHAPTERS.indexOf(chapter) + 1} · ${new Date().toLocaleDateString('en-GB')}` : undefined}
       score={`${good} of ${right.list.length}`}
       text={passed ? 'It works in sentences you had never seen. This chapter is done.' : `${RULES.testPass} are a pass. The next try brings other sentences.`}
       list={list}

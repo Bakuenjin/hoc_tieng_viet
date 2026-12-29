@@ -49,8 +49,10 @@ input { font: inherit; color: inherit; }
   :root { --nav: calc(4.75rem + env(safe-area-inset-bottom, 0px) + mod(100svh - 4.75rem - env(safe-area-inset-bottom, 0px), var(--k))); }
 }
 .app { min-height: 100dvh; }
+/* Whatever flies may leave the page for a moment. A phone must not zoom out because of that. */
 .sheet {
   position: relative;
+  overflow-x: clip;
   width: 100%;
   min-height: calc(100dvh - var(--nav));
   margin-bottom: var(--nav);
@@ -154,6 +156,12 @@ input { font: inherit; color: inherit; }
 .boxes i.on:first-child::before { left: 4px; }
 .boxes i.on:last-child::before { right: 3px; }
 .boxes i.wrong::before { background: var(--red); }
+/* The pencil that colours it in. */
+.hatch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.boxes .hatch { clip-path: inset(4px 1px 3px 2px); }
+.boxes i:first-child .hatch { clip-path: inset(4px 1px 3px 4px); }
+.boxes i:last-child .hatch { clip-path: inset(4px 3px 3px 2px); }
+.boxes i.wrong .hatch { stroke: var(--red); }
 .runhead { display: flex; gap: calc(2 * var(--k)); height: var(--k); }
 
 /* ---- Handwriting. Between two words there is half a box, also while typing: 12 px, and the space of the font is 0.3em. */
@@ -165,9 +173,12 @@ p.hand { position: relative; min-height: calc(2 * var(--k)); }
 .w > span { position: relative; top: 0.8rem; }
 .writing { height: calc(2 * var(--k)); background: linear-gradient(to top, var(--staff) 2px, transparent 2px) 0 0 / 100% calc(2 * var(--k)), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% calc(var(--k) / 4); }
 /* Half a box down, so the lines never touch a dot below a letter. */
-.double::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% + 0.6875rem); height: 6px; border: solid var(--ink); border-width: 2px 0; transform-origin: left; }
-.witharrow { padding-top: var(--k); }
-.arrow { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.double::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% + 0.6875rem); height: 6px; }
+/* Two lines, drawn one after the other. */
+.double::after, .handbox.ok::after, .tonebox.ok .hand > span::after { background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 2px no-repeat; }
+/* A word on its way to where it belongs, and the line it leaves behind. */
+.w.ghost { position: absolute; left: 0; top: 0; color: var(--red); pointer-events: none; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
 .pen { position: absolute; left: -3px; width: calc(100% + 6px); top: 1.95rem; height: 0.6rem; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
 .pen path { vector-effect: non-scaling-stroke; }
 .pen.ringed { left: -7px; width: calc(100% + 14px); top: 0.6rem; height: 3.35rem; }
@@ -213,7 +224,7 @@ p.hand { position: relative; min-height: calc(2 * var(--k)); }
 .handbox.off { --line: var(--staff); }
 .handbox.off .hand { color: var(--pencil); }
 .handbox.ok { background: var(--paper); }
-.handbox.ok::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 5px; border: solid var(--ink); border-width: 2px 0; }
+.handbox.ok::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 5px; }
 button.slot:not(:disabled):active .handbox { background: var(--blue); }
 button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 
@@ -277,7 +288,7 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .tonebox.off .hand, .tonebox.no .hand { color: var(--pencil); }
 .tonebox.no .hand > span { text-decoration: line-through 2px var(--red); }
 .tonebox.off .staff > path:last-child { stroke: var(--staff); }
-.tonebox.ok .hand > span { border-bottom: 5px double var(--ink); }
+.tonebox.ok .hand > span::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; }
 
 .said { position: relative; }
 
@@ -363,12 +374,43 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 /* ---- Movement: pens and markers draw from left to right */
 @media (prefers-reduced-motion: no-preference) {
   .marker { animation: swipe 0.18s ease-out backwards; }
-  .double::after { animation: draw 0.18s ease-out backwards; }
-  .online .slip { animation: settle 0.12s ease-out backwards; }
+  /* 130 ms, 35 ms in the air, 120 ms. The sound in sounds.ts has the same numbers. */
+  .double.fresh::after, .handbox.ok::after, .tonebox.ok .hand > span::after { animation: lines 285ms linear var(--late, 0s) backwards; }
+  .sign.fresh path, .choice .icon path { animation: ink 0.15s var(--out) backwards; }
+  .boxes .fresh .hatch path { animation: ink 0.26s cubic-bezier(0.3, 0.1, 0.5, 1) backwards; }
+  .boxes .fresh::before { animation: appear 0.09s linear 0.2s backwards; }
+  /* A lesson is done: colour the box in, tick it, draw on to the next box, open it. Learn.tsx makes the sounds. */
+  .justdone .hatch path { animation: ink 0.39s cubic-bezier(0.3, 0.1, 0.5, 1) backwards; }
+  .justdone .num { animation: unpainted 0.46s linear; }
+  .justdone .stephead > .icon path { animation: ink 0.13s var(--out) 0.42s backwards; }
+  .justdone::before { animation: dashedline 0.72s linear; }
+  .justdone::after { animation: grow 0.13s var(--out) 0.59s backwards; }
+  .justopen .num::before { animation: dashed 0.98s linear; }
+  .justopen .outline path { animation: ink 0.26s cubic-bezier(0.5, 0, 0.2, 1) 0.72s backwards; }
+  .justopen .marker { animation: swipe 0.19s ease-out 0.95s backwards, pencilled 0.95s linear; }
+  /* The voice comes by itself and draws the curve. If it does not come, the curve shows up anyway. */
+  .waits { animation: appear 1ms linear 0.9s backwards; }
 }
+:root { --out: cubic-bezier(0.2, 0.7, 0.3, 1); }
 @keyframes swipe { from { background-size: 0 66%; } }
-@keyframes draw { from { transform: scaleX(0); } }
-@keyframes settle { from { transform: translateY(6px) rotate(-2deg); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes dashed { from, to { border-style: dashed; border-color: var(--staff); } }
+@keyframes dashedline { from, to { border-left: 2px dashed var(--staff); } }
+@keyframes pencilled { from, to { color: var(--pencil); } }
+/* The number changes its colour once the pencil has passed it. */
+@keyframes unpainted { from { background-color: transparent; color: var(--ink); } 40% { color: var(--ink); } 48% { color: var(--on-marker); } 72% { background-color: transparent; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes ink {
+  from { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+  3% { stroke-dasharray: 1 2; stroke-dashoffset: 0.97; opacity: 1; }
+  to { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+}
+@keyframes lines {
+  from { background-size: 0 2px, 0 2px; animation-timing-function: var(--out); }
+  45.6% { background-size: 100% 2px, 0 2px; }
+  57.9% { background-size: 100% 2px, 0 2px; animation-timing-function: var(--out); }
+  to { background-size: 100% 2px, 100% 2px; }
+}
 
 /* ---- Small layouts used on one page each */
 .tonerow { display: grid; grid-template-columns: calc(4 * var(--k)) minmax(0, 1fr) calc(3 * var(--k)) var(--k); height: calc(2 * var(--k)); margin-top: var(--k); }
@@ -390,6 +432,13 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 .score { position: relative; top: 0; }
 .score > span { position: relative; top: 0.406rem; }
 .score::after { content: ''; position: absolute; left: 0; top: 100%; width: calc(9 * var(--k)); height: 6px; border: solid var(--ink); border-width: 2px 0; }
+/* The stamp stands beside the number, or below it where there is no room. */
+.stamped { position: relative; min-height: calc(8 * var(--k)); }
+.stamp { position: absolute; right: 0; top: calc(4.25 * var(--k)); width: 10.5rem; height: 6.25rem; color: var(--ink); pointer-events: none; }
+.stamp svg { width: 100%; height: 100%; overflow: visible; }
+.stamp rect { fill: none; stroke: currentColor; }
+.stamp text { fill: currentColor; font-family: var(--print); font-weight: 600; text-anchor: middle; }
+@media (min-width: 800px) { .stamped { min-height: 0; } .stamp { top: calc(0.5 * var(--k)); } }
 .result { display: grid; grid-template-columns: 1fr var(--k); gap: var(--k); min-height: calc(2 * var(--k)); }
 .line-text { font: 400 1.125rem/var(--k) var(--print); position: relative; top: 0.078rem; }
 
@@ -400,6 +449,11 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 .step::before { content: ''; position: absolute; left: calc(var(--k) - 1px); top: calc(2 * var(--k)); bottom: 0; border-left: 2px dashed var(--staff); }
 .step.done::before { border-left: 2px solid var(--ink); }
 .step:last-child::before { display: none; }
+.step.justdone::after { content: ''; position: absolute; left: calc(var(--k) - 1px); top: calc(2 * var(--k)); bottom: 0; width: 2px; background: var(--ink); transform-origin: top; }
+.step.justdone:last-child::after { display: none; }
+.num { isolation: isolate; }
+.num .hatch { z-index: -1; stroke: var(--yellow); stroke-width: 7; }
+.outline { position: absolute; left: 0; top: 0; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; }
 .stephead { display: grid; grid-template-columns: calc(3 * var(--k)) minmax(0, 1fr) auto; align-items: start; width: 100%; height: calc(2 * var(--k)); color: var(--text); }
 .stephead > .icon { stroke: var(--ink); }
 .stephead .small { white-space: nowrap; }

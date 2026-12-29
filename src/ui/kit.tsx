@@ -1,18 +1,21 @@
 // The building blocks of the exercise book. Rules: design/DESIGN.md
-import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import icons from '../../design/icons.json'
 import type { Voice } from '../content/types'
-import { play } from '../lib/audio'
+import { onVoice, play } from '../lib/audio'
 import { tokens, type Tone } from '../lib/vi'
 import { marksCollide, sharedLetter } from '../lib/correct'
 import { place } from '../lib/place'
+import { redPen, type Marked } from '../lib/redpen'
+import { moves, sound } from '../lib/sounds'
 import { boxes, k, rem, useCols, useFonts, widthOf } from './fit'
+import { correctByHand } from './motion'
 
 export type IconName = keyof typeof icons
 
 export const Icon = ({ name }: { name: IconName }) => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d={icons[name]} />
+    <path pathLength={1} d={icons[name]} />
   </svg>
 )
 
@@ -177,8 +180,8 @@ export const Section = ({ title, children, sub }: { title: string; children?: Re
   </section>
 )
 
-export const Sign = ({ ok }: { ok: boolean }) => (
-  <span className={`margin sign ${ok ? '' : 'red'}`} role="img" aria-label={ok ? 'Right' : 'Wrong'}>
+export const Sign = ({ ok, fresh }: { ok: boolean; /** Drawn just now, not long ago. */ fresh?: boolean }) => (
+  <span className={`margin sign ${ok ? '' : 'red'} ${fresh ? 'fresh' : ''}`} role="img" aria-label={ok ? 'Right' : 'Wrong'}>
     <Icon name={ok ? 'right' : 'wrong'} />
   </span>
 )
@@ -194,14 +197,79 @@ export const Marks = ({ results, n = 5 }: { results: boolean[]; n?: number }) =>
   </span>
 )
 
-/** Coloured-in boxes, in red where the first answer was wrong. */
-export const Boxes = ({ done, n, label, wrong }: { done: number; n: number; label: string; wrong?: boolean[] }) => (
-  <span className="boxes" role="img" aria-label={label} style={{ width: `calc(${n} * var(--k) + 1px)` }}>
-    {Array.from({ length: n }, (_, i) => (
-      <i key={i} className={i >= done ? '' : wrong?.[i] ? 'on wrong' : 'on'} />
-    ))}
-  </span>
-)
+/** To and fro with the pencil across one box. */
+const HATCH = 'M1 15L8 3L4 22L14 3L9 22L19 3L15 22L24 6L21 22'
+
+/** Coloured-in boxes, in red where the first answer was wrong. Whatever comes after `from` is coloured in before your eyes. */
+export function Boxes({ done, n, label, wrong, from }: { done: number; n: number; label: string; wrong?: boolean[]; from?: number }) {
+  const [old] = useState(from ?? done)
+  return (
+    <span className="boxes" role="img" aria-label={label} style={{ width: `calc(${n} * var(--k) + 1px)` }}>
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} className={i >= done ? '' : `on ${wrong?.[i] ? 'wrong' : ''} ${i >= old ? 'fresh' : ''}`}>
+          {i < done && i >= old && (
+            <svg className="hatch" viewBox="0 0 24 24">
+              <path pathLength={1} d={HATCH} />
+            </svg>
+          )}
+        </i>
+      ))}
+    </span>
+  )
+}
+
+/** The one big moment: a chapter is done. Every print is a little different, like a real one. */
+export function Stamp({ note }: { note: string }) {
+  const id = useId()
+  const ref = useRef<HTMLDivElement>(null)
+  const [seed] = useState(() => Math.floor(Math.random() * 99))
+  const [turn] = useState(() => -9 + Math.random() * 5 - 2.5)
+  const pressed = useRef(false)
+  useLayoutEffect(() => {
+    if (pressed.current) return
+    pressed.current = true
+    if (moves()) {
+      const at = (d: number) => `rotate(${turn + d}deg)`
+      ref.current!.animate(
+        [
+          { opacity: 0, transform: `translateY(-26px) scale(1.55) ${at(5)}`, easing: 'cubic-bezier(.6,0,1,.6)' },
+          { opacity: 0.9, transform: `translateY(0) scale(.975) ${at(0)}`, offset: 0.72, easing: 'ease-out' },
+          { opacity: 1, transform: `translateY(0) scale(1) ${at(0)}` },
+        ],
+        { delay: 400, duration: 210, fill: 'backwards' },
+      )
+      ref.current!.parentElement!.animate([{ transform: 'none' }, { transform: 'translateY(2px)' }, { transform: 'none' }], { delay: 551, duration: 110, easing: 'ease-out' })
+    }
+    sound.stamp(moves() ? 551 : 0)
+  }, [turn])
+  return (
+    <div ref={ref} className="stamp" style={{ transform: `rotate(${turn}deg)` }}>
+      <svg viewBox="0 0 168 100" role="img" aria-label="Đạt: passed">
+        <defs>
+          <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed={seed} result="fine" />
+            <feColorMatrix in="fine" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.55" result="holes" />
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed={seed + 7} result="big" />
+            <feColorMatrix in="big" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.55" result="weak" />
+            <feComposite in="SourceGraphic" in2="holes" operator="in" result="a" />
+            <feComposite in="a" in2="weak" operator="in" result="b" />
+            <feDisplacementMap in="b" in2="fine" scale="1.6" />
+          </filter>
+        </defs>
+        <g filter={`url(#${id})`}>
+          <rect x="4" y="4" width="160" height="92" rx="12" strokeWidth="5" />
+          <rect x="12" y="12" width="144" height="76" rx="7" strokeWidth="1.6" />
+          <text x="86" y="54" fontSize="38" letterSpacing="4">
+            ĐẠT
+          </text>
+          <text x="84" y="80" fontSize="8.5" letterSpacing="1">
+            {note}
+          </text>
+        </g>
+      </svg>
+    </div>
+  )
+}
 
 /** A row in a list: name, state, arrow. The whole row can be tapped. */
 export function Row({ href, name, state, sign, lead, icon = 'next', vi }: { href: string; name: string; state: string; sign?: boolean; lead?: ReactNode; icon?: IconName; vi?: boolean }) {
@@ -294,13 +362,23 @@ const CURVE: Record<Tone, string> = {
   nang: 'M4 40C22 44 36 56 42 74',
 }
 
-/** The tone on four lines, low to high, like notes. */
-export const Staff = ({ tone, w = 2, h = 1 }: { tone: Tone; w?: number; h?: number }) => (
-  <svg className="staff" viewBox="0 0 96 80" preserveAspectRatio="none" style={{ width: k(w), height: k(h) }} aria-hidden="true">
-    <path className="lines" d="M0 20H96M0 40H96M0 60H96M0 79.5H96" />
-    <path d={CURVE[tone]} />
-  </svg>
-)
+/** The tone on four lines, low to high, like notes. With `word`, the curve is drawn while the voice says it. `waits`: the voice comes by itself, so the curve lets it go first. */
+export function Staff({ tone, w = 2, h = 1, word, waits }: { tone: Tone; w?: number; h?: number; word?: string; waits?: boolean }) {
+  const curve = useRef<SVGPathElement>(null)
+  useEffect(() => {
+    if (!word) return
+    return onVoice(word, (start, ms) => {
+      if (moves()) curve.current?.animate([{ clipPath: 'inset(-30% 100% -30% -5%)', opacity: 1 }, { clipPath: 'inset(-30% -5% -30% -5%)', opacity: 1 }], { delay: start, duration: ms, fill: 'backwards' })
+      curve.current?.classList.remove('waits')
+    })
+  }, [word])
+  return (
+    <svg className="staff" viewBox="0 0 96 80" preserveAspectRatio="none" style={{ width: k(w), height: k(h) }} aria-hidden="true">
+      <path className="lines" d="M0 20H96M0 40H96M0 60H96M0 79.5H96" />
+      <path ref={curve} className={waits ? 'waits' : undefined} d={CURVE[tone]} />
+    </svg>
+  )
+}
 
 /** The words of a sentence as they are written, with learned two-syllable words kept together. */
 export function wordsOf(sentence: string): { shown: string; token: string }[] {
@@ -314,7 +392,8 @@ export function wordsOf(sentence: string): { shown: string; token: string }[] {
   })
 }
 
-export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap' | 'added'; /** The same word with the right accents, set with the red pen. */ right?: string }
+/** `right` is the same word with the right accents, set with the red pen. */
+export type HandWord = Marked
 
 /** The letters stay as they were written. The right accent is set in red, the wrong one turns pale behind it. */
 function RedAccents({ given, right }: { given: string; right: string }) {
@@ -356,12 +435,18 @@ function RedAccents({ given, right }: { given: string; right: string }) {
   )
 }
 
-/** Handwriting. Every line starts on a box, and all words keep the same space. `arrow` shows where a misplaced word belongs. */
-export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arrow?: { from: number; to: number }; double?: boolean; pencil?: boolean }) {
+/** Handwriting. Every line starts on a box, and all words keep the same space. `fresh`: the red pen corrects it now. */
+export function Hand({ words, double, pencil, fresh, late }: { words: HandWord[]; double?: 'still' | 'fresh'; pencil?: boolean; fresh?: boolean; /** The lines below wait so many ms. */ late?: number }) {
   useFonts()
   const ref = useRef<HTMLParagraphElement>(null)
   const cols = useCols(ref)
   const space = widthOf(' ', 'hand')
+  const drawn = useRef(false)
+  useLayoutEffect(() => {
+    if (!fresh || drawn.current) return
+    drawn.current = true
+    correctByHand(ref.current!, words, redPen(words).strokes)
+  }, [fresh, words])
   // The gap is three boxes wide, or two when that saves a line.
   const gap = words.findIndex((w) => w.mark === 'gap')
   const size = (n: number) => words.map((w, i) => (i === gap ? n * 24 : widthOf(w.text, 'hand')))
@@ -369,17 +454,8 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
   const box = gap >= 0 && lines(2) < lines(3) ? 2 : 3
   const widths = size(box)
   const spots = place(widths, space, cols)
-  const fits = lines(box) === 0
-  let path = ''
-  if (arrow && fits) {
-    const end = spots.length - 1
-    const a = spots[arrow.from].x + widths[arrow.from] / 2
-    const b = arrow.to > end ? spots[end].x + widths[end] + space / 2 : spots[arrow.to].x - space / 2
-    const up = Math.max(0, 22 - Math.abs(a - b) / 6)
-    path = `M${a} 38C${a} ${up} ${b} ${up} ${b} 40M${b - 7} 31L${b} 40L${b + 7} 31`
-  }
   return (
-    <p ref={ref} className={`hand ${double ? 'double' : ''} ${pencil ? 'pencil' : ''} ${arrow && fits ? 'witharrow' : ''}`} lang="vi">
+    <p ref={ref} className={`hand ${double ? `double ${double}` : ''} ${pencil ? 'pencil' : ''}`} style={late ? ({ '--late': `${late}ms` } as CSSProperties) : undefined} lang="vi">
       {words.map((w, i) => {
         const cls = `w ${w.mark ?? ''} ${i === gap && spots[i].row > 0 ? 'low' : ''}`
         const body = (
@@ -387,17 +463,17 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
             {w.right ? <RedAccents given={w.text} right={w.right} /> : <span>{w.text}</span>}
             {w.mark === 'struck' && (
               <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 6C30 1 60 9 100 3" />
+                <path pathLength={1} d="M0 6C30 1 60 9 100 3" />
               </svg>
             )}
             {w.mark === 'added' && (
               <svg className="pen hook" viewBox="0 0 12 9" aria-hidden="true">
-                <path d="M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5" />
+                <path pathLength={1} d="M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5" />
               </svg>
             )}
             {w.mark === 'ring' && (
               <svg className="pen ringed" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12" />
+                <path pathLength={1} d="M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12" />
               </svg>
             )}
           </>
@@ -411,27 +487,22 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
           </Fragment>
         )
       })}
-      {path && (
-        <svg className="arrow" viewBox={`0 0 ${cols * 24} 48`} style={{ width: k(cols), height: k(2) }} aria-hidden="true">
-          <path d={path} />
-        </svg>
-      )}
     </p>
   )
 }
 
 /** Slips lying in the sentence. What can be tapped or moved is a slip, what is finished is handwriting. */
-export const Laid = ({ words, line }: { words: { text: string; label: string; onTap: () => void }[]; line?: boolean }) => (
+export const Laid = ({ words, line }: { words: { id?: number; text: string; label: string; onTap: (slip: HTMLElement) => void }[]; line?: boolean }) => (
   <div className={`laid ${line ? 'online' : ''}`}>
     {words.map((w, i) => (
-      <button key={i} type="button" className="slip" lang="vi" aria-label={w.label} onClick={w.onTap}>
+      <button key={w.id ?? i} type="button" className="slip" lang="vi" data-slip={w.id} aria-label={w.label} onClick={(e) => w.onTap(e.currentTarget)}>
         {w.text}
       </button>
     ))}
   </div>
 )
 
-export const HandSentence = ({ text, double, pencil }: { text: string; double?: boolean; pencil?: boolean }) => <Hand words={wordsOf(text).map((w) => ({ text: w.shown }))} double={double} pencil={pencil} />
+export const HandSentence = ({ text, double, pencil, late }: { text: string; double?: 'still' | 'fresh'; pencil?: boolean; late?: number }) => <Hand words={wordsOf(text).map((w) => ({ text: w.shown }))} double={double} pencil={pencil} late={late} />
 
 /** A drawn box around handwriting. Three rows high, as wide as the word needs. */
 export function HandBox({ text, label, hot, w, state, onClick }: { text: string; label?: string; hot?: boolean; w?: number; state?: 'ok' | 'no' | 'off'; onClick?: () => void }) {

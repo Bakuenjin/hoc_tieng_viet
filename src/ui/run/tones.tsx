@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { play, preload } from '../../lib/audio'
 import type { ToneQuestion } from '../../lib/session'
 import { TONE_WORD } from '../../lib/spots'
+import { sound } from '../../lib/sounds'
 import { update } from '../../lib/store'
 import { studyTone } from '../../lib/study'
 import { toneOf } from '../../lib/vi'
@@ -41,6 +42,8 @@ function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: 
     // Afterwards, the boxes play their own word, so they can be compared.
     if (given !== null) return void play(vi, q.voice)
     setGiven(vi)
+    if (vi === q.answer.vi) sound.right()
+    else sound.wrong()
     void play(q.answer.vi, q.voice)
   }
   useDigits(q.set.length, (i) => choose(q.set[i].vi), given === null)
@@ -60,7 +63,7 @@ function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: 
               <span>{w.vi}</span>
             </span>
             <span className="staffs">
-              <Staff tone={toneOf(w.vi)} />
+              <Staff tone={toneOf(w.vi)} word={given === null ? undefined : w.vi} />
             </span>
             <span className="small pencil">{w.en.split(',')[0]}</span>
           </button>

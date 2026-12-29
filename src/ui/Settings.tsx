@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { play } from '../lib/audio'
 import { emptyProgress, readProgress, type Progress, type Settings } from '../lib/progress'
+import { sound } from '../lib/sounds'
 import { current, update, useProgress } from '../lib/store'
 import { useSpread } from './fit'
 import { Back, Button, Check, Dialog, LinkRow, Message, Section, Title } from './kit'
@@ -43,6 +44,19 @@ export function SettingsPage({ whole }: { whole?: boolean }) {
               {s.label}
             </Check>
           ))}
+        </div>
+      </Section>
+      <Section title="Sounds">
+        <div className="checks g1">
+          <Check
+            on={settings.sounds}
+            onClick={() => {
+              set({ sounds: !settings.sounds })
+              sound.right()
+            }}
+          >
+            Pen and paper
+          </Check>
         </div>
       </Section>
       <Section title="Paper">

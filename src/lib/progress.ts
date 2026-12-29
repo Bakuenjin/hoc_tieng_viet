@@ -40,6 +40,8 @@ export interface Settings {
   speed: number
   typing: boolean
   theme: 'auto' | 'light' | 'dark'
+  /** Pen and paper. The voices are always there. */
+  sounds: boolean
 }
 
 export interface Progress {
@@ -68,7 +70,7 @@ export const emptyProgress = (): Progress => ({
   tests: {},
   tasks: {},
   flags: {},
-  settings: { speed: 0.85, typing: false, theme: 'auto' },
+  settings: { speed: 0.85, typing: false, theme: 'auto', sounds: true },
 })
 
 // ---- Rules. Starting values, meant to be tuned after a week of use.

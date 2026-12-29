@@ -142,14 +142,14 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 | Hören, Töne, Wer spricht, Stammbaum | Nur die Frage |
 | Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern. Wer den Akzent gleich mittippt, bekommt die Auswahlkästen nicht zu sehen |
 
-- **Richtig:** Die Antwort wird doppelt unterstrichen, und der Ton läuft. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
+- **Richtig:** Die Antwort wird doppelt unterstrichen, danach spricht die Stimme. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
 - **Fehlende und falsche Wörter** korrigiert der Rotstift direkt im Satz. Bei mehr als 6 Änderungen, oder wenn mehr falsch als richtig ist, streicht er nur durch.
 - Der Grund nennt das Wort: „**phải** is missing“, nie „Something is missing“.
 - **Akzente** zählen in Sätzen nicht, nur beim Wörterschreiben. Wer sie versucht, darf nie schlechter dastehen als jemand, der sie weglässt. Stimmen die Wörter, ist der Satz richtig und doppelt unterstrichen, und der Rotstift korrigiert die Akzente darin. Der Hinweis dazu steht ohne Haken.
 - Falsche Akzente werden direkt im Satz gezeigt, nie nur mit Worten. Gehören beide Akzente über den Buchstaben, rückt der richtige 7 px höher.
 - Zwischen der eigenen Antwort und dem Grund bleibt ein Kästchen frei, damit kein „g“ in den Text hängt.
 - Das gilt überall, auch bei Wörtern und Tönen. Nichts springt von selbst weiter.
-- **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert, bei falscher Reihenfolge mit Pfeil. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
+- **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert. Ein Wort an der falschen Stelle wird durchgestrichen, wandert im Bogen an seinen Platz und steht dort rot. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch. Er steht im Satz wie ein Wort, mit derselben Lücke davor und danach. Spart das eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
 - Kästchen zählen nur den ersten Versuch. Falsche sind rot und bleiben es, auch wenn die Aufgabe am Ende noch einmal kommt und stimmt. Das gilt für Übungen, Töne und Tests. Gibt es mehr Aufgaben als Kästchen, teilen sich zwei eins, und es wird rot, sobald eine davon falsch war. Beim Wörterlernen und bei Fragen zum Text zeigen die Kästchen, wie viel schon sitzt, dort gibt es kein Rot.
 - Aufnahmen malen ein Kästchen pro Sekunde aus.
@@ -183,7 +183,7 @@ Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist g
 - Inhaltsbreite = Bildschirmbreite minus 3 Kästchen, abgerundet auf ganze Kästchen. Eine Seite ist höchstens 24 Kästchen breit.
 - Titel brechen um und brauchen dann 4 Reihen. Sätze brechen nur zwischen Wörtern um.
 - Zwei Knöpfe nebeneinander brauchen 12 Kästchen, sonst stehen sie untereinander.
-- Wortzettel rasten in 120 ms ein. Linien und Marker ziehen sich in 180 ms von links nach rechts auf. Nichts blinkt, hüpft oder feiert. Bei reduzierter Bewegung erscheint alles sofort.
+- Alles zu Bewegung und Klang steht in Abschnitt 16.
 
 ## 14. Neue Elemente (Blatt 12)
 
@@ -228,7 +228,7 @@ Fragen, die jedes Element besteht:
 | Falsche Aufgaben im Fortschritt rot, mit schmalem Papierrand | gebaut | 29.12.2026 |
 | Kapitel-Übersicht, Tafel „Chapters“ | gebaut | 29.12.2026 |
 | Seiten enden mit einem ganzen Kästchen, Settings als eigene Lasche | gebaut | 29.12.2026 |
-| Bewegung und Klang, Probeseite `design/kit/motion.html` | Vorschlag, noch nicht in der App | 29.12.2026 |
+| Bewegung und Klang, Stempel, Schalter in den Settings | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
@@ -243,6 +243,27 @@ Fragen, die jedes Element besteht:
 - Pro Seite gibt es eine markierte Stelle und einen großen Knopf. Wer nur diesen Knopf drückt, kommt durch den ganzen Kurs.
 - Fällige Wörter und Schwachstellen warten auf Practise. Ab 5 fälligen Wörtern steht oben auf dem Pfad ein leiser Hinweis.
 
+## 16. Bewegung und Klang
+
+Alles, was sich bewegt oder klingt, ist ein Stift, Papier oder die Hand der Lehrerin. Nichts blinkt, hüpft oder feiert.
+
+| Anlass | Was passiert | Dauer |
+|---|---|---|
+| Richtig | Haken, dann zwei schnelle Striche unter den Satz | 285 ms |
+| Falsch | Der Rotstift streicht durch, schreibt hinein, kreist ein, verschiebt. Die anderen Wörter machen Platz | meist unter 500, nie über 750 ms |
+| Wortzettel | Hebt sich, fliegt, landet. Die anderen rücken nach | 190 ms |
+| Fortschritt | Das Kästchen wird mit dem Bleistift ausgemalt, sobald die nächste Aufgabe kommt | 260 ms |
+| Tonkurve | Wächst genau so lange, wie das Wort in der Aufnahme zu hören ist | wie die Stimme |
+| Lektion geschafft | Kästchen gelb ausmalen, abhaken, Linie zum nächsten Schritt, der öffnet sich | 1,1 s |
+| Kapiteltest bestanden | Ein Stempel landet neben dem Ergebnis. Der einzige große Moment | 210 ms |
+
+- **Keine Tonhöhe.** Die Geräusche bestehen aus Rauschen. Das Nächste, was man hört, ist ein vietnamesischer Ton, und den darf nichts verfälschen.
+- **Erst der Stift, dann die Stimme.** Die Stimme wartet, bis der Stift fertig ist.
+- **Niemand wartet.** Continue geht sofort, auch mitten in einer Bewegung.
+- Geräusche lassen sich in den Settings ausschalten. Bei „Bewegung reduzieren“ erscheint alles sofort.
+- Nur was sich gerade geändert hat, bewegt sich. Wer eine Seite zum zweiten Mal öffnet, sieht sie fertig.
+- Dauern stehen in `src/styles.css`, `src/lib/redpen.ts` und `src/lib/sounds.ts`. Bild und Ton haben immer dieselben Zahlen.
+
 ## Baukasten benutzen
 
 ```bash
@@ -255,4 +276,4 @@ Die echte App misst `http://localhost:5173/design/kit/app.html`: alle Seiten in 
 
 Screens stehen in `kit/screens.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.
 
-Bewegung und Klang lassen sich auf einer eigenen Probeseite ausprobieren: `http://localhost:5173/design/kit/motion.html`. Die Geräusche entstehen in `design/kit/sounds.js` aus Rauschen und haben absichtlich keine Tonhöhe, damit sie den vietnamesischen Tönen nicht in die Quere kommen.
+Bewegung und Klang lassen sich auf einer eigenen Probeseite ausprobieren: `http://localhost:5173/design/kit/motion.html`. Die Geräusche entstehen in `src/lib/pens.ts` aus Rauschen und haben absichtlich keine Tonhöhe, damit sie den vietnamesischen Tönen nicht in die Quere kommen.

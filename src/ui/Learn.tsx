@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { CHAPTERS, ROUNDS } from '../content/index'
 import type { Chapter } from '../content/types'
-import { about, aboutChapter, chapterDone, chapterState, currentChapter, currentStep, grammarOpen, learned, nameOf, stateOf, stepsOf, todo, wordsDone, type Step } from '../lib/path'
+import { about, aboutChapter, chapterDone, chapterState, currentChapter, currentStep, grammarOpen, learned, nameOf, stateOf, stepsOf, todo, wordsDone, type Step, type StepState } from '../lib/path'
 import { dueWords, topic } from '../lib/progress'
+import { sound } from '../lib/sounds'
 import { useProgress } from '../lib/store'
 import { useSpread } from './fit'
 import { TopicPage } from './Grammar'
@@ -84,19 +85,65 @@ export function Chapters() {
   )
 }
 
+/** How each step looked when the learner last saw it. What changed since then is drawn now. */
+const seen = new Map<string, StepState>()
+
+function useBefore(id: string, state: StepState, row: React.RefObject<HTMLElement | null>): StepState {
+  const [before, setBefore] = useState(seen.get(id) ?? state)
+  useEffect(() => {
+    // On a phone the path also exists behind an exercise, where nobody sees it.
+    if (!row.current?.offsetParent) return
+    const was = seen.get(id)
+    seen.set(id, state)
+    if (was && was !== state) setBefore(was)
+  }, [id, state, row])
+  return before
+}
+
+/** To and fro with the pencil across a box of two by two. */
+const WIDE = 'M-2 20L18 -2L-2 40L32 -2L4 50L46 2L16 50L50 14L30 50L50 32'
+
 function StepRow({ step, open, onToggle }: { step: Step; open: boolean; onToggle: () => void }) {
   const p = useProgress()
   const state = stateOf(p, step)
   const now = currentStep(p)
   const next = state === 'now' ? todo(p, step) : undefined
   const row = useRef<HTMLLIElement>(null)
+  const before = useBefore(step.id, state, row)
+  const justDone = before === 'now' && state === 'done'
+  const justOpen = before === 'later' && state === 'now'
+  const rang = useRef(false)
+  // The same moments as in styles.css: colour it in, tick it, draw on to the next box, open it.
+  useEffect(() => {
+    if (!justDone || rang.current || !row.current?.offsetParent) return
+    rang.current = true
+    sound.colour(0, 380, 8)
+    sound.stroke(420, 130, 0.9)
+    if (row.current.nextElementSibling) {
+      sound.stroke(590, 120, 0.7)
+      sound.stroke(720, 250, 0.8)
+      sound.marker(950, 190)
+    }
+  }, [justDone])
   // The note may open below the tabs. Bring it up.
   useEffect(() => {
     if (open) row.current?.querySelector('.notepad')?.scrollIntoView({ block: 'nearest' })
   }, [open])
   const body = (
     <>
-      <span className={`num ${state === 'done' ? 'full' : state === 'later' ? 'shut' : ''}`}>{step.kind === 'lesson' ? step.n : <Icon name={step.kind === 'tones' ? 'tones' : step.kind === 'text' ? 'reading' : 'right'} />}</span>
+      <span className={`num ${state === 'done' ? 'full' : state === 'later' ? 'shut' : ''}`}>
+        {justDone && (
+          <svg className="hatch" viewBox="0 0 48 48" aria-hidden="true">
+            <path pathLength={1} d={WIDE} />
+          </svg>
+        )}
+        {justOpen && (
+          <svg className="outline" viewBox="0 0 49 49" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength={1} d="M24.5 1H45a3 3 0 0 1 3 3V45a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3H25" />
+          </svg>
+        )}
+        {step.kind === 'lesson' ? step.n : <Icon name={step.kind === 'tones' ? 'tones' : step.kind === 'text' ? 'reading' : 'right'} />}
+      </span>
       <span>
         <span className="head">{next ? <Mark color={next.color}>{nameOf(step)}</Mark> : nameOf(step)}</span>
         <span className="small pencil">{next ? next.state : about(p, step)}</span>
@@ -106,7 +153,7 @@ function StepRow({ step, open, onToggle }: { step: Step; open: boolean; onToggle
   )
   const page = step.kind === 'tones' ? '#/tones' : step.kind === 'text' ? `#/reading/${step.chapter.id}` : `#/run/test/${step.chapter.id}`
   return (
-    <li ref={row} className={`step ${state}`} aria-current={next ? 'step' : undefined}>
+    <li ref={row} className={`step ${state} ${justDone ? 'justdone' : justOpen ? 'justopen' : ''}`} aria-current={next ? 'step' : undefined}>
       {next ? (
         <div className="stephead">{body}</div>
       ) : state === 'done' && step.kind !== 'lesson' ? (

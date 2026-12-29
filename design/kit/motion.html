@@ -49,13 +49,14 @@
   .tonestage .curve { clip-path: inset(-20% 100% -20% -8%); }
 
   /* 6: the path */
-  .num .fill { position: absolute; inset: 0; background: var(--yellow); transform-origin: left; clip-path: inset(0 100% 0 0); }
+  .num .fill { position: absolute; inset: 0; background: var(--yellow); opacity: 0; }
+  .num .hatch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; fill: none; stroke: var(--yellow); stroke-width: 7; stroke-linejoin: round; }
+  .num .hatch path { opacity: 0; }
   .num::before { z-index: 1; }
   .num b { position: relative; z-index: 1; font-weight: 600; }
   .num .frame2 { position: absolute; left: 0; top: 0; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; }
   .num.free::before { display: none; }
   .step .grow { position: absolute; left: calc(var(--k) - 1px); top: calc(2 * var(--k)); bottom: 0; width: 2px; background: var(--ink); transform: scaleY(0); transform-origin: top; }
-  .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 
   /* 7: the stamp */
   .stampplace { position: relative; min-height: calc(7 * var(--k)); }
@@ -77,7 +78,7 @@ import '/src/tokens.css'
 import '/src/styles.css'
 import icons from '/design/icons.json'
 import files from '/src/content/audio.json'
-import { pens } from './sounds.js'
+import { pens } from '/src/lib/pens.ts'
 
 // ---------- State
 const state = { pen: 'bleistift', sound: true, slow: false, voice: true }
@@ -126,6 +127,9 @@ const w = (text, cls = '') => `<span class="w ${cls}"><span class="txt">${text}<
 const line = (words) => `<div class="said"><span class="margin sign"></span><p class="hand" lang="vi">${words.map((x) => (typeof x === 'string' ? w(x) : w(...x))).join(' ')}</p></div>`
 const underline = '<span class="stroke2"><i></i><i></i></span>'
 
+/** To and fro across a box of two by two. */
+const WIDE = 'M-2 20L18 -2L-2 40L32 -2L4 50L46 2L16 50L50 14L30 50L50 32'
+
 // ---------- The scenes. Each returns its stage and what its buttons do.
 const scenes = [
   {
@@ -139,7 +143,7 @@ const scenes = [
       draw(sign.querySelector('path'), 130)
       go(a, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 130)
       go(b, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 120, OUT, 165)
-      sounds().double(state.pen, [T(130), T(120), T(35)])
+      sounds().double(0, [T(130), T(120), T(35)], state.pen)
       await wait(360)
       void speak('m|con chào mẹ ạ')
     } },
@@ -217,9 +221,9 @@ const scenes = [
     acts: Object.fromEntries([['cô', 'ngang'], ['bồ', 'huyen'], ['bố', 'sac'], ['bổ', 'hoi'], ['cỗ', 'nga'], ['bộ', 'nang']].map(([word, tone]) => [word, (st) => sing(st, word, tone)])),
   },
   {
-    name: 'Lektion geschafft', text: 'Das Kästchen wird gelb, die Linie wächst weiter, der nächste Schritt öffnet sich.',
+    name: 'Lektion geschafft', text: 'Das Kästchen wird gelb ausgemalt, die Linie wächst weiter, der nächste Schritt öffnet sich.',
     html: () => `<ol class="path">
-      <li class="step a"><span class="grow"></span><div class="stephead"><span class="num"><span class="fill"></span><b>2</b></span><span><span class="head">Taste and hunger</span><span class="small pencil">The words are in. Now the grammar.</span></span><span class="end"></span></div></li>
+      <li class="step a"><span class="grow"></span><div class="stephead"><span class="num"><svg class="hatch" viewBox="0 0 48 48"><path pathLength="1" d="${WIDE}"/></svg><span class="fill"></span><b>2</b></span><span><span class="head">Taste and hunger</span><span class="small pencil">The words are in. Now the grammar.</span></span><span class="end"></span></div></li>
       <li class="step later b"><div class="stephead"><span class="num shut"><b>3</b></span><span><span class="head">Already or not yet</span><span class="small pencil">7 words, then “Not yet, already”</span></span></div></li></ol>`, keep: 5,
     acts: { Geschafft: lesson },
   },
@@ -331,7 +335,7 @@ function colour(st, right) {
   box.innerHTML = `<svg viewBox="0 0 24 24"><path d="${HATCH}"/></svg>`
   draw(box.querySelector('path'), 260, 'cubic-bezier(.3,.1,.5,1)')
   box.animate([{ opacity: 0 }, { opacity: 1 }], { pseudoElement: '::before', duration: T(90), delay: T(200), fill: 'both' })
-  sounds().scribble(0, T(255), state.pen, 6)
+  sounds().scribble(0, T(255), 6, state.pen)
 }
 
 // ---------- The tone, drawn while the voice speaks
@@ -369,10 +373,11 @@ async function lesson(st, scene) {
   reset(st, scene)
   const a = st.querySelector('.a'), b = st.querySelector('.b')
   await wait(120)
-  sounds().marker(0, T(200))
-  go(a.querySelector('.fill'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 200)
+  sounds().scribble(0, T(380), 8, state.pen)
+  draw(a.querySelector('.hatch path'), 390, 'cubic-bezier(.3,.1,.5,1)')
+  go(a.querySelector('.fill'), [{ opacity: 0 }, { opacity: 1 }], 130, 'linear', 330)
   a.querySelector('.num b').style.color = 'var(--on-marker)'
-  await wait(190)
+  await wait(420)
   a.querySelector('.end').innerHTML = icon('right')
   draw(a.querySelector('.end path'), 130)
   sounds().stroke(0, T(130), { pen: state.pen, level: 0.9 })
@@ -441,7 +446,7 @@ blatt.querySelectorAll('.check').forEach((b) => b.addEventListener('click', () =
   const { name, value } = b.dataset
   state[name] = value === undefined ? !state[name] : value
   paint()
-  if (name === 'pen') sounds().double(state.pen, [130, 120, 35])
+  if (name === 'pen') sounds().double(0, [130, 120, 35], state.pen)
 }))
 document.querySelector('#less').hidden = !matchMedia('(prefers-reduced-motion: reduce)').matches
 

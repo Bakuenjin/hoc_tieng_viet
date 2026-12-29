@@ -1,10 +1,14 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { boxesFor } from '../../lib/place'
+import { sound } from '../../lib/sounds'
 import { useCols } from '../fit'
 import { Boxes, Button, Rich, Sign, Tap } from '../kit'
 
 /** How many are done, or how each of them went the first time. */
 export type Done = number | boolean[]
+
+/** How many boxes were full on the page before. Every exercise is a new page, so it cannot know by itself. */
+const before = { run: '', filled: 0 }
 
 /** Close, progress, content, and one button at the bottom. Every exercise looks like this. */
 export function Frame({ close, done, total, children, foot }: { close: string; done?: Done; total?: number; children: ReactNode; foot?: ReactNode }) {
@@ -14,11 +18,19 @@ export function Frame({ close, done, total, children, foot }: { close: string; d
   const count = Array.isArray(done) ? done.length : (done ?? 0)
   const boxes = Array.isArray(done) ? boxesFor(done, total ?? 0, n) : []
   const wrong = Array.isArray(done) ? done.filter((r) => !r).length : 0
+  const filled = boxes.length ? boxes.filter(Boolean).length : Math.floor((count / (total ?? 1)) * n + 1e-9)
+  const run = `${location.hash} ${total}`
+  const [from] = useState(before.run === run ? before.filled : filled)
+  useEffect(() => {
+    if (total === undefined) return
+    if (before.run === run && filled > before.filled) sound.colour()
+    Object.assign(before, { run, filled })
+  }, [run, filled, total])
   return (
     <>
       <div ref={head} className="runhead">
         <Tap icon="close" label="Close. Your progress is saved." href={close} />
-        {total !== undefined && done !== undefined && <Boxes n={n} done={boxes.length ? boxes.filter(Boolean).length : Math.floor((count / total) * n + 1e-9)} wrong={boxes.map((b) => b === 'wrong')} label={`${count} of ${total}${wrong ? `, ${wrong} wrong` : ''}`} />}
+        {total !== undefined && done !== undefined && <Boxes n={n} done={filled} from={from} wrong={boxes.map((b) => b === 'wrong')} label={`${count} of ${total}${wrong ? `, ${wrong} wrong` : ''}`} />}
       </div>
       {children}
       {foot && <div className="foot">{foot}</div>}
@@ -73,7 +85,7 @@ export function Next({ onClick }: { onClick: () => void }) {
 /** Why it is so, after right and wrong answers alike. */
 export const Reason = ({ children, ok = false }: { children: string; ok?: boolean }) => (
   <p className={`text said ${ok ? '' : 'red'}`}>
-    <Sign ok={ok} />
+    <Sign ok={ok} fresh />
     <Rich>{children}</Rich>
   </p>
 )

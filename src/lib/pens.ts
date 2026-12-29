@@ -1,22 +1,33 @@
 // Sounds of pen and paper, made from noise. None of them has a pitch: the next thing to be heard is a Vietnamese tone.
 // `pens(ctx, out)` works with a live and with an offline context, so the sounds can be measured too.
 
-/** Three pens. hp and lp cut the noise, mid is where the nib is loudest, grain is how rough the paper feels. */
-export const PENS = {
+export interface Pen {
+  hp: number
+  mid: number
+  lp: number
+  grain: number
+  body: number
+  level: number
+}
+
+/** Three pens. The app writes with the pencil. hp and lp cut the noise, mid is where the nib is loudest, grain is how rough the paper feels. */
+export const PENS: Record<'bleistift' | 'fineliner' | 'fueller', Pen> = {
   bleistift: { hp: 700, mid: 2700, lp: 6200, grain: 0.7, body: 0.16, level: 0.13 },
   fineliner: { hp: 1700, mid: 4600, lp: 10500, grain: 0.35, body: 0.08, level: 0.1 },
   fueller: { hp: 500, mid: 1900, lp: 4600, grain: 0.45, body: 0.2, level: 0.145 },
 }
-const FELT = { hp: 250, mid: 900, lp: 2300, grain: 0.12, body: 0.1, level: 0.125 }
+const FELT: Pen = { hp: 250, mid: 900, lp: 2300, grain: 0.12, body: 0.1, level: 0.125 }
 
-const vary = (v, by = 0.08) => v * (1 + (Math.random() * 2 - 1) * by)
+const vary = (v: number, by = 0.08) => v * (1 + (Math.random() * 2 - 1) * by)
 
-export function pens(ctx, out) {
+type PenName = keyof typeof PENS
+
+export function pens(ctx: BaseAudioContext, out: AudioNode) {
   const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
   const data = noise.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
 
-  const source = (t, dur) => {
+  const source = (t: number, dur: number) => {
     const s = ctx.createBufferSource()
     s.buffer = noise
     s.loop = true
@@ -24,7 +35,7 @@ export function pens(ctx, out) {
     s.stop(t + dur + 0.05)
     return s
   }
-  const filter = (type, frequency, Q = 0.7, gain = 0) => {
+  const filter = (type: BiquadFilterType, frequency: number, Q = 0.7, gain = 0) => {
     const f = ctx.createBiquadFilter()
     f.type = type
     f.frequency.value = Math.min(frequency, ctx.sampleRate / 2 - 100)
@@ -32,15 +43,15 @@ export function pens(ctx, out) {
     f.gain.value = gain
     return f
   }
-  const gain = (value) => {
+  const gain = (value: number) => {
     const g = ctx.createGain()
     g.gain.value = value
     return g
   }
-  const chain = (...nodes) => nodes.reduce((a, b) => (a.connect(b), b))
+  const chain = (...nodes: AudioNode[]) => nodes.reduce((a, b) => (a.connect(b), b))
 
   /** A short knock: something light touches the desk. */
-  function knock(t, { low, high, ms, level, Q = 0.7 }) {
+  function knock(t: number, { low, high, ms, level, Q = 0.7 }: { low: number; high: number; ms: number; level: number; Q?: number }) {
     const dur = ms / 1000
     const g = gain(0)
     g.gain.setValueAtTime(0, t)
@@ -50,7 +61,7 @@ export function pens(ctx, out) {
   }
 
   /** One stroke of a pen. It gets louder and brighter where the hand is fast. */
-  function stroke(at, ms, { pen = 'bleistift', level = 1, bend = 1 } = {}) {
+  function stroke(at: number, ms: number, { pen = 'bleistift', level = 1, bend = 1 }: { pen?: PenName | Pen; level?: number; bend?: number } = {}) {
     const p = typeof pen === 'string' ? PENS[pen] : pen
     const t = ctx.currentTime + at / 1000
     const dur = Math.max(0.03, ms / 1000)
@@ -82,21 +93,21 @@ export function pens(ctx, out) {
   return {
     stroke,
     /** Two quick lines under the sentence. */
-    double: (pen, [a, b, gap]) => {
-      stroke(0, a, { pen, level: 1 })
-      stroke(a + gap, b, { pen, level: 0.85, bend: 1.07 })
+    double: (at: number, [a, b, gap]: [number, number, number], pen: PenName = 'bleistift') => {
+      stroke(at, a, { pen, level: 1 })
+      stroke(at + a + gap, b, { pen, level: 0.85, bend: 1.07 })
     },
     /** Writing: one small stroke per letter, never two alike. */
-    write: (at, ms, letters, pen) => {
+    write: (at: number, ms: number, letters: number, pen: PenName = 'bleistift') => {
       const each = ms / letters
       for (let i = 0; i < letters; i++) stroke(at + i * each + Math.random() * each * 0.2, each * vary(0.8, 0.2), { pen, level: vary(0.62, 0.3), bend: vary(0.92, 0.15) })
     },
     /** Colouring a box: to and fro. */
-    scribble: (at, ms, pen, turns = 5) => {
+    scribble: (at: number, ms: number, turns = 6, pen: PenName = 'bleistift') => {
       const each = ms / turns
       for (let i = 0; i < turns; i++) stroke(at + i * each, each * 1.05, { pen, level: 0.7 + (i % 2) * 0.12, bend: i % 2 ? 1.12 : 0.92 })
     },
-    marker: (at, ms, level = 1) => stroke(at, ms, { pen: FELT, level }),
+    marker: (at: number, ms: number, level = 1) => stroke(at, ms, { pen: FELT, level }),
     /** A slip of paper leaves the table. */
     lift: () => knock(ctx.currentTime, { low: 2200, high: 7000, ms: vary(80, 0.2), level: 0.1 }),
     /** A slip of paper lands on the line. */

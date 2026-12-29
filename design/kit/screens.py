@@ -16,9 +16,8 @@ def word(x):
     """A written word: plain, or (text, mark). Accents carry two more: the right word and the letters without accent."""
     if isinstance(x, str): return x
     text, mark, *more = x
-    colr, inner = {"struck": "pencil", "moved": "pencil", "added": "red"}.get(mark, "ink"), text
-    if mark in ("struck", "moved"): inner += pen("M0 6C30 1 60 9 100 3", "left:-3px;top:18.4px", "0 0 100 10", "calc(100% + 6px)", "9.6px")
-    if mark == "moved": inner += pen("M28 38C28 9-47 9-47 40M-54 31L-47 40L-40 31", "left:0;top:-36.8px", "0 0 60 48", "60px", "48px")
+    colr, inner = {"struck": "pencil", "added": "red"}.get(mark, "ink"), text
+    if mark == "struck": inner += pen("M0 6C30 1 60 9 100 3", "left:-3px;top:18.4px", "0 0 100 10", "calc(100% + 6px)", "9.6px")
     if mark == "added": inner += pen("M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5", "left:-12px;top:38.2px", "0 0 12 9", "12px", "9px")
     if mark == "gap": inner = f'<span aria-hidden="true" style="position:absolute;left:0;top:-36.8px;width:72px;height:73px;box-sizing:border-box;border:2px dashed {c("ink")};border-radius:3px"></span>'
     if mark == "accents":
@@ -101,11 +100,11 @@ screen("H-Exercise", "Exercise: build a sentence", "today", lambda: head(4) + as
 
 SOLVED = "Con chưa ăn cơm ạ."
 def corrected(r, col=2):
-    return flowing(r, "Con ăn", ("chưa", "moved"), "cơm ạ.", col=col)
+    return flowing(r, "Con", ("chưa", "added"), "ăn", ("chưa", "struck"), "cơm", col=col) + flowing(r + 2, "ạ.", col=col)
 screen("H-Fixed", "Exercise: corrected", "today", lambda: head(5, 2) + ask() + corrected(9)
-    + icon(12, 0, "wrong", "red") + t(12, 2, 13, f'{vi("chưa","red")} stands before the verb.', color="red") + icon(15, 0, "right") + flowing(14, SOLVED) + done(16, 2, 13)
-    + tap(18, 2, "listen", "Listen", "H-Fixed") + tap(18, 4, "slow", "Slowly", "H-Fixed") + tap(18, 6, "record", "Record yourself", "H-Fixed")
-    + glued(118, 494, 236, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', 1.5, "note", "", True)
+    + icon(14, 0, "wrong", "red") + t(14, 2, 13, f'{vi("chưa","red")} stands before the verb.', color="red") + icon(17, 0, "right") + flowing(16, SOLVED) + done(18, 2, 13)
+    + tap(20, 2, "listen", "Listen", "H-Fixed") + tap(20, 4, "slow", "Slowly", "H-Fixed") + tap(20, 6, "record", "Record yourself", "H-Fixed")
+    + glued(118, 542, 236, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', 1.5, "note", "", True)
     + button(28, 2, 8, "Another like this", "H-Exercise", "repeat") + button(28, 11, 4, "Next", "H-Grammar", "", "second"))
 
 screen("H-Word", "One word", "search", lambda: tap(1, 2, "back", "Back", "H-Words") + t(1, 4, 9, "Yet and already", "small", color="pencil") + hand(3, 2, 6, "chưa", big=True) + staff(3, 9, "ngang", 4, 5)
@@ -238,17 +237,20 @@ def aloud(r, text, en, rec=None, mine=False):
     return out
 screen("H-Aloud", "Read aloud", "today", lambda: tap(1, 2, "back", "Back", "H-Read") + t(1, 4, 9, "Family dinner", "small", color="pencil") + t(2, 2, 13, "You are Tom", "title", tag="h1") + t(5, 2, 13, "Listen, say it, compare.")
     + aloud(7, "Con chào bố mẹ ạ!", "Hello, Mum and Dad!", None, True) + aloud(12, "Cháu chào cậu Minh ạ!", "Hello, uncle Minh!", 3) + aloud(17, "Con mời bố mẹ ăn cơm ạ.", "Please enjoy the meal, Mum and Dad.") + aloud(22, "Món này ngon quá!", "This dish is so good!") + t(26, 2, 13, "Your recordings stay on this device.", "small", color="pencil") + button(28, 2, 13, "Done", "H-Read", "right"))
+def stamp(r, note):
+    """The one big moment. Only for a passed test."""
+    return at(r, 8, 4, 7, f'<svg viewBox="0 0 168 100" width="168" height="100" role="img" aria-label="Đạt" style="display:block;overflow:visible;transform:rotate(-8deg);color:{c("ink")}"><g fill="none" stroke="currentColor"><rect x="4" y="4" width="160" height="92" rx="12" stroke-width="5"/><rect x="12" y="12" width="144" height="76" rx="7" stroke-width="1.6"/></g><g fill="currentColor" text-anchor="middle" style="{LEX};font-weight:600"><text x="86" y="54" font-size="38" letter-spacing="4">ĐẠT</text><text x="84" y="80" font-size="8.5" letter-spacing="1">{note}</text></g></svg>', "pointer-events:none")
 def resrow(r, ok, text, en): return icon(r, 0, "right" if ok else "wrong", "ink" if ok else "red") + t(r, 2, 11, text, weight=500, lang="vi", extra="white-space:nowrap;") + t(r+1, 2, 11, en, "small", color="pencil") + tap(r, 14, "listen", "Listen", "H-Result")
-screen("H-Result", "Test result", "today", lambda: t(1, 2, 13, "Test: Meeting the family", "small", color="pencil") + t(2, 2, 10, "6 of 7", "display", tag="h1", extra="white-space:nowrap;") + rule(5, 2, 9, "ink", True) + t(6, 2, 13, "It works in sentences you had never seen.")
-    + "".join(resrow(9 + 2*i, k, a, b) for i, (k, a, b) in enumerate([(1, "Cháu chào dì ạ.", "Hello."), (1, "Em tên là gì?", "What is your name?"), (0, "Cháu khỏe ạ, còn cô?", "I'm well, and you?"), (1, "Đây là mẹ cháu ạ.", "This is my mother."), (1, "Con không khỏe ạ.", "I'm not well."), (1, "Anh có khỏe không ạ?", "How are you?"), (1, "Dì có khỏe không ạ?", "How are you?")]))
-    + button(28, 2, 8, "Back to your path", "H-Start") + button(28, 11, 4, "Again", "H-Exercise", "", "second"))
+screen("H-Result", "Test result", "today", lambda: t(1, 2, 13, "Test: Meeting the family", "small", color="pencil") + t(2, 2, 10, "6 of 7", "display", tag="h1", extra="white-space:nowrap;") + rule(5, 2, 9, "ink", True) + stamp(5, "CHAPTER 1 · 29/12/2026").replace("grid-area:6/9/","margin-top:6px;grid-area:6/9/") + t(10, 2, 13, "It works in sentences you had never seen.")
+    + "".join(resrow(13 + 2*i, k, a, b) for i, (k, a, b) in enumerate([(1, "Cháu chào dì ạ.", "Hello."), (1, "Em tên là gì?", "What is your name?"), (0, "Cháu khỏe ạ, còn cô?", "I'm well, and you?"), (1, "Đây là mẹ cháu ạ.", "This is my mother."), (1, "Con không khỏe ạ.", "I'm not well."), (1, "Anh có khỏe không ạ?", "How are you?"), (1, "Dì có khỏe không ạ?", "How are you?")]))
+    + button(29, 2, 8, "Back to your path", "H-Start") + button(29, 11, 4, "Again", "H-Exercise", "", "second"))
 def check(r, col, w, text, on, name=""):
     return drawn(r, col, 1, 1) + (icon(r, col, "right") if on else "") + t(r, col+1, w-1, text, extra="padding-left:8px;white-space:nowrap;") + at(r, col, 1, w, "", "border:0;background:none;z-index:1", "button", f'type="button" role="checkbox" aria-checked="{"true" if on else "false"}" aria-label="{name}{text}" data-ink="box" ')
 screen("H-Settings", "Settings", "search", lambda: tap(1, 2, "back", "Back", "H-Start") + t(1, 4, 9, "Look up", "small", color="pencil") + t(2, 2, 13, "Settings", "title", tag="h1")
     + t(6, 2, 13, "Speech", "head", tag="h2") + rule(7, 2, 13) + check(8, 2, 4, "Slow", False, "Speech: ") + check(8, 6, 4, "Calm", True, "Speech: ") + check(8, 10, 4, "Natural", False, "Speech: ")
-    + t(11, 2, 13, "Paper", "head", tag="h2") + rule(12, 2, 13) + check(13, 2, 4, "Auto", True, "Paper: ") + check(13, 6, 4, "White", False, "Paper: ") + check(13, 10, 4, "Dark", False, "Paper: ")
-    + t(16, 2, 13, "Your progress", "head", tag="h2") + rule(17, 2, 13) + t(17, 2, 13, "Stored on this device only.", "small", color="pencil") + button(19, 2, 6, "Save a file", "", "", "second") + button(19, 9, 6, "Load a file", "", "", "second")
-    + t(23, 2, 13, "More", "head", tag="h2") + rule(24, 2, 13) + tap(25, 2, "fix", "Check the sentences", "H-Settings") + t(25, 4, 11, link("Check all sentences", "H-Settings")) + tap(27, 2, "repeat", "Start over", "H-Settings") + t(27, 4, 11, link("Start over", "H-Settings")) + t(29, 2, 13, "Voices: VieNeu-TTS v3 Turbo, computer-made", "small", color="pencil"))
+    + t(11, 2, 13, "Sounds", "head", tag="h2") + rule(12, 2, 13) + check(13, 2, 8, "Pen and paper", True)
+    + t(16, 2, 13, "Paper", "head", tag="h2") + rule(17, 2, 13) + check(18, 2, 4, "Auto", True, "Paper: ") + check(18, 6, 4, "White", False, "Paper: ") + check(18, 10, 4, "Dark", False, "Paper: ")
+    + t(21, 2, 13, "Your progress", "head", tag="h2") + rule(22, 2, 13) + t(22, 2, 13, "Stored on this device only.", "small", color="pencil") + button(24, 2, 6, "Save a file", "", "", "second") + button(24, 9, 6, "Load a file", "", "", "second"))
 def confirm():
     return (start() + at(0, 0, 32, 17, "", f'background:{c("cover")};opacity:.55;z-index:2', "div", 'aria-hidden="true" ')
         + dialog(36, 250, "Start over?", "This deletes all progress on this device. It cannot be undone.", "Keep it", "Delete"))

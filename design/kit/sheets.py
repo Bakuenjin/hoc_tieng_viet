@@ -151,7 +151,7 @@ sheet("R10-Dunkel", "Dunkelmodus", "Schwarzes Papier und Gelstifte. Raster, Grö
     + t(21, 2, 46, "So sieht es aus", "head", tag="h2") + rule(22, 2, 46)
     + t(23, 2, 13, hl("Not yet, already", "pink"), "title") + para(25, 2, 13, "Der Marker deckt im Dunkeln die ganze Schrift ab.", 2) + button(28, 2, 6, "Practise", "", "fix") + button(28, 9, 6, "Explain", "", "", "second")
     + arearow(23, "Words", "56 known", "words", "yellow", "H-WordsIndex").replace("grid-area:24/3/", "grid-area:24/19/").replace("grid-area:24/6/", "grid-area:24/22/").replace("grid-area:25/6/", "grid-area:25/22/").replace("grid-area:24/15/", "grid-area:24/30/") + shift(pattern(26, P1, 2), 16) + t(30, 18, 13, "Tinte auf Marker ist das Violett vom hellen Heft.", rows=2)
-    + shift(corrected(24), 32) + t(27, 34, 14, "Rot ist heller, aber immer noch nur für Fehler.", rows=2) + slip("chưa", 34*K+8, 29*K+6, -2) + slip("rồi", 38*K, 29*K+10, 1.5) + t(32, 34, 14, "Wortzettel sind nachts dunkler Karton."))
+    + shift(corrected(23), 32) + t(27, 34, 14, "Rot ist heller, aber immer noch nur für Fehler.", rows=2) + slip("chưa", 34*K+8, 29*K+6, -2) + slip("rồi", 38*K, 29*K+10, 1.5) + t(32, 34, 14, "Wortzettel sind nachts dunkler Karton."))
 H.theme(LIGHT)
 
 # 11 Größen

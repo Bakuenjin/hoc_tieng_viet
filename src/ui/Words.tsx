@@ -103,7 +103,7 @@ export function WordPage({ word }: { word: Word }) {
         </p>
         {tones.length === 1 && (
           <div>
-            <Staff tone={tones[0]} w={5} h={4} />
+            <Staff tone={tones[0]} w={5} h={4} word={word.vi} />
           </div>
         )}
       </div>

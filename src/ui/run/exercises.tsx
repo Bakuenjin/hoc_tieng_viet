@@ -1,5 +1,5 @@
 // The kinds of exercise. All share one frame and one way to correct.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { display, roundById } from '../../content/index'
 import { cap } from '../../content/people'
 import type { Item } from '../../content/types'
@@ -7,11 +7,14 @@ import { judge, sentenceIsRight } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
 import { accentMistakes, accentReason, closest, correct, edits, reason, worthMarking } from '../../lib/correct'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
+import { redPen } from '../../lib/redpen'
+import { sound } from '../../lib/sounds'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
 import { normalize, plain, syllables, tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
+import { closeUp, fly } from '../motion'
 import { useRecorder } from '../recorder'
 import { typesTelex, ViInput } from '../ViInput'
 import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
@@ -40,16 +43,28 @@ function Echo({ item }: { item: Item }) {
   )
 }
 
-/** The right sentence, underlined twice. What it means only comes now, unless it was part of the task. */
-const Right = ({ text, en, words }: { text: string; en?: string; /** The learner's own sentence, with its accents corrected. */ words?: HandWord[] }) => (
-  <>
-    <div className="said g1">
-      <Sign ok />
-      {words ? <Hand words={words} double /> : <HandSentence text={text} double />}
-    </div>
-    {en && <p className="small pencil">{en}</p>}
-  </>
-)
+/** The right sentence, underlined twice. What it means only comes now, unless it was part of the task. `drawn`: the answer was right, so the lines are drawn now, after so many ms. */
+const Right = ({ text, en, words, drawn }: { text: string; en?: string; /** The learner's own sentence, with its accents corrected. */ words?: HandWord[]; drawn?: number }) => {
+  const double = drawn === undefined ? 'still' : 'fresh'
+  const heard = useRef(false)
+  useLayoutEffect(() => {
+    if (drawn === undefined || heard.current) return
+    heard.current = true
+    sound.right(drawn)
+  }, [drawn])
+  return (
+    <>
+      <div className="said g1">
+        <Sign ok fresh={double === 'fresh'} />
+        {words ? <Hand words={words} double={double} late={drawn} fresh /> : <HandSentence text={text} double={double} late={drawn} />}
+      </div>
+      {en && <p className="small pencil">{en}</p>}
+    </>
+  )
+}
+
+/** A tick or a stroke, where the pen has nothing else to do. */
+export const ticked = (right: boolean) => (right ? sound.stroke(0, 150, 1) : sound.wrong())
 
 const Remember = ({ children }: { children: string }) => (
   <Note turn={1.5}>
@@ -103,6 +118,23 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const next = () => onDone({ right: !!result?.right, given: result?.given ?? '' })
   useEnter(result ? next : check)
 
+  // A slip flies from where it lay to where it goes.
+  const table = useRef<HTMLDivElement>(null)
+  const trip = useRef<{ id: number; from: DOMRect; others: Map<HTMLElement, DOMRect> } | null>(null)
+  const move = (id: number, slip: HTMLElement) => {
+    const others = [...table.current!.querySelectorAll<HTMLElement>('.laid .slip')].filter((n) => n !== slip)
+    trip.current = { id, from: slip.getBoundingClientRect(), others: new Map(others.map((n) => [n, n.getBoundingClientRect()])) }
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+  }
+  useLayoutEffect(() => {
+    if (!trip.current || !table.current) return
+    const { id, from, others } = trip.current
+    trip.current = null
+    const slip = table.current.querySelector<HTMLElement>(`[data-slip="${id}"]:not(:disabled)`)
+    closeUp([...others.keys()], others)
+    if (slip) fly(slip, from)
+  }, [chosen])
+
   const switchInput = () => {
     update((p) => ({ ...p, settings: { ...p.settings, typing: !typing } }))
     setTyping(!typing)
@@ -126,18 +158,22 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const plan = fix && !fix.move ? edits(result!.given, target, typing) : []
   const written = tokens(typed)
   const wanted = wordsOf(target)
+  const moved = fix?.move
+  const goesTo = moved && wanted[moved.to > moved.from ? moved.to - 1 : moved.to].shown.replace(/[.,?!]+$/, '')
   const mine: HandWord[] = accents.length
     ? (asWritten ? typed.split(' ') : syllables(typed)).map((text, at) => {
         const m = accents.find((x) => x.at === at)
         return { text, right: m?.right, mark: m && accents.length <= RINGS ? 'ring' : undefined }
       })
-    : plan.length
-      ? plan.flatMap((e): HandWord[] => {
-          if (e.kind === 'missing') return worthMarking(plan) ? [{ text: wanted[e.to].shown.replace(/[.,?!]+$/, ''), mark: 'added' }] : []
-          if (e.kind === 'extra') return [{ text: own[e.at], mark: 'struck' }]
-          return [{ text: own[e.at], right: written[e.at] === wanted[e.to].token ? undefined : wanted[e.to].token }]
-        })
-      : own.map((text, i) => ({ text, mark: fix?.struck.includes(i) ? 'struck' : undefined }))
+    : moved
+      ? [...own, null].flatMap((text, i): HandWord[] => [...(i === moved.to ? [{ text: goesTo!, mark: 'added' as const, moved: true }] : []), ...(text === null ? [] : [i === moved.from ? { text, mark: 'struck' as const, moved: true } : { text }])])
+      : plan.length
+        ? plan.flatMap((e): HandWord[] => {
+            if (e.kind === 'missing') return worthMarking(plan) ? [{ text: wanted[e.to].shown.replace(/[.,?!]+$/, ''), mark: 'added' }] : []
+            if (e.kind === 'extra') return [{ text: own[e.at], mark: 'struck' }]
+            return [{ text: own[e.at], right: written[e.at] === wanted[e.to].token ? undefined : wanted[e.to].token }]
+          })
+        : own.map((text, i) => ({ text, mark: fix?.struck.includes(i) ? 'struck' : undefined }))
 
   return (
     <Frame
@@ -191,7 +227,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           {!result.right && (
             <>
               <div className="g1">
-                <Hand words={mine} arrow={fix?.move} />
+                <Hand words={mine} fresh />
               </div>
               {/* One free box, so the tail of a g does not hang into the text. */}
               <div className="g1">
@@ -199,7 +235,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
               </div>
             </>
           )}
-          <Right text={target} en={type === 'say' ? undefined : item.en} words={accents.length ? mine : undefined} />
+          <Right text={target} en={type === 'say' ? undefined : item.en} words={accents.length ? mine : undefined} drawn={result.right ? redPen(accents.length ? mine : []).total : undefined} />
           {result.right && normalize(target) !== normalize(item.vi) && (
             <p className="small pencil">
               Also right: <span lang="vi">{item.vi}</span>
@@ -225,27 +261,28 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           <p className="small pencil">Accents don't count here. Try them anyway.{typesTelex() && ' Telex works: as is á.'}</p>
         </>
       ) : (
-        <>
+        <div ref={table}>
           <div className="g1">
             <Laid
               line
               words={chosen.map((i, k) => ({
+                id: i,
                 text: k === 0 ? cap(display(tiles[i])) : display(tiles[i]),
                 label: `Take ${tiles[i]} back`,
-                onTap: () => setChosen((c) => c.filter((t) => t !== i)),
+                onTap: (slip) => move(i, slip),
               }))}
             />
           </div>
           <Snap>
             <div className="slips">
               {tiles.map((t, i) => (
-                <button key={i} type="button" className="slip" lang="vi" disabled={chosen.includes(i)} onClick={() => setChosen((c) => (c.includes(i) ? c : [...c, i]))}>
+                <button key={i} type="button" className="slip" lang="vi" data-slip={i} disabled={chosen.includes(i)} onClick={(e) => move(i, e.currentTarget)}>
                   {display(t)}
                 </button>
               ))}
             </div>
           </Snap>
-        </>
+        </div>
       )}
     </Frame>
   )
@@ -260,6 +297,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
   const choose = (o: string) => {
     if (given !== null) return
     setGiven(o)
+    if (o !== answer) sound.wrong()
     void play(item.vi, item.voice)
   }
   useDigits(options.length, (i) => choose(options[i]), given === null)
@@ -275,7 +313,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
         </div>
       ) : (
         <div className="hasgap">
-          <Right text={item.vi} en={cue === item.en ? undefined : item.en} />
+          <Right text={item.vi} en={cue === item.en ? undefined : item.en} drawn={right ? 0 : undefined} />
         </div>
       )}
       <div className="frame answers">
@@ -309,19 +347,20 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   useDigits(words.length, choose, given === null)
   const next = () => onDone({ right, given: given === null ? '' : words[given].token })
   useEnter(given === null ? undefined : next)
+  const marked: HandWord[] = words.map((w, i) => ({ text: w.shown, mark: i === at ? 'ring' : undefined }))
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       {cue && <p className="small pencil g1">{cue}</p>}
       <h1 className={`ask ${cue ? '' : 'g1'}`}>Tap the mistake</h1>
       <div className="g1">
-        {given === null ? <Laid words={words.map((w, i) => ({ text: w.shown, label: w.token, onTap: () => choose(i) }))} /> : <Hand words={words.map((w, i) => ({ text: w.shown, mark: i === at ? 'ring' : undefined }))} />}
+        {given === null ? <Laid words={words.map((w, i) => ({ text: w.shown, label: w.token, onTap: () => choose(i) }))} /> : <Hand words={marked} fresh />}
       </div>
       {given !== null && (
         <>
           <div className="g1">
             <Reason ok={right}>{item.wrong!.why}</Reason>
           </div>
-          <Right text={item.vi} en={item.en} />
+          <Right text={item.vi} en={item.en} drawn={right ? redPen(marked).total : undefined} />
           <Echo item={item} />
         </>
       )}
@@ -370,7 +409,7 @@ function Who({ exercise: { item, options }, close, done, total, onDone }: Props<
           <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(item.vi, item.voice, true)} />
         </div>
       ) : (
-        <Right text={item.vi} en={item.en} />
+        <Right text={item.vi} en={item.en} drawn={right ? 0 : undefined} />
       )}
       <Choices
         options={options}
@@ -378,6 +417,7 @@ function Who({ exercise: { item, options }, close, done, total, onDone }: Props<
         given={given}
         onAnswer={(o) => {
           setGiven(o)
+          if (o !== item.who) sound.wrong()
           void play(item.vi, item.voice)
         }}
       />
@@ -390,7 +430,12 @@ function Family({ exercise: { node, ask, options }, close, done, total, onDone }
   const answer = ask === 'them' ? node.vi : node.self
   const [given, setGiven] = useState<string | null>(null)
   const right = given === answer
-  const choose = (o: string) => given === null && setGiven(o)
+  const choose = (o: string) => {
+    if (given !== null) return
+    setGiven(o)
+    if (o === answer) sound.right()
+    else sound.wrong()
+  }
   useDigits(options.length, (i) => choose(options[i]), given === null)
   const next = () => onDone({ right, given: given ?? '' })
   useEnter(given === null ? undefined : next)
@@ -444,7 +489,15 @@ export function Question({ close, done, total, question, options, answer, why, o
       <h1 className="ask g1">
         <Rich>{question}</Rich>
       </h1>
-      <Choices options={options} answer={options[answer]} given={given} onAnswer={setGiven} />
+      <Choices
+        options={options}
+        answer={options[answer]}
+        given={given}
+        onAnswer={(o) => {
+          setGiven(o)
+          ticked(o === options[answer])
+        }}
+      />
       {given !== null && (
         <div className="g1">
           <Reason ok={right}>{why}</Reason>
