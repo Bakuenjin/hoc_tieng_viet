@@ -80,5 +80,6 @@ test('longer words written in one go count too', () => {
   assert.equal(unglue('Em đi Sapa'), 'Em đi Sa pa')
   assert.equal(unglue('em o hanoi'), 'em o ha noi')
   assert.equal(unglue('Em đang nghỉ'), 'Em đang nghỉ')
+  assert.equal(unglue('đi một đoạn nữa'), 'đi một đoạn nữa')
   assert.equal(judge('em chua di sapa', ['Em chưa đi Sa Pa.']), 'plain')
 })

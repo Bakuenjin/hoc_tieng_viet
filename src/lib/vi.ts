@@ -93,13 +93,16 @@ export function tokens(s: string): string[] {
   return [...out]
 }
 
+/** One syllable, in plain letters. "doan" could be "đồ ăn", but it is "đoạn". */
+const SYLLABLE = /^(?:ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdghklmnprstvx])?[aeiouy]{1,3}(?:ng|nh|ch|[cmnpt])?$/
+
 const JOINED = new Map(COMPOUNDS.map((w) => [plain(w).replace(/ /g, ''), w]))
 
 /** "Sapa", "Hanoi", "xinloi": longer words written in one go are taken apart. */
 export const unglue = (s: string): string =>
   s.replace(/\p{L}{4,}/gu, (w) => {
     const whole = JOINED.get(plain(w))
-    if (!whole || KNOWN.has(w.toLowerCase())) return w
+    if (!whole || SYLLABLE.test(plain(w))) return w
     // The letters stay as they were typed, only the gaps come back.
     let at = 0
     const letters = [...nfc(w)]
