@@ -82,10 +82,16 @@ export function inWords(n: number): string {
 export function item({ gaps = [], wrongs = [], alt = [], casual, ...rest }: Draft): Item {
   const [firstGap, ...moreGaps] = gaps.map((g) => gap(rest.vi, g))
   const [firstMistake, ...moreMistakes] = wrongs.map(mistake)
-  const said = alt.flatMap(expand)
-  const all = casual ? [...said, ...[rest.vi, ...said].map(otherA)] : said
-  const others = [...new Set(all)].filter((a) => normalize(a) !== normalize(rest.vi))
-  return { ...rest, ...(others.length && { alt: others }), gap: firstGap, gaps: moreGaps, wrong: firstMistake, wrongs: moreMistakes }
+  let others: string[] | undefined
+  const written = (): string[] => {
+    const said = alt.flatMap(expand)
+    const all = casual ? [...said, ...[rest.vi, ...said].map(otherA)] : said
+    return [...new Set(all)].filter((a) => normalize(a) !== normalize(rest.vi))
+  }
+  const made: Item = { ...rest, gap: firstGap, gaps: moreGaps, wrong: firstMistake, wrongs: moreMistakes }
+  // There can be hundreds of other wordings. They are only written out for the sentence that is asked, so the app starts at once.
+  if (alt.length || casual) Object.defineProperty(made, 'alt', { enumerable: true, configurable: true, get: () => (others ??= written()) })
+  return made
 }
 
 export const items = (list: Draft[]): Item[] => list.map(item)
