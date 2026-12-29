@@ -13,6 +13,7 @@ import { tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
+import { typesTelex, ViInput } from '../ViInput'
 import { Frame, Next, Reason, useDigits, useEnter } from './frame'
 
 interface Props<T extends Exercise['type']> {
@@ -182,9 +183,9 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
       ) : typing ? (
         <>
           <div className="writing g1">
-            <input ref={field} className="writeline" value={text} onChange={(e) => setText(e.target.value)} lang="vi" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" aria-label="Your sentence in Vietnamese" />
+            <ViInput field={field} value={text} onChange={setText} label="Your sentence in Vietnamese" />
           </div>
-          <p className="small pencil">Accents are optional here.</p>
+          <p className="small pencil">Accents are optional here.{typesTelex() && ' Telex works: as is á.'}</p>
         </>
       ) : (
         <>

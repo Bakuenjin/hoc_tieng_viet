@@ -133,7 +133,7 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 | Fehler finden | „Tap the mistake“ und der Satz. Die Situation nur, wenn die Anrede falsch ist |
 | Satz bauen | Situation und Bedeutung, denn die Anrede hängt vom Gegenüber ab |
 | Hören, Töne, Wer spricht, Stammbaum | Nur die Frage |
-| Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern |
+| Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern. Wer den Akzent gleich mittippt, bekommt die Auswahlkästen nicht zu sehen |
 
 - **Richtig:** Die Antwort wird doppelt unterstrichen, und der Ton läuft. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
 - Das gilt überall, auch bei Wörtern und Tönen. Nichts springt von selbst weiter.

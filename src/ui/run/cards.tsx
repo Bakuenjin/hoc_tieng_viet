@@ -11,6 +11,7 @@ import { current, keepData, update } from '../../lib/store'
 import { syllables, toneOf } from '../../lib/vi'
 import { Button, Icon, IconButton, Listen, Rich, Sign, Staff, TextLink } from '../kit'
 import { TONE_HOW } from '../Tones'
+import { typesTelex, ViInput } from '../ViInput'
 import { Frame, Next, Reason, useDigits, useEnter } from './frame'
 
 const other = (v: Voice): Voice => (v === 'm' ? 'f' : 'm')
@@ -155,15 +156,15 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const voice = wordVoice(word)
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<'type' | 'accent' | 'done'>('type')
-  const [result, setResult] = useState({ right: false, given: '' })
+  const [result, setResult] = useState({ right: false, given: '', boxes: false })
   const field = useRef<HTMLInputElement>(null)
   const options = useMemo(() => spellingOptions(word.vi), [word])
   const newHere = secureWords(current()).length < HINT_UNTIL
 
   useEffect(() => field.current?.focus({ preventScroll: true }), [])
 
-  const finish = (right: boolean, given: string) => {
-    setResult({ right, given })
+  const finish = (right: boolean, given: string, boxes = false) => {
+    setResult({ right, given, boxes })
     setPhase('done')
     void play(word.vi, voice)
   }
@@ -172,11 +173,11 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
     if (accentOpen(text, word.vi)) setPhase('accent')
     else finish(judge(text, [word.vi]) === 'right', text.trim())
   }
-  const choose = (i: number) => finish(options[i] === word.vi, options[i])
+  const choose = (i: number) => finish(options[i] === word.vi, options[i], true)
   useDigits(options.length, choose, phase === 'accent')
   const next = () => onAnswer(result.right)
-  // The answer was one of the boxes, so the boxes show what was right.
-  const picked = phase === 'done' && options.includes(result.given)
+  // Only whoever was asked for the accent sees the boxes again.
+  const picked = phase === 'done' && result.boxes
   useEnter(phase === 'type' ? check : phase === 'done' ? next : undefined)
 
   return (
@@ -206,9 +207,9 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
       {phase === 'type' && (
         <>
           <div className="writing g1">
-            <input ref={field} className="writeline" value={text} onChange={(e) => setText(e.target.value)} lang="vi" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" aria-label="Your answer in Vietnamese" />
+            <ViInput field={field} value={text} onChange={setText} label="Your answer in Vietnamese" />
           </div>
-          {newHere && <p className="small pencil">Plain letters are enough. The accent comes next.</p>}
+          {newHere && <p className="small pencil">Plain letters are enough. The accent comes next.{typesTelex() && ' Telex works too.'}</p>}
         </>
       )}
       {(phase === 'accent' || picked) && (
