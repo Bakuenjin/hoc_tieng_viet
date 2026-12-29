@@ -45,8 +45,8 @@ export function SettingsPage() {
       {message && <Message>{message}</Message>}
       <Section title="Speech">
         <div className="checks g1" role="radiogroup" aria-label="Speech">
-          {SPEEDS.map((s, i) => (
-            <Check key={s.value} radio w={i === 2 ? 5 : 4} on={settings.speed === s.value} onClick={() => (set({ speed: s.value }), void play('Con chào bố mẹ ạ.', 'm'))}>
+          {SPEEDS.map((s) => (
+            <Check key={s.value} radio w={4} on={settings.speed === s.value} onClick={() => (set({ speed: s.value }), void play('Con chào bố mẹ ạ.', 'm'))}>
               {s.label}
             </Check>
           ))}
@@ -54,8 +54,8 @@ export function SettingsPage() {
       </Section>
       <Section title="Paper">
         <div className="checks g1" role="radiogroup" aria-label="Paper">
-          {PAPERS.map((s, i) => (
-            <Check key={s.value} radio w={i === 1 ? 5 : 4} on={settings.theme === s.value} onClick={() => set({ theme: s.value })}>
+          {PAPERS.map((s) => (
+            <Check key={s.value} radio w={4} on={settings.theme === s.value} onClick={() => set({ theme: s.value })}>
               {s.label}
             </Check>
           ))}

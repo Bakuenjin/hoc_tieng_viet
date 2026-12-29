@@ -87,6 +87,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Klein:** unterstrichener Text.
 - **Nur Icon:** 2 mal 2 umrandet, mit kleinem Wort darunter, wo Platz ist.
 - **Wortzettel:** lose und leicht schief. Auf der Linie rasten sie ein und bleiben Zettel, bis geprüft wird. Erst das Ergebnis steht in Schreibschrift.
+- **Kästchen zum Ankreuzen:** Das Wort steht 8 px neben seinem Kästchen, zum nächsten Kästchen bleibt deutlich mehr. Mehrere nebeneinander sind je 4 breit.
 - **Regel dahinter:** Was man antippen oder verschieben kann, ist ein Zettel. Was fertig ist, ist geschrieben. Durch einen Akzent läuft nie ein Strich.
 - **Auf gelben Zetteln:** dunkle Druckfarbe mit gelber Schrift. Violett wirkt auf Gelb schmutzig.
 - Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: Linienfarbe mit Schrift in Bleistift.

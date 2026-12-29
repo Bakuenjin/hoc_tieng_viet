@@ -42,7 +42,7 @@ window.appcheck = async (route, width, height = 844) => {
       if (Math.max(...off) > 1) bad.push(`${name}: line off by ${Math.max(...off).toFixed(1)} px`)
       const left = rects[0].left - o.left
       const block = e.closest('p, h1, h2, li, dt, dd') ?? e
-      if (block.firstChild === t && s.textAlign !== 'center' && !e.closest('.between > :last-child:not(:first-child), .pair .link') && near(left) > 1) bad.push(`${name}: left off by ${near(left).toFixed(1)} px`)
+      if (block.firstChild === t && s.textAlign !== 'center' && !e.closest('.between > :last-child:not(:first-child), .pair .link, .check') && near(left) > 1) bad.push(`${name}: left off by ${near(left).toFixed(1)} px`)
       if (Math.max(...rects.map((r) => r.right)) > o.right - 10) bad.push(`${name}: runs off the page`)
     }
     for (const b of page.querySelectorAll('.button, .handbox, .iconbutton button, .tonebox, .choice')) {

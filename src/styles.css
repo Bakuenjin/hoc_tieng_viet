@@ -87,7 +87,7 @@ input { font: inherit; color: inherit; }
 .button:active:not(:disabled) { transform: translateY(2px); }
 .button.main:active:not(:disabled) { background: var(--cover); color: #fff; }
 .button:disabled { background: var(--grid); color: var(--pencil); }
-.pair { display: flex; flex-wrap: wrap; column-gap: var(--k); }
+.pair { display: flex; flex-wrap: wrap; gap: var(--k); }
 .pair > * + * { margin-top: 0; }
 
 /* A line drawn with the pen: it lies on the grid lines. */
@@ -113,7 +113,8 @@ input { font: inherit; color: inherit; }
 .textlink { white-space: nowrap; }
 .textlink.small { top: 0.195rem; }
 
-.check { position: relative; display: flex; gap: var(--k); height: var(--k); white-space: nowrap; }
+/* The words stand close to their own box and far from the next one. */
+.check { position: relative; display: flex; gap: 8px; height: var(--k); white-space: nowrap; }
 .tickbox { position: relative; width: var(--k); height: var(--k); color: var(--ink); }
 .checks { display: flex; flex-wrap: wrap; }
 
