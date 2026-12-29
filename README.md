@@ -63,3 +63,7 @@ Only missing recordings are made. To redo one, delete its file first.
 ## Status
 
 The course covers A1: 17 chapters, 51 lessons, about 550 words. Every chapter was checked by a second reader, but not yet by a native speaker. Open questions are in `design/fragen.md`. In the app, Settings → "Check all sentences" lists everything with sound and lets you mark mistakes.
+
+## License
+
+MIT, see `LICENSE`. Typefaces, one icon, the voices and the libraries come from others and keep their own licenses, listed in `public/licenses.txt`.
