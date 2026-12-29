@@ -85,7 +85,8 @@ const SAME: [string, string][] = [
 function readings(typed: string): string[] {
   const out = [typed]
   for (const [other, ours] of SAME)
-    for (const [from, to] of [[other, ours], [plain(other), plain(ours)]])
+    // Spelled the way the sentence is by now, or "ly" would never be found.
+    for (const [from, to] of [[spelled(other), spelled(ours)], [plain(spelled(other)), plain(spelled(ours))]])
       for (const s of [...out]) {
         if (out.length >= 64) return out
         const at = new RegExp(`(?<!\\p{L})${from}(?!\\p{L})`, 'gu')

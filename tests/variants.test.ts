@@ -113,6 +113,9 @@ test('another word for the same thing is right too', () => {
     ['Anh là kỹ sư.', 'Anh là kĩ sư'],
     ['Đấy là cái gì thế?', 'Đó là cái gì vậy?'],
     ['Cho em hai quả cam.', 'Cho em hai trái cam'],
+    ['Cho em một cốc trà đá.', 'Cho em một ly trà đá'],
+    ['Cho em hai cân cam.', 'Cho em hai ký cam'],
+    ['Cho em hai cân cam.', 'Cho em hai kí cam'],
   ]
   for (const [ours, theirs] of right) assert.equal(judge(theirs, [ours]), 'right', theirs)
   assert.equal(judge('em cho chi o ga', ['Em đợi chị ở ga.']), 'plain')
