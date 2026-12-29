@@ -36,11 +36,13 @@ export function edits(given: string, right: string, typed = false): Edit[] {
   const same = (i: number, j: number) => a[i] === b[j]
   const [n, m] = [have.length, want.length]
   const len = Array.from({ length: n + 1 }, () => Array<number>(m + 1).fill(0))
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) len[i][j] = same(i, j) ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1])
+  // The very same word counts a little more than one with other accents: "con" is "con", not "còn".
+  const worth = (i: number, j: number) => (have[i] === want[j] ? 10 : 9)
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) len[i][j] = Math.max(len[i + 1][j], len[i][j + 1], same(i, j) ? len[i + 1][j + 1] + worth(i, j) : 0)
   const out: Edit[] = []
   let [i, j] = [0, 0]
   while (i < n || j < m) {
-    if (i < n && j < m && same(i, j)) out.push({ kind: 'keep', at: i++, to: j++ })
+    if (i < n && j < m && same(i, j) && len[i][j] === len[i + 1][j + 1] + worth(i, j)) out.push({ kind: 'keep', at: i++, to: j++ })
     // A wrong word is crossed out first, the right one follows.
     else if (i < n && (j >= m || len[i + 1][j] >= len[i][j + 1])) out.push({ kind: 'extra', at: i++ })
     else out.push({ kind: 'missing', to: j++ })

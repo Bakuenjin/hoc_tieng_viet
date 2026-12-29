@@ -60,21 +60,51 @@ function isCompound(part: string[]): boolean {
   return !part.every((s) => KNOWN.has(s)) && known.some((w) => w.filter((s, i) => s !== part[i]).length <= 1)
 }
 
-/** Words of a sentence, keeping learned words of several syllables together, also when their accents are missing. */
-export function tokens(s: string): string[] {
-  const out: string[] = []
-  // A longer word never goes on after a comma or a full stop.
-  for (const part of s.split(/[.,!?;:…]/)) {
-    const all = syllables(part)
-    for (let i = 0; i < all.length; ) {
-      let n = Math.min(LONGEST, all.length - i)
-      while (n > 1 && !isCompound(all.slice(i, i + n))) n--
-      out.push(all.slice(i, i + n).join(' '))
-      i += n
+const KNOWN_PLAIN = new Set(SINGLES.map(plain))
+const isWord = (s: string) => KNOWN.has(s) || (!hasMarks(s) && KNOWN_PLAIN.has(s))
+
+/** As few words as possible, and as few unknown ones: "phòng khách sạn" is a "phòng" in a "khách sạn", not a "phòng khách" and a "sạn". */
+function split(all: string[]): string[] {
+  const best: { cost: number; take: number }[] = Array(all.length + 1)
+  best[all.length] = { cost: 0, take: 0 }
+  for (let i = all.length - 1; i >= 0; i--) {
+    best[i] = { cost: best[i + 1].cost + (isWord(all[i]) ? 1 : 10), take: 1 }
+    for (let n = 2; n <= Math.min(LONGEST, all.length - i); n++) {
+      const cost = best[i + n].cost + 1
+      // Among equals, the longer word first.
+      if (cost <= best[i].cost && isCompound(all.slice(i, i + n))) best[i] = { cost, take: n }
     }
   }
+  const out: string[] = []
+  for (let i = 0; i < all.length; i += best[i].take) out.push(all.slice(i, i + best[i].take).join(' '))
   return out
 }
+
+const seen = new Map<string, string[]>()
+
+/** Words of a sentence, keeping learned words of several syllables together, also when their accents are missing. */
+export function tokens(s: string): string[] {
+  const known = seen.get(s)
+  if (known) return [...known]
+  // A longer word never goes on after a comma or a full stop.
+  const out = s.split(/[.,!?;:…]/).flatMap((part) => split(syllables(part)))
+  if (seen.size > 20000) seen.clear()
+  seen.set(s, out)
+  return [...out]
+}
+
+const JOINED = new Map(COMPOUNDS.map((w) => [plain(w).replace(/ /g, ''), w]))
+
+/** "Sapa", "Hanoi", "xinloi": longer words written in one go are taken apart. */
+export const unglue = (s: string): string =>
+  s.replace(/\p{L}{4,}/gu, (w) => {
+    const whole = JOINED.get(plain(w))
+    if (!whole || KNOWN.has(w.toLowerCase())) return w
+    // The letters stay as they were typed, only the gaps come back.
+    let at = 0
+    const letters = [...nfc(w)]
+    return whole.split(' ').map((part) => letters.slice(at, (at += [...part].length)).join('')).join(' ')
+  })
 
 interface Letter {
   base: string

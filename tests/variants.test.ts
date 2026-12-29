@@ -103,3 +103,26 @@ test('"đã" may stand where "rồi" and "chưa" say it already', () => {
 test('whoever is called gets no "ạ" of their own', () => {
   assert.ok(!variants('Bác ơi, ga Hà Nội ở đâu ạ?').some((v) => /ơi ạ/i.test(v)))
 })
+
+test('another word for the same thing is right too', () => {
+  const right: [string, string][] = [
+    ['Em đợi chị ở ga.', 'Em chờ chị ở ga'],
+    ['Quyển sách này hai mươi lăm nghìn.', 'Cuốn sách này hai mươi nhăm ngàn'],
+    ['Tại sao anh không ăn?', 'Sao anh không ăn?'],
+    ['Anh là kỹ sư.', 'Anh là kĩ sư'],
+    ['Đấy là cái gì thế?', 'Đó là cái gì vậy?'],
+    ['Cho em hai quả cam.', 'Cho em hai trái cam'],
+  ]
+  for (const [ours, theirs] of right) assert.equal(judge(theirs, [ours]), 'right', theirs)
+  assert.equal(judge('em cho chi o ga', ['Em đợi chị ở ga.']), 'plain')
+  assert.equal(judge('Rẽ quả.', ['Rẽ trái.']), 'wrong')
+  assert.ok(!variants('Anh là bác sĩ ạ?').includes('Anh là bác sĩ?'))
+})
+
+test('calling someone first, or naming them again, is right', () => {
+  assert.equal(judge('Bà ơi, cháu đói quá', ['Cháu đói quá!']), 'right')
+  assert.equal(judge('Cháu uống nước thôi bác ạ', ['Cháu uống nước thôi ạ.']), 'right')
+  assert.equal(judge('Cháu chào ạ', ['Cháu chào bác ạ.']), 'wrong')
+  assert.ok(!variants('Em cảm ơn anh đã giúp em.').some((v) => v.includes('hộ')))
+  assert.ok(variants('Anh tắt đèn giúp em nhé.').includes('Anh tắt đèn hộ em nhé.'))
+})

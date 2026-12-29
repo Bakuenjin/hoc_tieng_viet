@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ALL_WORDS } from '../src/content/index'
 import { accentOpen, judge, sentenceIsRight } from '../src/lib/answer'
-import { lookalikes, plain, tokens, toneOf, withTone } from '../src/lib/vi'
+import { lookalikes, plain, tokens, toneOf, unglue, withTone } from '../src/lib/vi'
 
 test('reads the tone from the spelling', () => {
   const cases = { con: 'ngang', bà: 'huyen', bố: 'sac', khỏe: 'hoi', cũng: 'nga', mẹ: 'nang', ạ: 'nang', người: 'huyen' }
@@ -68,4 +68,17 @@ test('longer words stay together, but only where they are one word', () => {
   assert.deepEqual(tokens('Anh có thể nói lại không?'), ['anh', 'có thể', 'nói', 'lại', 'không'])
   assert.deepEqual(tokens('Có mấy người? Anh ơi!'), ['có', 'mấy', 'người', 'anh', 'ơi'])
   assert.deepEqual(tokens('Em là người Anh.'), ['em', 'là', 'người anh'])
+})
+
+test('overlapping longer words are split where it makes sense', () => {
+  assert.deepEqual(tokens('Em đặt phòng khách sạn rồi.'), ['em', 'đặt', 'phòng', 'khách sạn', 'rồi'])
+  assert.deepEqual(tokens('em dat phong khach san'), ['em', 'dat', 'phong', 'khach san'])
+  assert.deepEqual(tokens('Phòng khách ở tầng một.'), ['phòng khách', 'ở', 'tầng', 'một'])
+})
+
+test('longer words written in one go count too', () => {
+  assert.equal(unglue('Em đi Sapa'), 'Em đi Sa pa')
+  assert.equal(unglue('em o hanoi'), 'em o ha noi')
+  assert.equal(unglue('Em đang nghỉ'), 'Em đang nghỉ')
+  assert.equal(judge('em chua di sapa', ['Em chưa đi Sa Pa.']), 'plain')
 })

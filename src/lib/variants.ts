@@ -7,6 +7,9 @@ type Rule = (s: string) => string[]
 const YOU = 'cháu|con|em|anh|chị'
 const PERSON = `${YOU}|bố|mẹ|ông|bà|bác|chú|cô|cậu|dì`
 const KIN = 'vợ|chồng|bố|mẹ|anh trai|chị gái|em trai|em gái|con trai|con gái'
+/** "Anh là bác sĩ ạ?" With nothing else that asks, the "ạ" makes the question. */
+const onlyAsks = (s: string) => /\?$/.test(s) && !/(?<!\p{L})(không|chưa|gì|ai|đâu|nào|mấy|bao nhiêu|bao lâu|bao giờ|sao|còn|nhé|hay)(?!\p{L})/iu.test(s)
+
 /** What belongs to someone. "nhà em" is "nhà của em". */
 const THINGS = `${KIN}|nhà|quê|gia đình|bạn|người yêu|sinh nhật|điện thoại|xe máy|tóc|mắt|tay`
 /** Verbs and qualities. In a yes/no question "có" may be left out before them, but never before a noun: there it means "to have". */
@@ -27,7 +30,7 @@ const RULES: Rule[] = [
   swap(/^(?:Anh|Chị) mời em /i, 'Mời em '),
   // Going up in age, one of the two is enough: "Chào bác ạ" or "Cháu chào bác". Without both it sounds curt.
   swap(/^(Dạ, )?(?:Cháu|Con|Em) (chào|mời|cảm ơn|xin lỗi) (?=.* ạ[.!]*$)/i, '$1$2 '),
-  (s) => (/ ạ[.!?]*$/i.test(s) && !/^(dạ, )?(chào|mời|cảm ơn|xin lỗi) (?!(anh|chị)(?!\p{L}))/iu.test(s) && new RegExp(`(?<!\\p{L})(${PERSON})(?!\\p{L})`, 'iu').test(s) ? [s.replace(/ ạ(?=[.!?]*$)/i, '')] : []),
+  (s) => (/ ạ[.!?]*$/i.test(s) && !onlyAsks(s) && !/^(dạ, )?(chào|mời|cảm ơn|xin lỗi) (?!(anh|chị)(?!\p{L}))/iu.test(s) && new RegExp(`(?<!\\p{L})(${PERSON})(?!\\p{L})`, 'iu').test(s) ? [s.replace(/ ạ(?=[.!?]*$)/i, '')] : []),
   // "Dì có khỏe không ạ?" or "Dì khỏe không ạ?". Only before verbs and qualities.
   swap(new RegExp(` có (?=(?:${VERBS}) (?:[^.?!]* )?không( ạ)?[.?!]?$)`, 'i'), ' '),
   // "không phải là chú Nam" or "không phải chú Nam"
@@ -55,15 +58,6 @@ const RULES: Rule[] = [
   swap(/ (hai|ba|bốn|năm|sáu|bảy|tám|chín) mươi (?=(một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín)(?![\p{L}]))/iu, ' $1 '),
   swap(/ mươi bốn(?![\p{L}])/iu, ' mươi tư'),
   swap(/ mươi tư(?![\p{L}])/iu, ' mươi bốn'),
-  // Words from the south, or simply the other word. Not taught, but not wrong either.
-  swap(/(?<![\p{L}])nghìn(?![\p{L}])/iu, 'ngàn'),
-  swap(/(?<![\p{L}])quyển(?![\p{L}])/iu, 'cuốn'),
-  swap(/ đấy(?![\p{L}])/iu, ' đó'),
-  swap(/ thế(?=[.?!]*$)/iu, ' vậy'),
-  swap(/ linh (?=(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín)(?!\p{L}))/iu, ' lẻ '),
-  swap(/ mươi lăm(?!\p{L})/iu, ' mươi nhăm'),
-  // "cái áo" or "chiếc áo", for one single thing
-  swap(/(?<!\p{L})cái (?=(?:áo|đồng hồ|điện thoại|ghế|bút|ô|mũ|túi|giường|xe)(?!\p{L}))/iu, 'chiếc '),
   // "Em ăn rồi" or "Em đã ăn rồi", "Anh ăn chưa?" or "Anh đã ăn chưa?"
   (s) => {
     if (/(?<!\p{L})(đã|chưa có)(?!\p{L})/iu.test(s) || !/ (rồi|chưa)( ạ)?[.?!]*$/i.test(s) || /[,.;] /.test(s)) return []
@@ -71,7 +65,7 @@ const RULES: Rule[] = [
     return m ? [`${m[0]}đã ${s.slice(m[0].length)}`] : []
   },
   // "mở cửa giúp em" or "mở cửa hộ em"
-  swap(new RegExp(` giúp (?=(?:${PERSON})(?: (?:với|nhé|được không|ạ)| *[.?!]*$))`, 'i'), ' hộ '),
+  swap(new RegExp(`(?<!(?:^|\\s)(?:đã|sẽ|đang|muốn|có thể|cần|phải|nên|không|${PERSON})) giúp (?=(?:${PERSON})(?: (?:với|nhé|được không|ạ)| *[.?!]*$))`, 'i'), ' hộ '),
   swap(new RegExp(` hộ (?=(?:${PERSON})(?: (?:với|nhé|được không|ạ)| *[.?!]*$))`, 'i'), ' giúp '),
   // "Con ăn cơm rồi ạ" or "Con ăn rồi ạ", the same with "về nhà"
   (s) => (/ (chưa|rồi)(?=[\s.,?!]|$)/i.test(s) ? [...swap(/ ăn cơm(?=[\s.,?!]|$)/i, ' ăn')(s), ...swap(/ về nhà(?=[\s.,?!]|$)/i, ' về')(s)] : []),

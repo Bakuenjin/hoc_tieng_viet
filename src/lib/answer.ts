@@ -1,4 +1,4 @@
-import { hasMarks, normalize, plain } from './vi'
+import { hasMarks, normalize, plain, unglue } from './vi'
 
 export type Verdict =
   | 'right'
@@ -14,17 +14,94 @@ export const sentenceIsRight = (v: Verdict): boolean => v !== 'wrong'
 /** "Có ạ, …" or "Vâng, …": whoever answers a question may well begin like that. */
 const YES = /^\s*(?:dạ,?\s+)?(?:vâng|vang|có|co|ừ|u)(?:\s+(?:ạ|a))?\s*[,.!]\s*(?=\S)/iu
 
-/** Compares typed text with every accepted answer. */
+/** "Bà ơi, …": whoever speaks to someone may call them first. */
+const CALL = /^\s*\p{L}+(?:\s+\p{L}+)?\s+(?:ơi|oi)\s*[,.!]?\s*(?=\S)/iu
+/** "… thôi bác ạ": the person may be named once more before the "ạ". */
+const NAMED = /\s+(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị)(?=\s+ạ\s*[.!?]*\s*$)/iu
+
+/** Compares typed text with every accepted answer. What is said around it, politely, never makes it wrong. */
 export function judge(input: string, accepted: string[]): Verdict {
   const verdict = compare(input, accepted)
-  return verdict === 'wrong' && YES.test(input) ? compare(input.replace(YES, ''), accepted) : verdict
+  if (verdict !== 'wrong') return verdict
+  for (const extra of [YES, CALL, NAMED]) {
+    if (!extra.test(input)) continue
+    const without = compare(input.replace(extra, ''), accepted)
+    if (without !== 'wrong') return without
+  }
+  return 'wrong'
 }
 
+/**
+ * Another word for the same thing, on the left, and the one the course uses. Mostly words from the south.
+ * They are not taught, but whoever knows them is right.
+ */
+const SAME: [string, string][] = [
+  ['tới', 'đến'],
+  ['chờ', 'đợi'],
+  ['bởi vì', 'vì'],
+  ['tại vì', 'vì'],
+  ['vì sao', 'tại sao'],
+  ['sao', 'tại sao'],
+  ['lúc', 'khi'],
+  ['khi', 'lúc'],
+  ['đó', 'đấy'],
+  ['vậy', 'thế'],
+  ['chiếc', 'cái'],
+  ['cuốn', 'quyển'],
+  ['ngàn', 'nghìn'],
+  ['lẻ', 'linh'],
+  ['nhăm', 'lăm'],
+  ['ký', 'cân'],
+  ['trái', 'quả'],
+  ['trái cây', 'hoa quả'],
+  ['ly', 'cốc'],
+  ['tô', 'bát'],
+  ['mắc', 'đắt'],
+  ['trễ', 'muộn'],
+  ['vô', 'vào'],
+  ['quẹo', 'rẽ'],
+  ['mập', 'béo'],
+  ['ốm', 'gầy'],
+  ['giùm', 'giúp'],
+  ['xe hơi', 'ô tô'],
+  ['xe lửa', 'tàu'],
+  ['tàu hỏa', 'tàu'],
+  ['nhà thuốc', 'hiệu thuốc'],
+  ['phòng tắm', 'nhà tắm'],
+  ['thanh toán', 'tính tiền'],
+  ['a lô', 'alô'],
+  ['hằng ngày', 'mỗi ngày'],
+  ['hàng ngày', 'mỗi ngày'],
+]
+
+/** The sentence itself, and with the words of the course put in for others. */
+function readings(typed: string): string[] {
+  const out = [typed]
+  for (const [other, ours] of SAME)
+    for (const [from, to] of [[other, ours], [plain(other), plain(ours)]])
+      for (const s of [...out]) {
+        if (out.length >= 64) return out
+        const at = new RegExp(`(?<!\\p{L})${from}(?!\\p{L})`, 'gu')
+        const next = s.replace(at, to)
+        if (next !== s && !out.includes(next)) out.push(next)
+      }
+  return out
+}
+
+/** "kĩ sư" and "kỹ sư", "Mĩ" and "Mỹ": after a consonant, i and y are the same letter. */
+const Y: Record<string, string> = { y: 'i', ý: 'í', ỳ: 'ì', ỷ: 'ỉ', ỹ: 'ĩ', ỵ: 'ị' }
+const spelled = (s: string) => normalize(s).replace(/(?<=[bcdđghklmnprstvx])[yýỳỷỹỵ](?!\p{L})/gu, (y) => Y[y])
+
 function compare(input: string, accepted: string[]): Verdict {
-  const typed = normalize(input)
+  const typed = spelled(unglue(input))
   if (!typed) return 'wrong'
-  if (accepted.some((a) => normalize(a) === typed)) return 'right'
-  if (accepted.some((a) => plain(a) === plain(typed))) return hasMarks(typed) ? 'accents' : 'plain'
+  const all = accepted.map(spelled)
+  if (all.includes(typed)) return 'right'
+  const loose = all.map(plain)
+  if (loose.includes(plain(typed))) return hasMarks(typed) ? 'accents' : 'plain'
+  const others = readings(typed).slice(1)
+  if (others.some((s) => all.includes(s))) return 'right'
+  if (others.some((s) => loose.includes(plain(s)))) return hasMarks(typed) ? 'accents' : 'plain'
   return 'wrong'
 }
 

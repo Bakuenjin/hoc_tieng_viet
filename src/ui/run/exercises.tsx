@@ -11,7 +11,7 @@ import { redPen } from '../../lib/redpen'
 import { sound } from '../../lib/sounds'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
-import { normalize, plain, syllables, tokens } from '../../lib/vi'
+import { normalize, plain, syllables, tokens, unglue } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
@@ -128,7 +128,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const check = () => {
     if (result || !given.trim()) return
     const v = typing ? judge(given, accepted) : accepts(item, given, type === 'hear') ? 'right' : 'wrong'
-    setResult({ right: sentenceIsRight(v), given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined })
+    setResult({ right: sentenceIsRight(v), given: typing ? unglue(given) : given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined })
     void play(item.vi, item.voice)
   }
   const next = () => onDone({ right: !!result?.right, given: result?.given ?? '' })
@@ -143,7 +143,9 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
 
   // With wrong accents, the sentence is the one that has the same letters.
   const same = result?.accents ? accepted.filter((a) => plain(a) === plain(result.given)).sort((a, b) => accentMistakes(result.given, a).length - accentMistakes(result.given, b).length)[0] : undefined
-  const target = result ? (same ?? closest(result.given, accepted)) : item.vi
+  // Right with a word the course does not teach: then it stays exactly as it was written.
+  const ownWay = result?.right && !same && !accepted.some((a) => normalize(a) === normalize(result.given))
+  const target = !result ? item.vi : ownWay ? cap(result.given.trim().replace(/[.?!]*$/, '')) + (item.vi.match(/[.?!]+$/)?.[0] ?? '') : (same ?? closest(result.given, accepted))
   const accents = result?.accents === 'wrong' ? accentMistakes(result.given, target) : []
   const fix = result && !result.right ? correct(result.given, target) : null
   const why = !result ? '' : accents.length ? accentReason(accents) : reason(item, result.given, target, typing)
