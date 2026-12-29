@@ -175,7 +175,9 @@ def redo(takes=12):
 def collect():
     keys = [a["key"] for a in json.loads((WORK / "list.json").read_text("utf-8"))]
     missing = [k for k in keys if not (OUT / filename(k)).exists()]
-    MANIFEST.write_text(json.dumps({k: filename(k) for k in sorted(keys) if k not in missing}, ensure_ascii=False, indent=0) + "\n", "utf-8")
+    # The end of the address changes with the recording, or phones would keep an old one for good.
+    address = lambda k: f"{filename(k)}?{hashlib.sha1((OUT / filename(k)).read_bytes()).hexdigest()[:6]}"
+    MANIFEST.write_text(json.dumps({k: address(k) for k in sorted(keys) if k not in missing}, ensure_ascii=False, indent=0) + "\n", "utf-8")
     size = sum((OUT / filename(k)).stat().st_size for k in keys if k not in missing)
     print(f"{len(keys) - len(missing)} recordings, {size / 1e6:.1f} MB, missing: {missing}")
 

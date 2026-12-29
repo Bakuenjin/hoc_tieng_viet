@@ -2,7 +2,8 @@ import { audioKey } from '../lib/audio-key'
 import { normalize, tokens } from '../lib/vi'
 import { chapter1 } from './chapter1'
 import { chapter2 } from './chapter2'
-import { cap, NAMES } from './people'
+import { proper } from './people'
+import { SYLLABUS } from './syllabus'
 import type { Chapter, Item, Round, Sentence, Voice, Word } from './types'
 
 /** Final check sentences are held back from practice, so they are always new. */
@@ -26,15 +27,11 @@ export const chapterWords = (c: Chapter): Word[] => c.rounds.flatMap((r) => r.wo
 export const ALL_WORDS: Word[] = CHAPTERS.flatMap(chapterWords)
 export const WORDS = new Map(ALL_WORDS.map((w) => [w.vi, w]))
 
-/** Every word taught up to and including this round. */
-export function vocabularyUpTo(round: Round): Word[] {
-  const out: Word[] = []
-  for (const c of CHAPTERS)
-    for (const r of c.rounds) {
-      out.push(...r.words)
-      if (r.id === round.id) return out
-    }
-  return out
+/** Every word taught up to and including this round, also while the chapters in between are still being written. */
+export function vocabularyUpTo(round: { id: string }): Word[] {
+  const all = [...[chapter1, chapter2].flatMap((c) => c.rounds), ...SYLLABUS]
+  const at = all.findIndex((r) => r.id === round.id)
+  return all.slice(0, at + 1).flatMap((r) => r.words)
 }
 
 /** Course words in a chapter's text, names and glossed words left out. */
@@ -43,15 +40,15 @@ export function storyWords(c: Chapter): string[] {
   return [...used].filter((w) => WORDS.has(w))
 }
 
-export const display = (token: string) => (NAMES.includes(token) ? cap(token) : token)
+export const display = proper
 
 export const wordVoice = (w: Word): Voice => w.voice ?? (w.vi.length % 2 ? 'm' : 'f')
 
 const TONE_EXAMPLES = ['con', 'bà', 'bố', 'khỏe', 'cũng', 'mẹ']
 export const toneExamples = TONE_EXAMPLES
 
-/** Everything that needs a recording. */
-export function allAudio(): { text: string; voice: Voice }[] {
+/** Everything in this chapter that needs a recording. */
+export function audioOf(c: Chapter): { text: string; voice: Voice }[] {
   const seen = new Map<string, { text: string; voice: Voice }>()
   const add = (text: string, voice: Voice) => seen.set(audioKey(text, voice), { text, voice })
   const both = (text: string) => (add(text, 'm'), add(text, 'f'))
@@ -59,18 +56,21 @@ export function allAudio(): { text: string; voice: Voice }[] {
   const item = (i: Item) => {
     sentence(i)
     if (i.from) add(i.from.vi, i.voice)
+    if (i.reply) sentence(i.reply.to)
   }
-  for (const c of CHAPTERS) {
-    chapterWords(c).forEach((w) => both(w.vi))
-    c.tonePairs.flat().forEach((w) => both(w.vi))
-    c.story.gloss.forEach((w) => both(w.vi))
-    for (const r of c.rounds) {
-      r.pattern.examples.forEach(sentence)
-      r.pattern.items.forEach(item)
-    }
-    c.story.scenes.forEach((s) => s.lines.forEach(sentence))
-    c.story.swap.items.forEach(item)
-    c.finals.forEach(item)
+  chapterWords(c).forEach((w) => both(w.vi))
+  c.tonePairs.flat().forEach((w) => both(w.vi))
+  c.story.gloss.forEach((w) => both(w.vi))
+  for (const r of c.rounds) {
+    r.pattern.examples.forEach(sentence)
+    r.pattern.items.forEach(item)
   }
+  c.story.scenes.forEach((s) => s.lines.forEach(sentence))
+  c.story.swap.items.forEach(item)
+  c.talk?.turns.forEach((x) => (x.they && sentence(x.they), item(x.you)))
+  if (c.talk?.end) sentence(c.talk.end)
+  c.finals.forEach(item)
   return [...seen.values()]
 }
+
+export const allAudio = () => [...new Map(CHAPTERS.flatMap(audioOf).map((a) => [audioKey(a.text, a.voice), a])).values()]

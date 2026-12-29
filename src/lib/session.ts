@@ -13,22 +13,34 @@ export type Exercise = { topicId: string } & (
   | { type: 'gap'; item: Item; options: string[] }
   | { type: 'spot'; item: Item }
   | { type: 'who'; item: Item; options: string[] }
+  | { type: 'mean'; item: Item; options: string[] }
+  | { type: 'reply'; item: Item; options: string[] }
+  | { type: 'digits'; item: Item }
   | { type: 'family'; node: TreeNode; ask: 'them' | 'self'; options: string[] }
 )
 
 export const DRILL_NAMES: Record<Drill, string> = {
+  mean: 'Understand it',
   gap: 'Fill the gap',
   change: 'Turn it around',
   spot: 'Find the mistake',
+  reply: 'Find the answer',
+  digits: 'Catch the number',
   who: 'Who is talking?',
   family: 'Family tree',
   hear: 'Write what you hear',
   say: 'Build your own',
 }
 
+const ORDER = Object.keys(DRILL_NAMES) as Drill[]
+
 export const DRILL_SIZE = 5
 const MIX_SIZE = 10
-const PRONOUNS = ['con', 'cháu', 'em', 'anh', 'chị', 'bác', 'chú', 'cô', 'cậu', 'dì']
+const PRONOUNS = ['con', 'cháu', 'em', 'anh', 'chị', 'bác', 'chú', 'cô', 'cậu', 'dì', 'tôi', 'bạn']
+/** A lesson has at most so many parts. */
+export const MOST_PARTS = 7
+/** What stays when a lesson could have more parts than that. */
+const KEEP: Drill[] = ['say', 'gap', 'mean', 'hear', 'digits', 'reply', 'spot', 'change', 'family', 'who']
 
 /** Tiles for a sentence, with believable extra words. */
 export function tilesFor(item: Item, known: string[], rng: Rng, extra = 3): string[] {
@@ -53,6 +65,9 @@ const FITS: Record<Exclude<Drill, 'family'>, (i: Item) => boolean> = {
   gap: (i) => gapsOf(i).length > 0,
   change: (i) => !!i.from,
   spot: (i) => mistakesOf(i).length > 0,
+  mean: () => true,
+  reply: (i) => !!i.reply,
+  digits: (i) => !!i.digits,
   who: (i) => !!i.who,
   hear: () => true,
   say: () => true,
@@ -100,11 +115,40 @@ const whos = (r: Round) => [...new Set(r.pattern.items.flatMap((i) => i.who ?? [
 
 /** The kinds of exercise a topic has enough sentences for. */
 export const drillsOf = (r: Round): Drill[] =>
-  (Object.keys(DRILL_NAMES) as Drill[]).filter((d) => (d === 'family' ? !!r.family : d === 'who' ? whos(r).length >= 4 : r.pattern.items.filter(FITS[d]).length >= DRILL_SIZE))
+  KEEP.filter((d) => (d === 'family' ? !!r.family : d === 'who' ? whos(r).length >= 4 : r.pattern.items.filter(FITS[d]).length >= DRILL_SIZE))
+    .slice(0, MOST_PARTS)
+    .sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
+
+/** The words that carry the meaning of an English sentence. */
+const gist = (en: string) => new Set(en.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(' ').filter((w) => w && !['so', 'very', 'please', 'the', 'a', 'an', 'already', 'now', 'then', 'really'].includes(w)))
+const within = (a: Set<string>, b: Set<string>) => [...a].every((w) => b.has(w))
+
+/** Meanings of other sentences of the lesson: close enough to have to listen, and surely different. */
+export function otherMeanings(item: Item, r: Round, n: number, rng: Rng): string[] {
+  const mine = gist(item.en)
+  const seen = new Set<string>()
+  const near = shuffle(r.pattern.items, rng)
+    .filter((o) => {
+      const theirs = gist(o.en)
+      if (seen.has(o.en) || within(mine, theirs) || within(theirs, mine)) return false
+      return !!seen.add(o.en)
+    })
+    .map((o) => ({ en: o.en, score: [...gist(o.en)].filter((w) => mine.has(w)).length + (o.en.at(-1) === item.en.at(-1) ? 1.5 : 0) - Math.abs(o.en.length - item.en.length) / 25 }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map((o) => o.en)
+  const out: string[] = []
+  // The two wrong ones must differ from each other as well.
+  for (const en of shuffle(near, rng)) if (out.length < n && !out.some((o) => within(gist(o), gist(en)) || within(gist(en), gist(o)))) out.push(en)
+  return out
+}
 
 function make(drill: Exclude<Drill, 'family'>, item: Item, r: Round, rng: Rng, extra = 3): Exercise {
   if (drill === 'gap') return { type: 'gap', topicId: r.id, item, options: shuffle(item.gap!.options, rng) }
   if (drill === 'spot') return { type: 'spot', topicId: r.id, item }
+  if (drill === 'mean') return { type: 'mean', topicId: r.id, item, options: shuffle([item.en, ...otherMeanings(item, r, 2, rng)], rng) }
+  if (drill === 'reply') return { type: 'reply', topicId: r.id, item, options: shuffle([item.vi, ...item.reply!.not], rng) }
+  if (drill === 'digits') return { type: 'digits', topicId: r.id, item }
   if (drill === 'who') return { type: 'who', topicId: r.id, item, options: shuffle([item.who!, ...pick(whos(r).filter((w) => w !== item.who), 2, rng)], rng) }
   return { type: drill, topicId: r.id, item, tiles: tilesFor(item, words(r), rng, extra) }
 }
@@ -140,13 +184,13 @@ export function mixSession(r: Round, seen: string[], rng: Rng = Math.random): Ex
   const next = varied(rng)
   const has = drillsOf(r)
   const out: Exercise[] = has.includes('family') ? familyQuestions(r, 2, rng) : []
-  const plan: [Exclude<Drill, 'family'>, number][] = [['who', 1], ['gap', 2], ['spot', 1], ['change', 2], ['hear', 1]]
+  const plan: [Exclude<Drill, 'family'>, number][] = [['mean', 1], ['who', 1], ['digits', 1], ['reply', 1], ['gap', 2], ['spot', 1], ['change', 1], ['hear', 1]]
   for (const [drill, n] of plan)
     for (let k = 0; k < n && has.includes(drill); k++) {
       const i = drill === 'gap' || drill === 'spot' ? next(drill, queue) : take(FITS[drill])
       if (i) out.push(make(drill, i, r, rng))
     }
-  const warm = shuffle(out, rng)
+  const warm = shuffle(out, rng).slice(0, MIX_SIZE - 2)
   while (warm.length < MIX_SIZE) {
     const i = take(() => true)
     if (!i) break
@@ -182,6 +226,13 @@ export function refreshSentences(rounds: Round[], n: number, rng: Rng = Math.ran
 export function testSession(c: Chapter, seen: string[], size: number, rng: Rng = Math.random): Exercise[] {
   const last = c.rounds[c.rounds.length - 1]
   return inOrder(c.finals, seen, rng).slice(0, size).map((item) => make('say', item, last, rng, 5))
+}
+
+/** What the learner says in the conversation of a chapter. */
+export function talkSession(c: Chapter, rng: Rng = Math.random): Exercise[] {
+  const last = c.rounds[c.rounds.length - 1]
+  // No topic: a conversation mixes everything, so no single rule belongs next to it.
+  return c.talk!.turns.map((x) => ({ ...make('say', x.you, last, rng, 4), topicId: '' }))
 }
 
 export function swapSession(c: Chapter, rng: Rng = Math.random): Exercise[] {

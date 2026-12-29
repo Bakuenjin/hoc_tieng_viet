@@ -53,6 +53,16 @@ export interface Item extends Sentence {
   from?: { vi: string; task: string }
   /** Who says this to whom? Used when the sentence is only heard. */
   who?: string
+  /** What was said before, and two answers that do not fit it. */
+  reply?: Reply
+  /** The number, price or time in it, in digits: '25000', '7:30'. */
+  digits?: string
+}
+
+export interface Reply {
+  to: Sentence
+  not: string[]
+  why: string
 }
 
 export interface Pick {
@@ -114,6 +124,21 @@ export interface Story {
   tip?: Note
 }
 
+/** One exchange: they say something, then it is your turn. */
+export interface Turn {
+  they?: Line
+  you: Item
+}
+
+/** A conversation in which the learner speaks one side. */
+export interface Talk {
+  title: string
+  intro: string
+  turns: Turn[]
+  /** The last word is theirs. */
+  end?: Line
+}
+
 export interface Chapter {
   id: string
   title: string
@@ -123,6 +148,7 @@ export interface Chapter {
   rounds: Round[]
   tonePairs: Word[][]
   story: Story
+  talk?: Talk
   finals: Item[]
   task: string
 }

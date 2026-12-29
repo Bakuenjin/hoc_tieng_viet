@@ -1,6 +1,6 @@
 // Learning and refreshing words: meet, know, write.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { WORDS, wordVoice } from '../../content/index'
+import { display, WORDS, wordVoice } from '../../content/index'
 import type { Voice, Word } from '../../content/types'
 import { accentOpen, judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
@@ -90,7 +90,7 @@ function Meet({ word, close, done, total, onAnswer }: CardProps) {
   return (
     <Frame close={close} done={done} total={total} foot={<Button onClick={next}>Got it</Button>}>
       <p className="small pencil g1">New word</p>
-      <Big word={word.vi} />
+      <Big word={display(word.vi)} />
       <h1 className="title g1">{word.en}</h1>
       {word.note && (
         <p className="text g1">
@@ -125,7 +125,7 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
       <p className="small pencil g1">What does it mean?</p>
       <div className="hero">
         <p className="hand-big" lang="vi">
-          <span>{word.vi}</span>
+          <span>{display(word.vi)}</span>
         </p>
         <span className="g1">
           <IconButton icon="listen" label="Listen" onClick={() => void play(word.vi, voice)} />
@@ -139,7 +139,7 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
       ))}
       {given !== null && (
         <div className="g1">
-          <Reason ok={right}>{`**${word.vi}** means ${word.en}.`}</Reason>
+          <Reason ok={right}>{`**${display(word.vi)}** means ${word.en}.`}</Reason>
           <WordNote word={word} />
         </div>
       )}
@@ -248,7 +248,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
           <div className="said g1">
             <Sign ok fresh={result.right} />
             <p className="hand-big" lang="vi">
-              <span>{word.vi}</span>
+              <span>{display(word.vi)}</span>
             </p>
           </div>
         </>

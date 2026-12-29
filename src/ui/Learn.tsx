@@ -3,6 +3,7 @@ import { CHAPTERS, ROUNDS } from '../content/index'
 import type { Chapter } from '../content/types'
 import { about, aboutChapter, chapterDone, chapterState, currentChapter, currentStep, grammarOpen, learned, nameOf, stateOf, stepsOf, todo, wordsDone, type Step, type StepState } from '../lib/path'
 import { dueWords, topic } from '../lib/progress'
+import { keepChapter } from '../lib/offline'
 import { sound } from '../lib/sounds'
 import { useProgress } from '../lib/store'
 import { useSpread } from './fit'
@@ -22,6 +23,10 @@ export function Learn({ chapter, beside }: { chapter?: Chapter; beside?: boolean
   const [open, setOpen] = useState<string | null>(null)
   const c = chapter ?? currentChapter(p)
   const due = dueWords(p, new Date()).length
+  useEffect(() => {
+    const later = setTimeout(() => void keepChapter(c), 4000)
+    return () => clearTimeout(later)
+  }, [c])
   const fresh = !chapter && !p.heard && !Object.keys(p.words).length
   return (
     <>
@@ -142,7 +147,7 @@ function StepRow({ step, open, onToggle }: { step: Step; open: boolean; onToggle
             <path pathLength={1} d="M24.5 1H45a3 3 0 0 1 3 3V45a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3H25" />
           </svg>
         )}
-        {step.kind === 'lesson' ? step.n : <Icon name={step.kind === 'tones' ? 'tones' : step.kind === 'text' ? 'reading' : 'right'} />}
+        {step.kind === 'lesson' ? step.n : <Icon name={step.kind === 'tones' ? 'tones' : step.kind === 'text' ? 'reading' : step.kind === 'talk' ? 'talk' : 'right'} />}
       </span>
       <span>
         <span className="head">{next ? <Mark color={next.color}>{nameOf(step)}</Mark> : nameOf(step)}</span>
@@ -151,7 +156,7 @@ function StepRow({ step, open, onToggle }: { step: Step; open: boolean; onToggle
       {state === 'done' && <Icon name="right" />}
     </>
   )
-  const page = step.kind === 'tones' ? '#/tones' : step.kind === 'text' ? `#/reading/${step.chapter.id}` : `#/run/test/${step.chapter.id}`
+  const page = step.kind === 'tones' ? '#/tones' : step.kind === 'text' ? `#/reading/${step.chapter.id}` : `#/run/${step.kind}/${step.chapter.id}`
   return (
     <li ref={row} className={`step ${state} ${justDone ? 'justdone' : justOpen ? 'justopen' : ''}`} aria-current={next ? 'step' : undefined}>
       {next ? (

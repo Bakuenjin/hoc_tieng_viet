@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { WORDS } from '../content/index'
+import { display, WORDS } from '../content/index'
 import type { Chapter, Word } from '../content/types'
 import type { StoryPart } from '../lib/progress'
 import { useProgress } from '../lib/store'
@@ -7,7 +7,7 @@ import { Back, Button, Check, Icon, Listen, Note, Rich, Section, Tap, Title, wor
 import { linesOf, usePlayAll } from './run/story'
 
 /** Extras once the text is understood. */
-const PARTS: { id: StoryPart; name: (c: Chapter) => string }[] = [
+const PARTS: { id: Exclude<StoryPart, 'talk'>; name: (c: Chapter) => string }[] = [
   { id: 'listen', name: () => 'Listen without the text' },
   { id: 'questions', name: (c) => `The ${c.story.questions.length} questions again` },
   { id: 'aloud', name: (c) => `Read aloud as ${c.story.part}` },
@@ -91,7 +91,7 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
                 {open?.line === line && (
                   <Note turn={1}>
                     <b lang="vi" className="vi strong">
-                      {open.word.vi}
+                      {display(open.word.vi)}
                     </b>
                     {open.word.en}
                     {open.word.note && (

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { display, roundById } from '../../content/index'
 import { cap } from '../../content/people'
-import type { Item } from '../../content/types'
+import type { Item, Line } from '../../content/types'
 import { judge, sentenceIsRight } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
 import { accentMistakes, accentReason, closest, correct, edits, reason, worthMarking } from '../../lib/correct'
@@ -18,20 +18,23 @@ import { useRecorder } from '../recorder'
 import { typesTelex, ViInput } from '../ViInput'
 import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
 import { Slips } from './slips'
+import { Digits, Mean, ReplyTo } from './understand'
 
-interface Props<T extends Exercise['type']> {
+export interface Props<T extends Exercise['type']> {
   exercise: Extract<Exercise, { type: T }>
   close: string
   done: Done
   total: number
   onDone: (a: Answer) => void
+  /** In a conversation: what was just said to the learner. */
+  they?: Line
 }
 
 /** More circles than this would hide the sentence. Then the red accents speak for themselves. */
 const RINGS = 3
 
 /** Listen, slowly, and say it yourself. */
-function Echo({ item }: { item: Item }) {
+export function Echo({ item }: { item: Item }) {
   const r = useRecorder()
   return (
     <div className="taps g1">
@@ -87,12 +90,18 @@ export function ExerciseView(props: Props<Exercise['type']>) {
       return <Who {...props} exercise={exercise} />
     case 'family':
       return <Family {...props} exercise={exercise} />
+    case 'mean':
+      return <Mean {...props} exercise={exercise} />
+    case 'reply':
+      return <ReplyTo {...props} exercise={exercise} />
+    case 'digits':
+      return <Digits {...props} exercise={exercise} />
     default:
       return <Build {...props} exercise={exercise} />
   }
 }
 
-function Build({ exercise: { type, item, tiles, topicId }, close, done, total, onDone }: Props<'say' | 'change' | 'hear'>) {
+function Build({ exercise: { type, item, tiles, topicId }, close, done, total, onDone, they }: Props<'say' | 'change' | 'hear'>) {
   const [typing, setTyping] = useState(current().settings.typing)
   const [chosen, setChosen] = useState<number[]>([])
   const [text, setText] = useState('')
@@ -102,7 +111,8 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
 
   useEffect(() => {
     if (type === 'hear') void play(item.vi, item.voice)
-  }, [item, type])
+    if (they) void play(they.vi, they.voice)
+  }, [item, type, they])
   useEffect(() => {
     if (typing) field.current?.focus({ preventScroll: true })
   }, [typing])
@@ -189,6 +199,17 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
         )
       }
     >
+      {they && (
+        <div className="line">
+          <Listen text={they.vi} voice={they.voice} margin />
+          <p className="small pencil">{they.who}</p>
+          <p className="speech" lang="vi">
+            {they.vi}
+          </p>
+          {/* First one has to understand it. The translation comes with the answer. */}
+          {result && <p className="small pencil">{they.en}</p>}
+        </div>
+      )}
       {type === 'say' && (
         <>
           <p className="small pencil g1">{item.ask}</p>
@@ -340,7 +361,7 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
 }
 
 /** Answers in words. Picking one does not count yet, Check does. */
-function Choices({ options, answer, onAnswer, given }: { options: string[]; answer: string; given: string | null; onAnswer: (o: string) => void }) {
+export function Choices({ options, answer, onAnswer, given, vi }: { options: string[]; answer: string; given: string | null; onAnswer: (o: string) => void; vi?: boolean }) {
   const [on, setOn] = useState<string | null>(null)
   useDigits(options.length, (i) => setOn(options[i]), given === null)
   useEnter(given === null && on ? () => onAnswer(on) : undefined)
@@ -348,7 +369,7 @@ function Choices({ options, answer, onAnswer, given }: { options: string[]; answ
     <>
       {options.map((o) => (
         <button key={o} type="button" className={`choice ${given === null ? (on === o ? 'on' : '') : o === answer ? 'ok' : o === given ? 'no' : 'off'}`} aria-pressed={on === o} disabled={given !== null} onClick={() => setOn(o)}>
-          <span>
+          <span lang={vi ? 'vi' : undefined}>
             <Rich>{cap(o)}</Rich>
           </span>
           {given !== null && (o === answer || o === given) && <Icon name={o === answer ? 'right' : 'wrong'} />}

@@ -140,6 +140,6 @@ test('every sentence and word has a recording, and the file exists', () => {
   for (const a of allAudio()) {
     const file = manifest[audioKey(a.text, a.voice)]
     assert.ok(file, `no recording: ${a.voice} ${a.text}`)
-    assert.ok(existsSync(new URL(`../public/audio/${file}`, import.meta.url)), file)
+    assert.ok(existsSync(new URL(`../public/audio/${file.split('?')[0]}`, import.meta.url)), file)
   }
 })

@@ -7,8 +7,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // The whole course works offline, recordings included.
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,txt}'], navigateFallbackDenylist: [/licenses\.txt$/] },
+      // The app itself is stored at once. The recordings of a chapter follow when it is opened, see lib/offline.ts, and stay for good.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'],
+        navigateFallbackDenylist: [/licenses\.txt$/],
+        maximumFileSizeToCacheInBytes: 6_000_000,
+        runtimeCaching: [{ urlPattern: /\/audio\/[0-9a-f]+\.mp3/, handler: 'CacheFirst', options: { cacheName: 'recordings', cacheableResponse: { statuses: [200] } } }],
+      },
       manifest: {
         name: 'Học tiếng Việt',
         short_name: 'Tiếng Việt',

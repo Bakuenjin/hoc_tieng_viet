@@ -1,7 +1,7 @@
 // Every sentence can be asked in several ways. If the gap were always the same word, nobody would have to think.
 // This file adds more gaps and more mistakes to the sentences of a lesson, made from the sentences themselves.
 import { tokens } from '../lib/vi'
-import { cap, ELDERS, NAMES, otherSelf, SELVES, whySelf, type Person } from './people'
+import { cap, ELDERS, NAMES, otherSelf, proper, SELVES, whySelf, type Person } from './people'
 import type { Gap, Item, Mistake } from './types'
 
 type Twists = { gaps: (Gap | false | undefined)[]; wrongs: (Mistake | false | undefined)[] }
@@ -18,22 +18,22 @@ function pieces(vi: string): { words: string[]; stops: string[] } {
   })
   return { words, stops }
 }
-const write = (words: string[], stops: string[]) => cap(words.map((w, i) => (NAMES.includes(w) ? cap(w) : w) + (stops[i] ?? '')).join(' '))
+const write = (words: string[], stops: string[]) => cap(words.map((w, i) => proper(w) + (stops[i] ?? '')).join(' '))
 
-const put = (vi: string, at: number, word: string) => {
+export const put = (vi: string, at: number, word: string) => {
   const { words, stops } = pieces(vi)
   return write(words.with(at, word), stops)
 }
-const move = (vi: string, from: number, to: number) => {
+export const move = (vi: string, from: number, to: number) => {
   const { words, stops } = pieces(vi)
   const rest = words.toSpliced(from, 1)
   return write(rest.toSpliced(to, 0, words[from]), stops)
 }
-const swap = (vi: string, a: number, b: number) => {
+export const swap = (vi: string, a: number, b: number) => {
   const { words, stops } = pieces(vi)
   return write(words.with(a, words[b]).with(b, words[a]), stops)
 }
-const insert = (vi: string, at: number, word: string) => {
+export const insert = (vi: string, at: number, word: string) => {
   const { words, stops } = pieces(vi)
   return write(words.toSpliced(at, 0, word), stops.toSpliced(at, 0, ''))
 }

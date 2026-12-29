@@ -30,7 +30,7 @@ export function Frame({ close, done, total, children, foot }: { close: string; d
   useEffect(() => {
     const page = head.current?.closest('.sheet')
     if (!page) return
-    const field = () => page.querySelector('textarea')
+    const field = () => page.querySelector<HTMLElement>('textarea, .writeline')
     // The button must not even take the focus, or the keyboard of a phone would jump.
     const down = (e: Event) => {
       if (field() && document.activeElement === field() && (e.target as Element).closest('button')) e.preventDefault()

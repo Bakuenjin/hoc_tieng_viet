@@ -1,4 +1,5 @@
 // Vietnamese spelling helpers: tones, plain letters, tone variants, tokens.
+import { COMPOUNDS } from '../content/syllabus'
 
 export type Tone = 'ngang' | 'huyen' | 'sac' | 'hoi' | 'nga' | 'nang'
 
@@ -15,9 +16,6 @@ const MARK: Record<Tone, string> = {
 const TONE_MARKS = /[\u0300\u0301\u0309\u0303\u0323]/g
 const QUALITY = /[\u0302\u0306\u031b]/
 const VOWEL = /[aeiouy]/
-
-/** Dictionary entries written as two syllables but learned as one word. */
-const MULTI = ['cảm ơn', 'mọi người']
 
 export const nfc = (s: string) => s.normalize('NFC')
 
@@ -47,13 +45,26 @@ export function toneOf(syllable: string): Tone {
 
 export const syllables = (s: string) => normalize(s).split(' ').filter(Boolean)
 
-/** Words of a sentence, keeping learned two-syllable words together, also when their accents are missing. */
+/** Learned words of several syllables, by their plain letters. */
+const MULTI = new Map<string, string[][]>()
+for (const w of COMPOUNDS) MULTI.set(plain(w), [...(MULTI.get(plain(w)) ?? []), syllables(w)])
+const LONGEST = Math.max(...COMPOUNDS.map((w) => syllables(w).length))
+
+/** The accents may be missing, or one of them may be wrong. "Nam này" is still not "năm nay". */
+function isCompound(part: string[]): boolean {
+  const known = MULTI.get(plain(part.join(' ')))
+  return !!known?.some((w) => part.every((s) => !hasMarks(s)) || w.filter((s, i) => s !== part[i]).length <= 1)
+}
+
+/** Words of a sentence, keeping learned words of several syllables together, also when their accents are missing. */
 export function tokens(s: string): string[] {
+  const all = syllables(s)
   const out: string[] = []
-  for (const w of syllables(s)) {
-    const pair = `${out.at(-1)} ${w}`
-    if (out.length && MULTI.some((m) => plain(m) === plain(pair))) out[out.length - 1] = pair
-    else out.push(w)
+  for (let i = 0; i < all.length; ) {
+    let n = Math.min(LONGEST, all.length - i)
+    while (n > 1 && !isCompound(all.slice(i, i + n))) n--
+    out.push(all.slice(i, i + n).join(' '))
+    i += n
   }
   return out
 }

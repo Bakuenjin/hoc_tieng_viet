@@ -16,7 +16,7 @@ export interface WordState {
   card?: Card
 }
 
-export type Drill = 'gap' | 'change' | 'spot' | 'who' | 'family' | 'hear' | 'say'
+export type Drill = 'mean' | 'gap' | 'change' | 'spot' | 'reply' | 'digits' | 'who' | 'family' | 'hear' | 'say'
 
 export interface TopicState {
   /** Every part of the lesson was done, or the chapter's test was passed. */
@@ -29,7 +29,7 @@ export interface TopicState {
   drills: Partial<Record<Drill, boolean[]>>
 }
 
-export type StoryPart = 'listen' | 'questions' | 'aloud' | 'swap'
+export type StoryPart = 'listen' | 'questions' | 'aloud' | 'swap' | 'talk'
 
 export interface Flag {
   text: string

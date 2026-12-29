@@ -421,6 +421,31 @@ export const chapter2: Chapter = {
       body: ['Louder and very common: **Hai ba dô! Hai ba dô! Hai ba uống!** Two, three, cheers! In the north, **d** sounds like z, so you hear "zo".'],
     },
   },
+  talk: {
+    title: "Dinner at bác Hoa's",
+    intro: "Hoa, your mother's older sister, has invited you to dinner. You call her **bác** and are **cháu**.",
+    turns: [
+      { you: { vi: 'Cháu chào bác ạ!', en: 'Hello!', voice: 'm', ask: 'She opens the door. You speak first.', alt: ['Cháu chào bác Hoa ạ!'] } },
+      {
+        they: { who: 'Bác Hoa', vi: 'Chào cháu! Cháu ăn cơm chưa?', en: 'Hello! Have you eaten yet?', voice: 'f' },
+        you: { vi: 'Cháu chưa ăn cơm ạ.', en: "I haven't eaten yet.", voice: 'm', ask: 'You have not eaten yet.', alt: ['Dạ, cháu chưa ăn cơm ạ.', 'Cháu chưa ăn ạ.', 'Dạ, cháu chưa ăn ạ.', 'Chưa ạ.', 'Dạ, chưa ạ.'] },
+      },
+      {
+        they: { who: 'Bác Hoa', vi: 'Bác nấu cơm rồi. Cháu có đói không?', en: "I've already cooked. Are you hungry?", voice: 'f' },
+        you: { vi: 'Có ạ, cháu đói quá!', en: "Yes, I'm so hungry!", voice: 'm', ask: 'You are very hungry.', alt: ['Dạ có, cháu đói quá!', 'Dạ, cháu đói quá!', 'Có ạ, cháu đói quá ạ!'] },
+      },
+      { you: { vi: 'Cháu mời bác ăn cơm ạ.', en: 'Please enjoy the meal.', voice: 'm', ask: 'The food is on the table. The younger one speaks first.', alt: ['Cháu mời bác Hoa ăn cơm ạ.'] } },
+      {
+        they: { who: 'Bác Hoa', vi: 'Món này có ngon không?', en: 'Is this dish good?', voice: 'f' },
+        you: { vi: 'Món này ngon quá!', en: 'This dish is so good!', voice: 'm', ask: 'You like it very much.', alt: ['Món này ngon quá ạ!', 'Dạ, món này ngon quá!', 'Dạ, món này ngon quá ạ!'] },
+      },
+      {
+        they: { who: 'Bác Hoa', vi: 'Cháu ăn thêm không?', en: 'Would you like some more?', voice: 'f' },
+        you: { vi: 'Dạ, cháu no rồi ạ. Cháu cảm ơn bác.', en: "I'm full. Thank you.", voice: 'm', ask: 'You are full by now.', alt: ['Cháu no rồi ạ. Cháu cảm ơn bác.', 'Dạ, cháu no rồi ạ. Cháu cảm ơn bác ạ.', 'Cháu no rồi ạ. Cháu cảm ơn bác ạ.'] },
+      },
+    ],
+    end: { who: 'Bác Hoa', vi: 'Bác cũng no rồi.', en: "I'm full too.", voice: 'f' },
+  },
   finals: [
     { vi: 'Cậu ăn cơm chưa ạ?', en: 'Have you eaten yet?', voice: 'f', ask: "To your mother's younger brother" },
     { vi: 'Cháu mời ông bà uống nước ạ.', en: 'Please have some water.', voice: 'm', ask: 'To your grandparents' },

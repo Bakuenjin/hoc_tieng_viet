@@ -48,7 +48,7 @@ def check():
         texts = [k[2:].rstrip("?") for k in keys]
         secs = []
         for k in keys:
-            x, sr = sf.read(OUT / manifest[k])
+            x, sr = sf.read(OUT / manifest[k].split("?")[0])
             secs.append(active(x if x.ndim == 1 else x.mean(1), sr))
         found += [(round(float(r), 2), round(s, 2), k) for r, s, k in zip(surplus(texts, secs), secs, keys)]
     return sorted(found, reverse=True)

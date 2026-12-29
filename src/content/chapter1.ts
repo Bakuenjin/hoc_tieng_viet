@@ -438,6 +438,30 @@ export const chapter1: Chapter = {
       ],
     },
   },
+  talk: {
+    title: 'A photo on your phone',
+    intro: "You are Tom. An old lady next door to Lan's parents would like to get to know you. You call her **bà** and are **cháu**.",
+    turns: [
+      { you: { vi: 'Cháu chào bà ạ!', en: 'Hello!', voice: 'm', ask: 'You speak first, because you are younger.' } },
+      {
+        they: { who: 'Bà', vi: 'Chào cháu! Cháu tên là gì?', en: 'Hello! What is your name?', voice: 'f' },
+        you: { vi: 'Cháu tên là Tom ạ.', en: 'My name is Tom.', voice: 'm', ask: 'You tell her your name.', alt: ['Cháu là Tom ạ.', 'Tên cháu là Tom ạ.', 'Tên của cháu là Tom ạ.'] },
+      },
+      {
+        they: { who: 'Bà', vi: 'Cháu có khỏe không?', en: 'How are you?', voice: 'f' },
+        you: { vi: 'Cháu khỏe ạ, còn bà?', en: "I'm well, and you?", voice: 'm', ask: 'You are well and want to know how she is.', alt: ['Cháu khỏe ạ, còn bà ạ?'] },
+      },
+      {
+        they: { who: 'Bà', vi: 'Bà cũng khỏe. Đây là ai?', en: "I'm well too. Who is this?", voice: 'f' },
+        you: { vi: 'Đây là vợ cháu ạ.', en: 'This is my wife.', voice: 'm', ask: 'She points at a photo of Lan, your wife.', alt: ['Đây là vợ của cháu ạ.'] },
+      },
+      {
+        they: { who: 'Bà', vi: 'Còn đây? Đây có phải là bố cháu không?', en: 'And this? Is this your father?', voice: 'f' },
+        you: { vi: 'Không ạ, đây là anh trai cháu.', en: 'No, this is my older brother.', voice: 'm', ask: 'The man in the photo is your older brother.', alt: ['Không ạ, đây là anh trai của cháu.', 'Không ạ, đây là anh trai cháu ạ.', 'Không ạ, đây là anh trai của cháu ạ.'] },
+      },
+    ],
+    end: { who: 'Bà', vi: 'Cảm ơn cháu!', en: 'Thank you!', voice: 'f' },
+  },
   finals: [
     { vi: 'Cháu chào dì ạ.', en: 'Hello.', voice: 'm', ask: "To your mother's younger sister" },
     { vi: 'Cháu chào bác Hùng ạ.', en: 'Hello, uncle Hùng.', voice: 'f', ask: "To Hùng, your father's older brother" },

@@ -12,7 +12,7 @@ const states = (p: Progress, c = c1) => stepsOf(c).map((s) => stateOf(p, s))
 
 test('at the start only the tones are open', () => {
   const p = emptyProgress()
-  assert.deepEqual(states(p), ['now', 'later', 'later', 'later', 'later', 'later'])
+  assert.deepEqual(states(p), ['now', 'later', 'later', 'later', 'later', 'later', 'later'])
   assert.ok(!wordsOpen(p, ROUNDS[0]))
   assert.equal(todo(p, currentStep(p)!).go, '#/tones')
 })
@@ -52,6 +52,7 @@ test('the whole course can be walked from the first to the last step', () => {
     const i = s.kind === 'lesson' ? ROUNDS.indexOf(s.round) : -1
     if (s.kind === 'lesson') p = study(learn(p, i), i)
     if (s.kind === 'text') p = finishPart(p, s.chapter.id, 'questions')
+    if (s.kind === 'talk') p = finishPart(p, s.chapter.id, 'talk')
     if (s.kind === 'test') p = finishTest(p, s.chapter, 6, [], now)
   }
   assert.equal(seen.length, CHAPTERS.flatMap(stepsOf).length - 1)
@@ -69,11 +70,11 @@ test('the test skips a chapter, a failed one does not', () => {
 
 test('the overview says how far each chapter is', () => {
   let p = emptyProgress()
-  assert.deepEqual(CHAPTERS.map((c) => chapterState(p, c)), ['now', 'later'])
-  assert.equal(aboutChapter(p, c1), 'Step 1 of 6: Six tones')
+  assert.deepEqual(CHAPTERS.map((c) => chapterState(p, c)), ['now', ...CHAPTERS.slice(1).map(() => 'later')])
+  assert.equal(aboutChapter(p, c1), 'Step 1 of 7: Six tones')
   assert.match(aboutChapter(p, c2), /^3 lessons, \d+ words$/)
   p = finishTest(p, c1, 7, [], now)
-  assert.deepEqual(CHAPTERS.map((c) => aboutChapter(p, c)), ['Done, 7 of 7 in the test', 'Step 1 of 5: Inviting'])
+  assert.deepEqual([c1, c2].map((c) => aboutChapter(p, c)), ['Done, 7 of 7 in the test', 'Step 1 of 6: Inviting'])
   p = finishTest(p, c2, 6, [], now)
-  assert.deepEqual(CHAPTERS.map((c) => chapterState(p, c)), ['done', 'done'])
+  assert.deepEqual([c1, c2].map((c) => chapterState(p, c)), ['done', 'done'])
 })

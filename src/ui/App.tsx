@@ -17,6 +17,7 @@ import { ProofPage } from './Proof'
 import { TextPage } from './Reading'
 import { FixRun, GrammarRun, MixedRun, RefreshRun, TestRun, ToneRun, WordRun } from './run/runs'
 import { StoryRun } from './run/story'
+import { TalkRun } from './run/talk'
 import { useSide } from './fit'
 import { SettingsMore, SettingsPage } from './Settings'
 import { PairsPage, TonesPage } from './Tones'
@@ -90,6 +91,7 @@ function view(hash: string): View {
     if (b === 'fix') return run('practise', <FixRun only={c} />)
     if (b === 'tones') return run('practise', <ToneRun set={c === 'mix' ? null : Number(c)} />)
     if (b === 'test' && chapter) return run('learn', <TestRun chapter={chapter} />)
+    if (b === 'talk' && chapter?.talk) return textOpen(p, chapter) ? run('learn', <TalkRun chapter={chapter} />) : page('learn', <Shut />)
     if (b === 'story' && chapter) return run('learn', <StoryRun chapter={chapter} part={d} />)
   }
   return page('learn', <Lost />)

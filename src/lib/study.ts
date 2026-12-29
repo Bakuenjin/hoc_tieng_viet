@@ -16,7 +16,7 @@ function mistake(e: Exercise, given: string): Mistake | null {
   if (e.type === 'gap') return confusion(given, tokens(e.item.vi)[e.item.gap!.at], e.item.gap!.at)
   if (e.type === 'spot') return diagnose(e.item, e.item.wrong!.vi, e.topicId)
   if (e.type === 'family') return confusion(given, e.ask === 'self' ? e.node.self : e.node.vi, e.ask === 'self' ? 0 : 9)
-  if (e.type === 'who') return null
+  if (e.type === 'who' || e.type === 'mean' || e.type === 'reply' || e.type === 'digits') return null
   // Compared with the way the learner tried to say it.
   return diagnose({ ...e.item, vi: closest(given, acceptedBy(e.item)) }, given, e.topicId)
 }

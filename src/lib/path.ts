@@ -5,13 +5,14 @@ import type { Chapter, Round } from '../content/types'
 import { isSecure, RULES, topic, type Drill, type Progress } from './progress'
 import { drillsOf } from './session'
 
-export type Step = { id: string; chapter: Chapter } & ({ kind: 'tones' } | { kind: 'lesson'; round: Round; n: number } | { kind: 'text' } | { kind: 'test' })
+export type Step = { id: string; chapter: Chapter } & ({ kind: 'tones' } | { kind: 'lesson'; round: Round; n: number } | { kind: 'text' } | { kind: 'talk' } | { kind: 'test' })
 export type StepState = 'done' | 'now' | 'later'
 
 export const stepsOf = (c: Chapter): Step[] => [
   ...(c === CHAPTERS[0] ? [{ kind: 'tones' as const, id: 'tones', chapter: c }] : []),
   ...c.rounds.map((round, i) => ({ kind: 'lesson' as const, id: round.id, chapter: c, round, n: i + 1 })),
   { kind: 'text', id: `${c.id}-text`, chapter: c },
+  ...(c.talk ? [{ kind: 'talk' as const, id: `${c.id}-talk`, chapter: c }] : []),
   { kind: 'test', id: `${c.id}-test`, chapter: c },
 ]
 
@@ -30,6 +31,7 @@ export function finished(p: Progress, s: Step): boolean {
   if (s.kind === 'tones') return p.heard
   if (s.kind === 'lesson') return wordsDone(p, s.round) && topic(p, s.round.id).passed
   if (s.kind === 'text') return !!p.stories[s.chapter.id]?.questions
+  if (s.kind === 'talk') return !!p.stories[s.chapter.id]?.talk
   return !!p.tests[s.chapter.id]?.passed
 }
 
@@ -75,7 +77,7 @@ export interface Todo {
   state: string
   action: string
   go: string
-  icon: 'listen' | 'words' | 'grammar' | 'reading' | 'right'
+  icon: 'listen' | 'words' | 'grammar' | 'reading' | 'talk' | 'right'
   color: 'yellow' | 'pink' | 'blue' | 'green'
 }
 
@@ -86,6 +88,7 @@ export function todo(p: Progress, s: Step): Todo {
     const started = p.stories[s.chapter.id]?.listen
     return { state: started ? 'Now four questions about it' : 'You know its words. First just listen.', action: started ? 'Read on' : 'Open the text', go: `#/reading/${s.chapter.id}`, icon: 'reading', color: 'green' }
   }
+  if (s.kind === 'talk') return { state: 'They talk, you answer', action: 'Start talking', go: `#/run/talk/${s.chapter.id}`, icon: 'talk', color: 'blue' }
   if (s.kind === 'test') {
     const best = p.tests[s.chapter.id]?.best
     return { state: best === undefined ? `${RULES.testSize} new sentences. ${RULES.testPass} are a pass.` : `Best so far: ${best} of ${RULES.testSize}. ${RULES.testPass} are a pass.`, action: best === undefined ? 'Start the test' : 'Try again', go: `#/run/test/${s.chapter.id}`, icon: 'right', color: 'pink' }
@@ -107,8 +110,9 @@ export function about(p: Progress, s: Step): string {
   if (stateOf(p, s) === 'done' && !finished(p, s)) return 'Covered by the test'
   if (s.kind === 'tones') return finished(p, s) ? 'Heard' : 'Just listen, 3 minutes'
   if (s.kind === 'text') return finished(p, s) ? 'Read and understood' : 'A short text'
+  if (s.kind === 'talk') return finished(p, s) ? 'Said and heard' : 'A conversation'
   if (s.kind === 'test') return finished(p, s) ? `${p.tests[s.chapter.id].best} of ${RULES.testSize} right` : `${RULES.testSize} sentences you have never seen`
   return finished(p, s) ? `${s.round.words.length} words, “${s.round.pattern.title}”` : `${s.round.words.length} words, then “${s.round.pattern.title}”`
 }
 
-export const nameOf = (s: Step): string => (s.kind === 'tones' ? 'Six tones' : s.kind === 'lesson' ? s.round.title : s.kind === 'text' ? s.chapter.story.title : 'Test')
+export const nameOf = (s: Step): string => (s.kind === 'tones' ? 'Six tones' : s.kind === 'lesson' ? s.round.title : s.kind === 'text' ? s.chapter.story.title : s.kind === 'talk' ? s.chapter.talk!.title : 'Test')

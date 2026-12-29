@@ -1,3 +1,4 @@
+import { PEOPLE, PLACES } from './syllabus'
 import type { Voice } from './types'
 
 /** The people a learner talks to, and what the learner calls themself with each of them. */
@@ -39,6 +40,11 @@ export const SELVES = ['con', 'cháu', 'em']
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+const SHOWN = new Map([...PEOPLE.map((n) => [n, cap(n)] as const), ...PLACES.map((p) => [p.toLowerCase(), p] as const)])
+
+/** "hà nội" → "Hà Nội", "người anh" → "người Anh". Everything else stays as it is. */
+export const proper = (word: string) => SHOWN.get(word) ?? word
+
 /** "Hello" + "Dad" → "Hello, Dad." */
 export const say = (text: string, name: string, end = '.') => (name ? `${text}, ${name}${end}` : `${text}${end}`)
 
@@ -47,7 +53,7 @@ export const whySelf = (p: Person) => `To ${p.en}, you call yourself **${p.self}
 export const otherSelf = (self: string) => (self === 'con' ? 'cháu' : self === 'cháu' ? 'con' : 'cháu')
 
 /** Names used in the course. Shown with a capital letter. */
-export const NAMES = ['tom', 'lan', 'nam', 'minh', 'hoa', 'hùng']
+export const NAMES = [...PEOPLE, ...PLACES.map((p) => p.toLowerCase())]
 
 /** The family tree. Used as a reference page and in exercises. */
 export interface TreeNode {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ROUNDS, wordVoice } from '../content/index'
+import { display, ROUNDS, wordVoice } from '../content/index'
 import type { Round, Voice, Word } from '../content/types'
 import { play } from '../lib/audio'
 import { learned } from '../lib/path'
@@ -30,7 +30,7 @@ export function WordRow({ word }: { word: Word }) {
       {sign !== undefined && <Sign ok={sign} />}
       <a href={`#/word/${encodeURIComponent(word.vi)}`}>
         <span className="hand" lang="vi">
-          <span>{word.vi}</span>
+          <span>{display(word.vi)}</span>
         </span>
         {!long && <Staff tone={toneOf(word.vi)} />}
         <span className="text">{word.en}</span>
@@ -99,7 +99,7 @@ export function WordPage({ word }: { word: Word }) {
       <Back href={`#/words/${round.id}`}>{round.title}</Back>
       <div className="hero g1">
         <p className="hand-big" lang="vi">
-          <span>{word.vi}</span>
+          <span>{display(word.vi)}</span>
         </p>
         {tones.length === 1 && (
           <div>
@@ -152,7 +152,7 @@ export function WordPage({ word }: { word: Word }) {
             <span key={w.vi}>
               {i > 0 && ', '}
               <b lang="vi" className="vi">
-                {w.vi}
+                {display(w.vi)}
               </b>{' '}
               {w.en}
             </span>
