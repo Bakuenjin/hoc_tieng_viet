@@ -218,6 +218,23 @@ screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6, 3) + t(
     + tap(16, 2, "listen", "Listen", "H-Mistake") + tap(16, 4, "slow", "Slowly", "H-Mistake") + button(28, 2, 13, "Continue", "H-Who"))
 screen("H-Who", "Listen: who is talking?", "today", lambda: head(7, 2, 5) + t(3, 2, 13, "Who is talking to whom?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow")))
     + choice(10, "A child to their mother", "on") + choice(13, "A grandchild to their grandmother") + choice(16, "A mother to her child") + button(28, 2, 13, "Check", "H-Family", "right"))
+def heard(r, text, en=""):
+    """What someone else said, in print. Handwriting is for what the learner writes."""
+    return t(r, 2, 13, text, weight=600, lang="vi") + (t(r+1, 2, 13, en, "small", color="pencil") if en else "")
+def echo(r, here): return tap(r, 2, "listen", "Listen", here) + tap(r, 4, "slow", "Slowly", here) + tap(r, 6, "record", "Record yourself", here)
+screen("H-Mean", "Listen: what does it mean?", "today", lambda: head(2) + t(3, 2, 13, "What does it mean?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow")))
+    + choice(10, "Would you like some more rice?") + choice(13, "Are you hungry?", "on") + choice(16, "Is this rice good?") + button(28, 2, 13, "Check", "H-Reply", "right"))
+screen("H-Reply", "Listen: what do you answer?", "today", lambda: head(4) + t(3, 2, 13, "What do you answer?", "ask", tag="h1") + heard(5, "Cháu có em trai không?", "Do you have a younger brother?")
+    + choice(8, "Em trai cháu ăn cơm rồi ạ.", "no") + choice(11, "Cháu có ba em trai ạ.", "ok") + choice(14, "Cháu không phải là em trai ạ.", "off") + t(16, 2, 13, "I have three younger brothers.", "small", color="pencil")
+    + said(18, False, f'The answer needs {vi("có", "red")}.') + echo(20, "H-Reply") + button(28, 2, 13, "Continue", "H-Digits"))
+screen("H-Digits", "Listen: which number is it?", "today", lambda: head(5, 4) + t(3, 2, 13, "Which number is it?", "ask", tag="h1") + flowing(5, ("52", "struck"))
+    + icon(8, 0, "right") + flowing(7, "25") + done(9, 2, 13) + heard(11, "Năm nay cháu hai mươi lăm tuổi ạ.", "I’m 25 this year.") + echo(14, "H-Digits") + button(28, 2, 13, "Continue", "H-Talk"))
+screen("H-Talk", "A conversation: your turn", "today", lambda: head(2) + say(3, "Mai", "Con gái em mấy tuổi rồi?") + t(6, 2, 13, "She is four.", "small", color="pencil") + t(7, 2, 13, "My daughter is four now.", "ask", tag="h1", rows=2) + laid(10, 2, 13, ["Con", "gái"])
+    + slip("em", 58, 332, -2) + slip("bốn", 132, 344, 1.5) + slip("tuổi", 222, 328, -1) + slip("rồi", 304, 340, 2) + slip("chị", 84, 414, 1) + slip("người", 190, 408, -2)
+    + tap(26, 2, "listen", "Hear it", "H-Talk") + t(26, 4, 6, link("Hear it", "H-Talk")) + t(26, 10, 5, link("Type it", "H-Talk"), extra="text-align:right;") + button(28, 2, 13, "Check", "H-Talked", "right"))
+screen("H-Talked", "A conversation: all of it", "today", lambda: head(10) + t(3, 2, 13, "At the playground", "small", color="pencil") + t(4, 2, 13, "5 of 6 lines right", "ask", tag="h1")
+    + "".join(say(6 + 4*i, a, b) + t(8 + 4*i, 2, 13, d, "small", color="pencil") for i, (a, b, d) in enumerate([("Mai", "Chào em! Em có mấy con?", "Hello! How many children do you have?"), ("You", "Em có một con gái.", "I have one daughter."), ("Mai", "Con gái em mấy tuổi rồi?", "How old is your daughter?"), ("You", "Con gái em bốn tuổi rồi.", "My daughter is four now.")]))
+    + button(28, 2, 7, "Done", "H-Start", "right") + button(28, 10, 5, "Listen", "H-Talked", "listen", "second"))
 screen("H-ToneQuiz", "Which word do you hear?", "repeat", lambda: head(4) + t(3, 2, 13, "Which word do you hear?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow"))) + tonebox(10, 2, "bố", "sac", "father") + tonebox(10, 9, "bồ", "huyen", "lover") + tonebox(18, 2, "bổ", "hoi", "nutritious") + tonebox(18, 9, "bộ", "nang", "set"))
 
 # ---------- Family, reading, results, settings

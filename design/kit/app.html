@@ -9,13 +9,19 @@
 <ul id="list"></ul>
 <script src="appcheck.js"></script>
 <script type="module">
-const rounds = ['c1r1', 'c1r2', 'c1r3', 'c2r1', 'c2r2', 'c2r3']
-const chapters = ['c1', 'c2']
-const routes = [
+// app.html measures the general pages and chapter 1. app.html?c=4,5 measures only the pages of these chapters.
+const { CHAPTERS } = await import('/src/content/index.ts')
+const { drillsOf } = await import('/src/lib/session.ts')
+const wanted = new URLSearchParams(location.search).get('c')?.split(',').map((n) => `c${n}`)
+const chapters = CHAPTERS.filter((c) => (wanted ?? ['c1']).includes(c.id))
+const general = [
   '/', '/chapters', '/chapter/c1', '/chapter/c2', '/practise', '/look', '/look/words', '/look/grammar', '/look/texts', '/tones', '/tones/pairs', '/fixes', '/settings', '/family', '/proof',
-  ...rounds.flatMap((r) => [`/words/${r}`, `/grammar/${r}`, `/run/grammar/${r}/mix`, `/run/words/${r}`]),
-  ...chapters.flatMap((c) => [`/reading/${c}`, `/run/test/${c}`, ...['listen', 'questions', 'aloud', 'swap'].map((p) => `/run/story/${c}/${p}`)]),
   '/word/con', '/word/kh%E1%BB%8Fe', '/run/tones/mix', '/run/refresh', '/run/mixed', '/run/fix/all',
+]
+const routes = [
+  ...(wanted ? [] : general),
+  ...chapters.flatMap((c) => c.rounds).flatMap((r) => [`/words/${r.id}`, `/grammar/${r.id}`, `/run/words/${r.id}`, ...drillsOf(r).map((d) => `/run/grammar/${r.id}/${d}`)]),
+  ...chapters.flatMap(({ id }) => [`/chapter/${id}`, `/reading/${id}`, `/run/test/${id}`, `/run/talk/${id}`, ...['listen', 'questions', 'aloud', 'swap'].map((p) => `/run/story/${id}/${p}`)]),
 ]
 const jobs = [390, 360, 430, 1280].flatMap((w) => routes.map((r) => [r, w]))
 const all = []

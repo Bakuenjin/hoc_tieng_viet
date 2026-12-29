@@ -47,7 +47,7 @@ export function Echo({ item }: { item: Item }) {
 }
 
 /** The right sentence, underlined twice. What it means only comes now, unless it was part of the task. `drawn`: the answer was right, so the lines are drawn now, after so many ms. */
-const Right = ({ text, en, words, drawn }: { text: string; en?: string; /** The learner's own sentence, with its accents corrected. */ words?: HandWord[]; drawn?: number }) => {
+export const Right = ({ text, en, words, drawn }: { text: string; en?: string; /** The learner's own sentence, with its accents corrected. */ words?: HandWord[]; drawn?: number }) => {
   const double = drawn === undefined ? 'still' : 'fresh'
   const heard = useRef(false)
   useLayoutEffect(() => {

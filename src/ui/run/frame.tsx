@@ -63,7 +63,8 @@ export function useEnter(action: (() => void) | undefined) {
   ref.current = action
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || !ref.current) return
+      // One press does one thing: whoever checked with it does not also go on.
+      if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || !ref.current) return
       if (e.target instanceof HTMLElement && e.target.closest('a, button:not([data-main])')) return
       e.preventDefault()
       ref.current()

@@ -874,7 +874,7 @@ export const chapter3: Chapter = {
       title: 'Who is in the family',
       words: plannedWords('c3r3'),
       pattern: {
-        title: 'con for animals, and, but, only',
+        title: 'Animals, and, but, only',
         lead: 'Animals need **con** after a number: **hai con chó**. **chỉ**, only, stands before the verb.',
         frames: [
           { slots: [{ vi: 'Nhà em', label: 'home' }, { vi: 'có', label: 'have' }, { vi: 'hai', label: 'number' }, { vi: 'con', label: 'counter', hot: true }, { vi: 'chó', label: 'animal' }], en: 'We have two dogs.' },
@@ -954,14 +954,14 @@ export const chapter3: Chapter = {
     swap: {
       task: 'Now Anna sits there instead of Tom. She is 28, has two older brothers and lives alone with a cat. Change the lines.',
       items: items([
-        { vi: 'Dạ, cháu hai mươi tám tuổi ạ.', en: 'I’m 28.', voice: 'f', ask: 'Bác Hùng asks how old Anna is.', alt: ['[Dạ, ][năm nay] cháu [năm nay] hai mươi tám tuổi ạ.'], digits: '28' },
+        { vi: 'Dạ, cháu hai mươi tám tuổi ạ.', en: 'I’m 28.', voice: 'f', ask: 'Bác Hùng asks how old Anna is.', alt: ['{Dạ, năm nay cháu|Dạ, cháu năm nay|Năm nay cháu|Cháu năm nay|Cháu} hai mươi tám tuổi ạ.'], digits: '28' },
         { vi: 'Cháu có hai anh trai ạ.', en: 'I have two older brothers.', voice: 'f', ask: 'He asks about brothers and sisters.', alt: ['[Có ạ. ]Cháu có hai [người] anh trai ạ.'] },
         { vi: 'Nhà cháu chỉ có một con mèo ạ.', en: 'There is only a cat at my home.', voice: 'f', ask: 'He asks who lives with her.', alt: ['[Dạ, ]nhà cháu chỉ có một con mèo ạ.'] },
       ]),
     },
   },
   talk: {
-    title: 'On the playground bench',
+    title: 'At the playground',
     intro: 'Mai sits down next to you with her son. She is a little older, so you call her **chị** and are **em**. Your daughter is four.',
     turns: [
       {

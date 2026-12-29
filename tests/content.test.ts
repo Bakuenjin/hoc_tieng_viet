@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { existsSync, readFileSync } from 'node:fs'
-import { allAudio, CHAPTERS, vocabularyUpTo } from '../src/content/index'
+import { allAudio, CHAPTERS as ALL, vocabularyUpTo } from '../src/content/index'
+import { problemsIn } from '../src/content/check'
+import { SYLLABUS } from '../src/content/syllabus'
 import { audioKey } from '../src/lib/audio-key'
 import { NAMES } from '../src/content/people'
 import { judge } from '../src/lib/answer'
@@ -9,11 +11,21 @@ import { acceptedBy, gapsOf, mistakesOf } from '../src/lib/session'
 import type { Item } from '../src/content/types'
 import { normalize, tokens } from '../src/lib/vi'
 
+/** The first two were written before there was a checker. All the others have to pass it, see src/content/check.ts. */
+const CHAPTERS = ALL.slice(0, 2)
+
+for (const c of ALL.slice(2)) test(`${c.title}: nothing for the checker to complain about`, () => assert.deepEqual(problemsIn(c), []))
+
+test('the course follows its plan', () => {
+  const rounds = ALL.slice(2).flatMap((c) => c.rounds)
+  assert.deepEqual(rounds.map((r) => [r.id, r.title]), SYLLABUS.slice(0, rounds.length).map((r) => [r.id, r.title]))
+})
+
 const bold = (s: string) => [...s.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1])
 const unknown = (text: string, known: Set<string>) => tokens(text).filter((w) => !known.has(w) && !NAMES.includes(w))
 
 test('no word is taught twice and no English prompt is ambiguous', () => {
-  const words = CHAPTERS.flatMap((c) => c.rounds.flatMap((r) => r.words))
+  const words = ALL.flatMap((c) => c.rounds.flatMap((r) => r.words))
   assert.equal(new Set(words.map((w) => w.vi)).size, words.length)
   assert.equal(new Set(words.map((w) => w.en)).size, words.length)
 })

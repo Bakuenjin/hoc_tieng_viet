@@ -2,6 +2,7 @@ import { audioKey } from '../lib/audio-key'
 import { normalize, tokens } from '../lib/vi'
 import { chapter1 } from './chapter1'
 import { chapter2 } from './chapter2'
+import { chapter3 } from './chapter3'
 import { proper } from './people'
 import { SYLLABUS } from './syllabus'
 import type { Chapter, Item, Round, Sentence, Voice, Word } from './types'
@@ -18,7 +19,7 @@ function holdBack(c: Chapter): Chapter {
   }
 }
 
-export const CHAPTERS: Chapter[] = [chapter1, chapter2].map(holdBack)
+export const CHAPTERS: Chapter[] = [chapter1, chapter2, chapter3].map(holdBack)
 
 export const ROUNDS: Round[] = CHAPTERS.flatMap((c) => c.rounds)
 export const roundById = (id: string) => ROUNDS.find((r) => r.id === id)

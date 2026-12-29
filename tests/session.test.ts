@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CHAPTERS, ROUNDS, vocabularyUpTo } from '../src/content/index'
-import { NAMES, SELVES } from '../src/content/people'
+import { SELVES } from '../src/content/people'
 import type { Item } from '../src/content/types'
 import { seeded } from '../src/lib/random'
 import { accepts, afterAnswer, askingFor, drillSession, drillsOf, gapCue, gapsOf, mistakesOf, mixSession, spellingOptions, spoiledBy, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
@@ -50,22 +50,22 @@ test('choices contain the right answer exactly once', () => {
       }
 })
 
-test('the tiles can always build every accepted answer, and only use known words', () => {
+test('the tiles can always build the sentence, and the others are known words that make one think', () => {
   for (const c of CHAPTERS)
     for (const r of c.rounds) {
       const known = vocabularyUpTo(r).map((w) => w.vi)
-      for (const i of r.pattern.items)
-        for (const answer of [i.vi, ...(i.alt ?? [])]) {
-          const tiles = tilesFor(i, known, seeded(7))
-          for (const w of tokens(answer)) {
-            const k = tiles.indexOf(w)
-            assert.ok(k >= 0, `${answer}: ${w} missing`)
-            tiles.splice(k, 1)
-          }
-          assert.ok(tiles.length >= 1, 'has distractors')
-          assert.ok(tiles.every((t) => known.includes(t) || NAMES.includes(t)))
-          assert.ok(accepts(i, tokens(answer).join(' ')))
+      for (const i of r.pattern.items) {
+        const tiles = tilesFor(i, known, seeded(7))
+        for (const w of tokens(i.vi)) {
+          const k = tiles.indexOf(w)
+          assert.ok(k >= 0, `${i.vi}: ${w} missing`)
+          tiles.splice(k, 1)
         }
+        assert.ok(tiles.length >= 3 && tiles.length <= 4, `${i.vi}: ${tiles}`)
+        assert.equal(new Set(tiles).size, tiles.length)
+        assert.ok(tiles.every((t) => known.includes(t)), `${tiles}`)
+        for (const answer of [i.vi, ...(i.alt ?? [])]) assert.ok(accepts(i, tokens(answer).join(' ')))
+      }
     }
 })
 

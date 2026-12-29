@@ -275,6 +275,8 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .writeline { display: block; width: 100%; height: 4.25rem; padding: 0; border: 0; border-radius: 0; background: none; appearance: none; padding-top: 0.25rem; font: 400 1.125rem/4rem var(--print); color: var(--text); caret-color: var(--ink); outline: none; }
 /* The browser's own blue cross. "Clear" stands below the results. */
 .writeline::-webkit-search-cancel-button { display: none; }
+/* Numbers are written by hand, like everything the learner writes. */
+.writeline.numbers { font: 300 1.4375rem/4rem var(--hand); color: var(--ink); }
 .writing + .small { margin-top: var(--k); }
 /* Several lines: each is two boxes high, with one free box between them. A g reaches 18 px down and an Ổ 39 px up, so they never touch. */
 .lines {

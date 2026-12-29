@@ -75,7 +75,7 @@ function Whole({ chapter, right, of }: { chapter: Chapter; right: number; of: nu
     >
       <p className="small pencil g1">{chapter.talk!.title}</p>
       <h1 className="ask">
-        {right === of ? 'You said everything right.' : `${right} of ${of} lines right the first time.`}
+        {right === of ? 'You said everything right.' : `${right} of ${of} lines right`}
       </h1>
       {lines.map((l, i) => (
         <div key={i} className={`line ${i === player.at ? 'playing' : ''}`}>

@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { play } from '../../lib/audio'
 import { sameNumber } from '../../lib/digits'
 import { sound } from '../../lib/sounds'
-import { Button, IconButton, Rich, Sign } from '../kit'
-import { Choices, Echo, ticked, type Props } from './exercises'
+import { Button, Hand, IconButton, Rich } from '../kit'
+import { Choices, Echo, Right, ticked, type Props } from './exercises'
 import { Frame, Next, Reason, useEnter } from './frame'
 
 const Again = ({ onPlay }: { onPlay: (slow: boolean) => void }) => (
@@ -118,23 +118,22 @@ export function Digits({ exercise: { item }, close, done, total, onDone }: Props
         )
       }
     >
-      <h1 className="ask g1">Which number do you hear?</h1>
+      <h1 className="ask g1">Which number is it?</h1>
       {given === null ? (
         <>
           <Again onPlay={(slow) => void play(item.vi, item.voice, slow)} />
           <div className="writing g1">
-            <input ref={field} className="writeline" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label="The number in digits" autoComplete="off" />
+            <input ref={field} className="writeline numbers" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label="The number in digits" autoComplete="off" />
           </div>
         </>
       ) : (
         <>
           {!right && (
-            <p className="text red said g1">
-              <Sign ok={false} fresh />
-              You wrote {given}.
-            </p>
+            <div className="g1">
+              <Hand words={[{ text: given, mark: 'struck' }]} fresh />
+            </div>
           )}
-          <p className="title g1">{item.digits}</p>
+          <Right text={item.digits!} drawn={right ? 0 : undefined} />
           <Heard vi={item.vi} en={item.en} />
           {item.gap && item.digits && /\d/.test(item.gap.why) && (
             <p className="text g1">

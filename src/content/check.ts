@@ -155,6 +155,7 @@ export function problemsIn(c: Chapter): string[] {
       f.slots.forEach((s) => explained(`${r.id} frame`, `**${s.vi}**`, known))
       if (f.slots.length > 6) say(r.id, `the frame "${f.en}" has more than 6 boxes`)
     }
+    if (r.pattern.title.length > 24) say(r.id, `the title "${r.pattern.title}" has more than 24 characters and runs off a small phone`)
     if (r.pattern.remember.length > 110) say(r.id, 'remember is longer than 110 characters')
   }
 
@@ -208,6 +209,7 @@ export function problemsIn(c: Chapter): string[] {
 
   if (c.tonePairs.length < 3) say('tones', 'needs at least 3 sets')
   for (const set of c.tonePairs) if (set.length < 2 || set.length > 4 || new Set(set.map((w) => plain(w.vi))).size > 1 || new Set(set.map((w) => w.vi)).size !== set.length) say('tones', `${set.map((w) => w.vi).join('/')}: 2 to 4 words that differ only in their tone`)
+  for (const title of [c.story.title, c.talk?.title ?? '']) if (title.length > 22) say('chapter', `the title "${title}" has more than 22 characters and runs off a small phone`)
   if (c.goals.length !== 4) say('chapter', 'needs 4 goals')
   if (!c.task) say('chapter', 'needs a task for real life')
 

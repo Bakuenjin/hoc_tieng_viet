@@ -107,6 +107,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Farbe kommt vom Kästchen dahinter. Nur-Icon-Knöpfe haben immer einen Vorlesenamen.
 - Ein Icon zeigt, worum es geht, nicht irgendein Zeichen. Ein Minus heißt immer „weniger“ oder „entfernen“ und kommt sonst nirgends vor.
 - **Langsam** ist die Schnecke aus Lucide (ISC-Lizenz), unverändert und ohne Schallwelle. Sie ist das einzige übernommene Zeichen, der Lizenztext steht in `public/licenses.txt`.
+- **Gespräch** ist eine Sprechblase mit zwei Schriftzeilen.
 - **Wörter** ist ein Stapel Karteikarten mit dem Buchstaben ă.
 
 ## 8. Navigation (Blatt 5 und 11)
@@ -141,7 +142,8 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 | Lücke | Fehlt das Wort für eine Person, die Situation, sonst die Bedeutung, nie beides |
 | Fehler finden | „Tap the mistake“ und der Satz. Die Situation bei jedem Satz, in dem eine Anrede falsch sein könnte, auch wenn der Fehler woanders steckt. Sonst verrät sie ihn |
 | Satz bauen | Situation und Bedeutung, denn die Anrede hängt vom Gegenüber ab |
-| Hören, Töne, Wer spricht, Stammbaum | Nur die Frage |
+| Hören, Verstehen, Antworten, Zahlen, Töne, Wer spricht, Stammbaum | Nur die Frage. Was gesagt wurde, steht erst nach der Antwort da |
+| Gespräch | Der Satz des anderen zum Lesen und Hören, dann wie beim Satzbauen. Seine Übersetzung kommt erst nach der Antwort |
 | Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern. Wer den Akzent gleich mittippt, bekommt die Auswahlkästen nicht zu sehen |
 
 - **Richtig:** Die Antwort wird doppelt unterstrichen, danach spricht die Stimme. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
@@ -155,6 +157,10 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 - **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert. Ein Wort an der falschen Stelle wird durchgestrichen, wandert im Bogen an seinen Platz und steht dort rot. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch. Er steht im Satz wie ein Wort, mit derselben Lücke davor und danach. Spart das eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
 - Kästchen zählen nur den ersten Versuch. Falsche sind rot und bleiben es, auch wenn die Aufgabe am Ende noch einmal kommt und stimmt. Das gilt für Übungen, Töne und Tests. Gibt es mehr Aufgaben als Kästchen, teilen sich zwei eins, und es wird rot, sobald eine davon falsch war. Beim Wörterlernen und bei Fragen zum Text zeigen die Kästchen, wie viel schon sitzt, dort gibt es kein Rot.
+- **Handschrift** ist, was der Lernende schreibt, auch Zahlen. Was andere sagen, steht gedruckt.
+- **Höflicher geht immer:** Fehlt nur „ạ“ oder nach oben das „Ich“, ist der Satz richtig. Darunter steht klein „Even more polite“ mit der volleren Form.
+- Ein Druck auf Enter tut immer nur eins: prüfen oder weitergehen.
+- **Wortzettel:** der Satz und 3 bis 4 Wörter mehr. Sie kommen aus den Lücken und typischen Fehlern dieses Satzes, der Rest aus den zuletzt gelernten Wörtern. So muss man wählen und nicht nur sortieren.
 - Aufnahmen malen ein Kästchen pro Sekunde aus.
 
 ## 11. Zettel und Meldungen (Blatt 9)
@@ -233,15 +239,17 @@ Fragen, die jedes Element besteht:
 | Seiten enden mit einem ganzen Kästchen, Settings als eigene Lasche | gebaut | 29.12.2026 |
 | Bewegung und Klang, Stempel, Schalter in den Settings | gebaut | 29.12.2026 |
 | Wortzettel ziehen und umsortieren | gebaut | 29.12.2026 |
+| Verstehen, Antworten, Zahlen, Gespräch, Tafeln „Mean“ bis „Talked“ | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
 
 ## 15. Lernen im Heft
 
-- Ein Kapitel ist ein Weg: Töne (nur im ersten Kapitel), Lektionen, ein Text, ein Test. Es ist immer genau ein Schritt dran.
+- Ein Kapitel ist ein Weg: Töne (nur im ersten Kapitel), Lektionen, ein Text, ein Gespräch, ein Test. Es ist immer genau ein Schritt dran.
 - Eine Lektion besteht aus erst den Wörtern, dann der Grammatik dazu. Die Grammatik öffnet sich, wenn alle Wörter sitzen.
-- Die Grammatik läuft in Teilen, die aufeinander folgen. Freies Üben gibt es danach.
+- Titel müssen auf einem kleinen Handy in eine Zeile passen: Grammatik höchstens 24 Zeichen, Texte und Gespräche höchstens 22.
+- Die Grammatik läuft in höchstens 7 Teilen, die aufeinander folgen: erst verstehen, dann einzelne Wörter, dann ganze Sätze. Freies Üben gibt es danach.
 - **Nie vorhersehbar:** In einer Übung mit fünf Aufgaben ist dasselbe Wort höchstens zweimal die Lösung, und derselbe Grund kommt höchstens zweimal vor. Wer immer dasselbe tippt, kommt nicht durch. Die Tests prüfen das für jede Lektion. Zusätzliche Lücken und Fehler entstehen in `src/content/twists.ts`.
 - Gesperrt ist nur, was vor einem liegt. Geschafftes bleibt offen und beliebig wiederholbar.
 - Wer den Test eines Kapitels besteht, hat es hinter sich, auch ohne die Schritte davor.

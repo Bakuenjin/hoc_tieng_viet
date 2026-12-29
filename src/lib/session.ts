@@ -45,18 +45,19 @@ const KEEP: Drill[] = ['say', 'gap', 'mean', 'hear', 'digits', 'reply', 'spot', 
 /** Tiles for a sentence, with believable extra words. */
 export function tilesFor(item: Item, known: string[], rng: Rng, extra = 3): string[] {
   const need = tokens(item.vi)
-  // The longest accepted answer decides how often a word is on the table.
-  const count = new Map<string, number>()
-  for (const s of [item.vi, ...(item.alt ?? [])]) {
-    const c = new Map<string, number>()
-    tokens(s).forEach((w) => c.set(w, (c.get(w) ?? 0) + 1))
-    c.forEach((n, w) => count.set(w, Math.max(count.get(w) ?? 0, n)))
-  }
-  const base = [...count].flatMap(([w, n]) => Array<string>(n).fill(w))
-  const spare = (w: string) => known.includes(w) && !count.has(w)
-  const pronouns = pick(PRONOUNS.filter(spare), need.some((w) => PRONOUNS.includes(w)) ? 2 : 0, rng)
-  const others = pick(known.filter((w) => spare(w) && !PRONOUNS.includes(w) && !NAMES.includes(w)), extra - Math.min(pronouns.length, extra - 1), rng)
-  return shuffle([...base, ...pronouns, ...others], rng)
+  const spare = (w: string) => known.includes(w) && !need.includes(w) && !NAMES.includes(w)
+  const from = (list: string[], n: number) => pick([...new Set(list)].filter((w) => spare(w) && !more.includes(w)), Math.max(0, n), rng)
+  const more: string[] = []
+  // A long sentence can take one more.
+  const room = extra + (need.length > 6 ? 1 : 0)
+  // Who am I, who are you? That is always worth a thought.
+  if (need.some((w) => PRONOUNS.includes(w))) more.push(...from(PRONOUNS, room > 3 ? 2 : 1))
+  // Words that tempt here: from the gaps and the usual mistakes. Then one that another right answer needs.
+  more.push(...from([...gapsOf(item).flatMap((g) => g.options), ...mistakesOf(item).flatMap((m) => tokens(m.vi))], 2 - (more.length > 1 ? 1 : 0)))
+  more.push(...from((item.alt ?? []).flatMap(tokens), Math.min(1, room - more.length)))
+  // The rest are words that were learned lately.
+  more.push(...from(known.slice(-40), room - more.length))
+  return shuffle([...need, ...more], rng)
 }
 
 const words = (r: Round) => vocabularyUpTo(r).map((w) => w.vi)
