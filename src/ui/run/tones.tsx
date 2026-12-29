@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { play, preload } from '../../lib/audio'
 import type { ToneQuestion } from '../../lib/session'
 import { TONE_WORD } from '../../lib/spots'
 import { update } from '../../lib/store'
 import { studyTone } from '../../lib/study'
 import { toneOf } from '../../lib/vi'
-import { Button, IconButton, Sign, Staff } from '../kit'
-import { Frame, useDigits, useEnter, useOnward } from './frame'
+import { IconButton, Staff } from '../kit'
+import { Frame, Next, Reason, useDigits, useEnter } from './frame'
 
 export function ToneQuiz({ list, close, onOver }: { list: ToneQuestion[]; close: string; onOver: (right: number) => void }) {
   const [i, setI] = useState(0)
@@ -35,21 +35,19 @@ export function ToneQuiz({ list, close, onOver }: { list: ToneQuestion[]; close:
 
 function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: string; done: number; total: number; onDone: (given: string) => void }) {
   const [given, setGiven] = useState<string | null>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const right = given === q.answer.vi
   useEffect(() => void play(q.answer.vi, q.voice), [q])
   const choose = (vi: string) => {
     // Afterwards, the boxes play their own word, so they can be compared.
     if (given !== null) return void play(vi, q.voice)
     setGiven(vi)
-    sound.current = play(q.answer.vi, q.voice)
+    void play(q.answer.vi, q.voice)
   }
   useDigits(q.set.length, (i) => choose(q.set[i].vi), given === null)
   const next = () => onDone(given!)
   useEnter(given === null ? undefined : next)
-  useOnward(right, sound, next)
   return (
-    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       <p className="small pencil g1">Listen</p>
       <h1 className="ask">Which word is it?</h1>
       <div className="buttons g1">
@@ -69,19 +67,10 @@ function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: 
           </button>
         ))}
       </div>
-      {given !== null && !right && (
-        <p className="text red said g1">
-          <Sign ok={false} />
-          That was{' '}
-          <span lang="vi" className="strong">
-            {TONE_WORD[toneOf(q.answer.vi)]}
-          </span>
-          , not{' '}
-          <span lang="vi" className="strong">
-            {TONE_WORD[toneOf(given)]}
-          </span>
-          . Tap the boxes to compare.
-        </p>
+      {given !== null && (
+        <div className="g1">
+          <Reason ok={right}>{`That was **${TONE_WORD[toneOf(q.answer.vi)]}**${right ? '' : `, not **${TONE_WORD[toneOf(given)]}**`}. Tap the boxes to compare.`}</Reason>
+        </div>
       )}
     </Frame>
   )

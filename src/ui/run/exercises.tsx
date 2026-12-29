@@ -13,7 +13,7 @@ import { tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
-import { Frame, useDigits, useEnter } from './frame'
+import { Frame, Next, Reason, useDigits, useEnter } from './frame'
 
 interface Props<T extends Exercise['type']> {
   exercise: Extract<Exercise, { type: T }>
@@ -42,14 +42,6 @@ const Right = ({ text }: { text: string }) => (
     <Sign ok />
     <HandSentence text={text} double />
   </div>
-)
-
-/** Why it is so. Also after a right answer: it may have been a guess. */
-const Reason = ({ children, ok = false }: { children: string; ok?: boolean }) => (
-  <p className={`text said ${ok ? '' : 'red'}`}>
-    <Sign ok={ok} />
-    <Rich>{children}</Rich>
-  </p>
 )
 
 const Remember = ({ topicId }: { topicId: string }) => {
@@ -125,7 +117,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
       total={total}
       foot={
         result ? (
-          <Button onClick={next}>Continue</Button>
+          <Next onClick={next} />
         ) : (
           <>
             <div className="between">
@@ -224,7 +216,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
   useEnter(given === null ? undefined : next)
   const words: HandWord[] = wordsOf(item.vi).map((w, i) => (i === at ? { text: '', mark: 'gap' } : { text: w.shown }))
   return (
-    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       <p className="small pencil g1">{item.ask}</p>
       <h1 className="ask">{item.en}</h1>
       {given === null ? (
@@ -269,7 +261,7 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   const next = () => onDone({ right, given: given === null ? '' : words[given].token })
   useEnter(given === null ? undefined : next)
   return (
-    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       <p className="small pencil g1">{item.ask}</p>
       <h1 className="ask">{item.en}</h1>
       <div className="g1">
@@ -323,7 +315,7 @@ function Who({ exercise: { item, options }, close, done, total, onDone }: Props<
   const next = () => onDone({ right, given: given ?? '' })
   useEnter(given === null ? undefined : next)
   return (
-    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       <p className="small pencil g1">Listen</p>
       <h1 className="ask">Who is talking to whom?</h1>
       {given === null ? (
@@ -360,7 +352,7 @@ function Family({ exercise: { node, ask, options }, close, done, total, onDone }
   const next = () => onDone({ right, given: given ?? '' })
   useEnter(given === null ? undefined : next)
   return (
-    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       <p className="small pencil g1">{ask === 'them' ? 'The marked person' : 'You talk to the marked person'}</p>
       <h1 className="ask">{ask === 'them' ? 'What do you call them?' : 'What are you?'}</h1>
       <FamilyTree focus={node} />
@@ -406,7 +398,7 @@ export function Question({ close, done, total, question, options, answer, why, o
   const next = () => onDone(right)
   useEnter(given === null ? undefined : next)
   return (
-    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       <h1 className="ask g1">
         <Rich>{question}</Rich>
       </h1>

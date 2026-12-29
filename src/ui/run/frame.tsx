@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useCols } from '../fit'
-import { Boxes, Tap } from '../kit'
+import { Boxes, Button, Rich, Sign, Tap } from '../kit'
 
 /** Close, progress, content, and one button at the bottom. Every exercise looks like this. */
 export function Frame({ close, done, total, children, foot }: { close: string; done?: number; total?: number; children: ReactNode; foot?: ReactNode }) {
@@ -51,18 +51,22 @@ export function useDigits(count: number, choose: (i: number) => void, on: boolea
   }, [count, on])
 }
 
-const PAUSE = 1300
-
-/** Words and tones only, after a right answer: on once the sound is over, but never too fast to read. */
-export function useOnward(right: boolean, sound: React.RefObject<Promise<void> | null>, next: () => void) {
-  const ref = useRef(next)
-  ref.current = next
-  useEffect(() => {
-    if (!right) return
-    let here = true
-    void Promise.all([sound.current, new Promise((r) => setTimeout(r, PAUSE))]).then(() => here && ref.current())
-    return () => {
-      here = false
-    }
-  }, [right, sound])
+/** Shown once the answer is there. Nothing moves on by itself: a right answer may have been a guess. */
+export function Next({ onClick }: { onClick: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  // Enter should continue, not press the answer again that was just tapped.
+  useEffect(() => box.current?.querySelector('button')?.focus({ preventScroll: true }), [])
+  return (
+    <div ref={box}>
+      <Button onClick={onClick}>Continue</Button>
+    </div>
+  )
 }
+
+/** Why it is so, after right and wrong answers alike. */
+export const Reason = ({ children, ok = false }: { children: string; ok?: boolean }) => (
+  <p className={`text said ${ok ? '' : 'red'}`}>
+    <Sign ok={ok} />
+    <Rich>{children}</Rich>
+  </p>
+)

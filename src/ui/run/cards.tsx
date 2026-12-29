@@ -11,7 +11,7 @@ import { current, keepData, update } from '../../lib/store'
 import { syllables, toneOf } from '../../lib/vi'
 import { Button, Icon, IconButton, Listen, Rich, Sign, Staff, TextLink } from '../kit'
 import { TONE_HOW } from '../Tones'
-import { Frame, useDigits, useEnter, useOnward } from './frame'
+import { Frame, Next, Reason, useDigits, useEnter } from './frame'
 
 const other = (v: Voice): Voice => (v === 'm' ? 'f' : 'm')
 
@@ -72,6 +72,20 @@ const Big = ({ word }: { word: string }) => {
   )
 }
 
+const WordNote = ({ word }: { word: Word }) =>
+  word.note ? (
+    <p className="text">
+      <Rich>{word.note}</Rich>
+    </p>
+  ) : null
+
+/** Which tone the word has, and how it goes. Longer words only get the names. */
+function toneLine(word: string) {
+  const all = syllables(word).map((s) => ({ s, t: toneOf(s) }))
+  if (all.length === 1) return `**${word}** has the tone **${TONE_WORD[all[0].t]}**: ${TONE_HOW[all[0].t].toLowerCase()}.`
+  return `${all.map(({ s, t }) => `**${s}** is ${TONE_WORD[t]}`).join(', ')}.`
+}
+
 function Meet({ word, close, done, total, onAnswer }: CardProps) {
   const voice = wordVoice(word)
   useEffect(() => void play(word.vi, voice), [word, voice])
@@ -100,16 +114,14 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
   const voice = other(wordVoice(word))
   const options = useMemo(() => meaningOptions(word), [word])
   const [given, setGiven] = useState<number | null>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const right = given !== null && options[given] === word.en
   useEffect(() => void play(word.vi, voice), [word, voice])
   const choose = (i: number) => given === null && setGiven(i)
   useDigits(options.length, choose, given === null)
   const next = () => onAnswer(right)
   useEnter(given === null ? undefined : next)
-  useOnward(right, sound, next)
   return (
-    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Button onClick={next}>Continue</Button>}>
+    <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       <p className="small pencil g1">What does it mean?</p>
       <div className="hero">
         <p className="hand-big" lang="vi">
@@ -125,11 +137,11 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
           {given !== null && (o === word.en || i === given) && <Icon name={o === word.en ? 'right' : 'wrong'} />}
         </button>
       ))}
-      {given !== null && !right && (
-        <p className="text red said g1">
-          <Sign ok={false} />
-          <Rich>{`**${word.vi}** means ${word.en}.`}</Rich>
-        </p>
+      {given !== null && (
+        <div className="g1">
+          <Reason ok={right}>{`**${word.vi}** means ${word.en}.`}</Reason>
+          <WordNote word={word} />
+        </div>
       )}
     </Frame>
   )
@@ -142,7 +154,6 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const [phase, setPhase] = useState<'type' | 'accent' | 'done'>('type')
   const [result, setResult] = useState({ right: false, given: '' })
   const field = useRef<HTMLInputElement>(null)
-  const sound = useRef<Promise<void> | null>(null)
   const options = useMemo(() => spellingOptions(word.vi), [word])
 
   useEffect(() => field.current?.focus({ preventScroll: true }), [])
@@ -150,7 +161,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const finish = (right: boolean, given: string) => {
     setResult({ right, given })
     setPhase('done')
-    sound.current = play(word.vi, voice)
+    void play(word.vi, voice)
   }
   const check = () => {
     if (!text.trim()) return
@@ -160,8 +171,9 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const choose = (i: number) => finish(options[i] === word.vi, options[i])
   useDigits(options.length, choose, phase === 'accent')
   const next = () => onAnswer(result.right)
+  // The answer was one of the boxes, so the boxes show what was right.
+  const picked = phase === 'done' && options.includes(result.given)
   useEnter(phase === 'type' ? check : phase === 'done' ? next : undefined)
-  useOnward(phase === 'done' && result.right, sound, next)
 
   return (
     <Frame
@@ -170,7 +182,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
       total={total}
       foot={
         phase === 'done' ? (
-          <Button onClick={next}>Continue</Button>
+          <Next onClick={next} />
         ) : phase === 'type' ? (
           <div className="pair">
             <Button onClick={check} disabled={!text.trim()} icon="right" w={7}>
@@ -195,7 +207,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
           <p className="small pencil">Plain letters are enough. The accent comes next.</p>
         </>
       )}
-      {(phase === 'accent' || (phase === 'done' && options.includes(result.given))) && (
+      {(phase === 'accent' || picked) && (
         <div className="toneboxes g1">
           {options.map((o, i) => (
             <button key={o} type="button" className={`tonebox ${phase === 'accent' ? '' : o === word.vi ? 'ok' : o === result.given ? 'no' : 'off'}`} onClick={() => choose(i)} disabled={phase === 'done'}>
@@ -211,7 +223,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
           ))}
         </div>
       )}
-      {phase === 'done' && !options.includes(result.given) && (
+      {phase === 'done' && !picked && (
         <>
           {result.given && !result.right && (
             <p className="text red said g1">
@@ -225,18 +237,25 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
               <span>{word.vi}</span>
             </p>
           </div>
-          {word.note && !result.right && (
-            <p className="text g1">
-              <Rich>{word.note}</Rich>
-            </p>
-          )}
         </>
       )}
       {phase === 'done' && (
-        <div className="taps g1">
-          <Listen text={word.vi} voice={voice} />
-          <Listen text={word.vi} voice={voice} slow />
-        </div>
+        <>
+          <div className="g1">
+            {picked ? (
+              <Reason ok={result.right}>{toneLine(word.vi)}</Reason>
+            ) : (
+              <p className="text">
+                <Rich>{toneLine(word.vi)}</Rich>
+              </p>
+            )}
+            <WordNote word={word} />
+          </div>
+          <div className="taps g1">
+            <Listen text={word.vi} voice={voice} />
+            <Listen text={word.vi} voice={voice} slow />
+          </div>
+        </>
       )}
     </Frame>
   )
