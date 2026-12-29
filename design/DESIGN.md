@@ -228,6 +228,7 @@ Fragen, die jedes Element besteht:
 | Falsche Aufgaben im Fortschritt rot, mit schmalem Papierrand | gebaut | 29.12.2026 |
 | Kapitel-Übersicht, Tafel „Chapters“ | gebaut | 29.12.2026 |
 | Seiten enden mit einem ganzen Kästchen, Settings als eigene Lasche | gebaut | 29.12.2026 |
+| Bewegung und Klang, Probeseite `design/kit/motion.html` | Vorschlag, noch nicht in der App | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
@@ -253,3 +254,5 @@ Das zeichnet alle Tafeln neu, schreibt `src/tokens.css` und `icons.json` und pr�
 Die echte App misst `http://localhost:5173/design/kit/app.html`: alle Seiten in vier Breiten, mit dem Lernstand, der gerade im Browser gespeichert ist. Dort darf nichts gemeldet werden.
 
 Screens stehen in `kit/screens.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.
+
+Bewegung und Klang lassen sich auf einer eigenen Probeseite ausprobieren: `http://localhost:5173/design/kit/motion.html`. Die Geräusche entstehen in `design/kit/sounds.js` aus Rauschen und haben absichtlich keine Tonhöhe, damit sie den vietnamesischen Tönen nicht in die Quere kommen.

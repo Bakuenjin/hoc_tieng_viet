@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probeseite: Bewegung und Klang</title>
+<style>
+  body { padding: var(--k) 0 calc(2 * var(--k)); }
+  .blatt { position: relative; margin: 0 auto; width: round(down, min(100%, 27 * var(--k)), var(--k)); padding: var(--k) var(--k) calc(3 * var(--k)) calc(3 * var(--k)); background-color: var(--paper); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: var(--k) var(--k); overflow: hidden; }
+  .blatt::before { content: ''; position: absolute; left: calc(2 * var(--k)); top: 0; bottom: 0; width: 2px; background: var(--margin); }
+  /* Nested, so that these rules win over those of the app. */
+  .blatt {
+  section { margin-top: calc(3 * var(--k)); }
+  h2 { box-shadow: 0 2px 0 var(--ink); }
+  .stage { position: relative; margin-top: var(--k); }
+  .tools { display: flex; flex-wrap: wrap; gap: var(--k); margin-top: var(--k); }
+  .tools .button { width: auto; min-width: calc(5 * var(--k)); padding: 0 16px; font-size: 1rem; }
+  .rows { display: grid; gap: 0; margin-top: var(--k); }
+  .checks { row-gap: 0; }
+  .check { padding-right: calc(var(--k)); margin-right: 0; }
+  .check .tickbox .icon { display: none; }
+  .check[aria-checked=true] .tickbox .icon { display: block; }
+  .check .name { min-width: 0; }
+
+  /* 1 and 2: the pen */
+  .said .margin { top: var(--k); }
+  .stroke2 { position: absolute; left: 0; right: 0; top: calc(100% + 0.6875rem); height: 6px; }
+  .stroke2 i { position: absolute; left: 0; right: 0; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+  .stroke2 i + i { top: 4px; }
+  .ghost { position: absolute; z-index: 2; color: var(--red); pointer-events: none; }
+  .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+  .w > .txt { display: inline-block; }
+
+  /* 3: slips */
+  .laid { min-height: calc(2 * var(--k)); }
+  .slips { min-height: 7rem; align-items: flex-start; align-content: flex-start; }
+  .slip { position: relative; }
+
+  /* 4: colouring in */
+  .boxes i svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: butt; stroke-linejoin: round; clip-path: inset(4px 1px 3px 2px); }
+  .boxes i:first-child svg { clip-path: inset(4px 1px 3px 4px); }
+  .boxes i:last-child svg { clip-path: inset(4px 3px 3px 2px); }
+  .boxes i.wrong svg { stroke: var(--red); }
+  .boxes i.on::before { opacity: 0; }
+
+  /* 5: the tone */
+  .tonestage { display: flex; gap: calc(2 * var(--k)); align-items: flex-start; }
+  .tonestage .staff { width: calc(6 * var(--k)); height: calc(4 * var(--k)); }
+  .tonestage .hand-big { min-width: calc(4 * var(--k)); }
+  .tonestage .curve { clip-path: inset(-20% 100% -20% -8%); }
+
+  /* 6: the path */
+  .num .fill { position: absolute; inset: 0; background: var(--yellow); transform-origin: left; clip-path: inset(0 100% 0 0); }
+  .num::before { z-index: 1; }
+  .num b { position: relative; z-index: 1; font-weight: 600; }
+  .num .frame2 { position: absolute; left: 0; top: 0; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; }
+  .num.free::before { display: none; }
+  .step .grow { position: absolute; left: calc(var(--k) - 1px); top: calc(2 * var(--k)); bottom: 0; width: 2px; background: var(--ink); transform: scaleY(0); transform-origin: top; }
+  .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+  /* 7: the stamp */
+  .stampplace { position: relative; min-height: calc(7 * var(--k)); }
+  .stamp { position: absolute; right: 0; top: 0; width: 10.5rem; height: 6.25rem; color: var(--ink); opacity: 0; transform: rotate(-9deg); }
+  @media (max-width: 600px) { .stampplace { min-height: calc(8 * var(--k)); } .stamp { top: calc(3.7 * var(--k)); } }
+  .stamp svg { width: 100%; height: 100%; overflow: visible; }
+  .stamp .frame { fill: none; stroke: currentColor; }
+  .stamp text { fill: currentColor; font-family: Lexend; font-weight: 600; text-anchor: middle; }
+  }
+</style>
+<body>
+<main class="blatt" id="blatt"></main>
+<script type="module">
+import '@fontsource/lexend/400.css'
+import '@fontsource/lexend/500.css'
+import '@fontsource/lexend/600.css'
+import '@fontsource/playwrite-vn/300.css'
+import '/src/tokens.css'
+import '/src/styles.css'
+import icons from '/design/icons.json'
+import files from '/src/content/audio.json'
+import { pens } from './sounds.js'
+
+// ---------- State
+const state = { pen: 'bleistift', sound: true, slow: false, voice: true }
+const T = (ms) => ms * (state.slow ? 4 : 1)
+let ctx, s, volume
+function sounds() {
+  if (!ctx) {
+    ctx = new AudioContext()
+    volume = ctx.createGain()
+    volume.connect(ctx.destination)
+    s = pens(ctx, volume)
+  }
+  if (ctx.state !== 'running') void ctx.resume()
+  volume.gain.value = state.sound ? 1 : 0
+  return s
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, T(ms)))
+const voices = new Map()
+const urlOf = (key) => (files[key] ? `/audio/${files[key]}` : null)
+const player = new Audio()
+async function speak(key) {
+  if (!state.voice) return
+  player.pause()
+  player.src = urlOf(key)
+  player.playbackRate = state.slow ? 0.5 : 0.85
+  await player.play().catch(() => {})
+}
+
+// ---------- Small helpers
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild }
+const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${icons[name]}"/></svg>`
+const OUT = 'cubic-bezier(.2,.7,.3,1)', INOUT = 'cubic-bezier(.5,0,.2,1)', IN = 'cubic-bezier(.6,0,1,.6)'
+const go = (node, frames, ms, easing = OUT, delay = 0) => node.animate(frames, { duration: T(ms), easing, delay: T(delay), fill: 'both' })
+const draw = (path, ms, easing = OUT, delay = 0) => { path.setAttribute('pathLength', 1); path.style.strokeDasharray = 1; return go(path, [{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], ms, easing, delay) }
+/** Moves everything from where it was to where it is now. */
+function shift(nodes, change, ms) {
+  const before = nodes.map((n) => n.getBoundingClientRect())
+  change()
+  nodes.forEach((n, i) => {
+    const b = n.getBoundingClientRect(), dx = before[i].left - b.left, dy = before[i].top - b.top
+    if (dx || dy) go(n, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], ms, INOUT)
+  })
+}
+
+const w = (text, cls = '') => `<span class="w ${cls}"><span class="txt">${text}</span></span>`
+const line = (words) => `<div class="said"><span class="margin sign"></span><p class="hand" lang="vi">${words.map((x) => (typeof x === 'string' ? w(x) : w(...x))).join(' ')}</p></div>`
+const underline = '<span class="stroke2"><i></i><i></i></span>'
+
+// ---------- The scenes. Each returns its stage and what its buttons do.
+const scenes = [
+  {
+    name: 'Richtig', text: 'Ein Haken, zwei schnelle Striche, dann erst spricht die Stimme.',
+    html: () => line(['Con', 'chào', 'mẹ', 'ạ.']), keep: 3,
+    acts: { Prüfen: async (st) => {
+      const p = st.querySelector('p'), sign = st.querySelector('.sign')
+      p.append(el(underline))
+      sign.innerHTML = icon('right')
+      const [a, b] = p.querySelectorAll('.stroke2 i')
+      draw(sign.querySelector('path'), 130)
+      go(a, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 130)
+      go(b, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 120, OUT, 165)
+      sounds().double(state.pen, [T(130), T(120), T(35)])
+      await wait(360)
+      void speak('m|con chào mẹ ạ')
+    } },
+  },
+  {
+    name: 'Falsch', text: 'Der Rotstift korrigiert vor deinen Augen. Die Bewegung zeigt, was der Fehler war.',
+    html: () => line(['Đây', 'là', 'vợ', 'cháu', 'ạ.']), keep: 3,
+    acts: {
+      'Falsches Wort': async (st) => {
+        st.innerHTML = line(['Đây', 'là', 'vợ', 'cháu', 'ạ.'])
+        const [, , bad] = st.querySelectorAll('.w')
+        cross(st)
+        strike(bad, 130)
+        await wait(150)
+        await writeIn(st, bad, 'chồng', 230)
+        await wait(260)
+        void speak('f|đây là chồng cháu ạ')
+      },
+      'Fehlt ein Wort': async (st) => {
+        st.innerHTML = line(['Cháu', 'ăn', 'cơm', 'ạ.'])
+        cross(st)
+        await wait(60)
+        await writeIn(st, st.querySelector('.w'), 'chưa', 220)
+        await wait(260)
+        void speak('m|cháu chưa ăn cơm ạ')
+      },
+      'Falsche Stelle': async (st) => {
+        st.innerHTML = line(['Con', 'ăn', 'chưa', 'cơm', 'ạ.'])
+        cross(st)
+        const [con, , bad] = st.querySelectorAll('.w')
+        strike(bad, 120)
+        await wait(130)
+        await moveTo(st, bad, con, 300)
+        await wait(240)
+        void speak('f|con chưa ăn cơm ạ')
+      },
+      'Falscher Akzent': async (st) => {
+        st.innerHTML = line(['Đây', 'la', 'chú', 'Nam.'])
+        const bad = st.querySelectorAll('.w')[1]
+        const sign = st.querySelector('.sign')
+        sign.innerHTML = icon('right')
+        draw(sign.querySelector('path'), 130)
+        ring(bad, 230)
+        await wait(190)
+        accent(bad, 'là', 1, 90)
+        await wait(260)
+        void speak('m|đây là chú nam')
+      },
+    },
+  },
+  {
+    name: 'Wortzettel', text: 'Tipp die Zettel an. Sie heben sich ab, fliegen auf die Linie und landen.',
+    html: () => `<div class="laid online"></div><div class="slips g1">${['cơm', 'Con', 'ạ', 'chưa', 'ăn'].map((x) => `<button type="button" class="slip" lang="vi">${x}</button>`).join('')}</div>`, keep: 7,
+    ready: (st) => {
+      const laid = st.querySelector('.laid')
+      st.querySelectorAll('.slips .slip').forEach((from) => from.addEventListener('click', () => {
+        const to = from.cloneNode(true)
+        to.addEventListener('click', () => { from.style.visibility = 'hidden'; from.disabled = false; from.style.visibility = ''; const others = [...laid.children].filter((n) => n !== to); const r = to.getBoundingClientRect(); shift(others, () => to.remove(), 130); fly(from, r) })
+        const r = from.getBoundingClientRect()
+        laid.append(to)
+        from.disabled = true
+        fly(to, r)
+      }))
+    },
+    acts: { 'Alle zurück': (st, scene) => reset(st, scene) },
+  },
+  {
+    name: 'Fortschritt', text: 'Das Kästchen wird mit dem Stift ausgemalt. Hier eine Übung mit sieben Aufgaben.',
+    html: () => `<span class="boxes" style="width:calc(7 * var(--k) + 1px)">${'<i></i>'.repeat(7)}</span>`, keep: 1,
+    acts: { Richtig: (st) => colour(st, true), Falsch: (st) => colour(st, false), 'Von vorn': (st, scene) => reset(st, scene) },
+  },
+  {
+    name: 'Tonkurve', text: 'Die Kurve wächst genau so lange, wie die Stimme spricht. Tipp ein Wort an.',
+    html: () => `<div class="tonestage"><p class="hand-big" lang="vi"><span>bố</span></p>${staff('sac')}</div>`, keep: 4,
+    acts: Object.fromEntries([['cô', 'ngang'], ['bồ', 'huyen'], ['bố', 'sac'], ['bổ', 'hoi'], ['cỗ', 'nga'], ['bộ', 'nang']].map(([word, tone]) => [word, (st) => sing(st, word, tone)])),
+  },
+  {
+    name: 'Lektion geschafft', text: 'Das Kästchen wird gelb, die Linie wächst weiter, der nächste Schritt öffnet sich.',
+    html: () => `<ol class="path">
+      <li class="step a"><span class="grow"></span><div class="stephead"><span class="num"><span class="fill"></span><b>2</b></span><span><span class="head">Taste and hunger</span><span class="small pencil">The words are in. Now the grammar.</span></span><span class="end"></span></div></li>
+      <li class="step later b"><div class="stephead"><span class="num shut"><b>3</b></span><span><span class="head">Already or not yet</span><span class="small pencil">7 words, then “Not yet, already”</span></span></div></li></ol>`, keep: 5,
+    acts: { Geschafft: lesson },
+  },
+  {
+    name: 'Kapitel geschafft', text: 'Der einzige große Moment: ein Stempel. Er kommt nur, wenn ein Kapiteltest bestanden ist.',
+    html: () => `<div class="stampplace"><p class="small pencil">Test: At the table</p><h3 class="display score"><span>7 of 7</span></h3></div>`, keep: 7,
+    acts: { Stempeln: stamp },
+  },
+]
+
+// ---------- The red pen
+function cross(st) {
+  const sign = st.querySelector('.sign')
+  sign.classList.add('red')
+  sign.innerHTML = icon('wrong')
+  draw(sign.querySelector('path'), 150)
+}
+function strike(word, ms) {
+  word.append(el('<svg class="pen" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 6C30 1 60 9 100 3"/></svg>'))
+  draw(word.querySelector('.pen path'), ms)
+  go(word, [{ color: getComputedStyle(word).color }, { color: getComputedStyle(document.documentElement).getPropertyValue('--pencil') }], ms, 'linear', ms * 0.4)
+  sounds().stroke(0, T(ms), { pen: state.pen, level: 1.15, bend: 0.85 })
+}
+const hook = '<svg class="pen hook" viewBox="0 0 12 9"><path d="M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5"/></svg>'
+/** Makes room behind a word, then writes the forgotten one into it. */
+async function writeIn(st, after, text, ms) {
+  const word = el(w(text, 'added'))
+  const rest = [...st.querySelectorAll('.w')].filter((n) => after.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)
+  word.querySelector('.txt').style.clipPath = 'inset(-20% 100% -40% -10%)'
+  shift(rest, () => after.after(' ', word), 150)
+  await wait(70)
+  word.append(el(hook))
+  draw(word.querySelector('.hook path'), 80)
+  go(word.querySelector('.txt'), [{ clipPath: 'inset(-20% 100% -40% -10%)' }, { clipPath: 'inset(-20% -10% -40% -10%)' }], ms, 'linear', 50)
+  const letters = [...text].length
+  sounds().stroke(0, T(70), { pen: state.pen, level: 0.7 })
+  sounds().write(T(60), T(ms), letters, state.pen)
+  await wait(ms)
+}
+/** The word travels along the arrow to where it belongs. */
+async function moveTo(st, from, after, ms) {
+  const word = el(w(from.querySelector('.txt').textContent, 'added'))
+  const rest = [...st.querySelectorAll('.w')].filter((n) => after.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)
+  const txt = word.querySelector('.txt')
+  txt.style.opacity = 0
+  const p = st.querySelector('p'), o = p.getBoundingClientRect()
+  const start = from.getBoundingClientRect()
+  shift(rest, () => after.after(' ', word), 170)
+  const end = word.getBoundingClientRect()
+  const a = [start.left - o.left, start.top - o.top], b = [end.left - o.left, end.top - o.top]
+  const high = Math.min(34, 14 + Math.abs(a[0] - b[0]) / 5)
+  const ghost = el(`<span class="ghost w"><span class="txt">${txt.textContent}</span></span>`)
+  ghost.style.cssText = `left:0;top:0`
+  p.append(ghost)
+  const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4 * high * t * (1 - t)]
+  go(ghost, Array.from({ length: 13 }, (_, i) => { const [x, y] = at(i / 12); return { transform: `translate(${x}px,${y}px) rotate(${-5 * Math.sin((Math.PI * i) / 12)}deg)` } }), ms, INOUT)
+  const mid = start.width / 2
+  const trail = el(`<svg class="trail"><path d="M${a[0] + mid} ${a[1] + 14}Q${(a[0] + b[0]) / 2 + mid} ${Math.min(a[1], b[1]) + 14 - 2 * high} ${b[0] + mid} ${b[1] + 14}"/></svg>`)
+  p.append(trail)
+  draw(trail.querySelector('path'), ms, INOUT)
+  sounds().stroke(0, T(ms), { pen: state.pen, level: 0.95, bend: 0.9 })
+  await wait(ms)
+  ghost.remove()
+  txt.style.opacity = ''
+  go(trail, [{ opacity: 1 }, { opacity: 0 }], 160, 'linear')
+  word.append(el(hook))
+  draw(word.querySelector('.hook path'), 80)
+  sounds().stroke(0, T(70), { pen: state.pen, level: 0.7 })
+}
+function ring(word, ms) {
+  word.append(el('<svg class="pen ringed" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12"/></svg>'))
+  draw(word.querySelector('.ringed path'), ms, INOUT)
+  sounds().stroke(0, T(ms), { pen: state.pen, level: 0.9, bend: 0.9 })
+}
+function accent(word, right, at, ms) {
+  const txt = word.querySelector('.txt'), node = txt.firstChild, range = document.createRange()
+  range.setStart(node, at)
+  range.setEnd(node, at + 1)
+  const left = range.getBoundingClientRect().left - txt.getBoundingClientRect().left
+  const letter = txt.textContent[at]
+  txt.innerHTML = `<span class="accents"><span class="accent" style="left:${left}px"><i class="is">${right[at]}</i><i class="clear">${letter}</i></span><span class="letters">${txt.textContent}</span></span>`
+  go(txt.querySelector('.is'), [{ clipPath: 'inset(-30% 100% -30% -30%)' }, { clipPath: 'inset(-30% -30% -30% -30%)' }], ms)
+  sounds().stroke(0, T(60), { pen: state.pen, level: 1, bend: 1.1 })
+}
+
+// ---------- Slips
+function fly(node, r) {
+  const b = node.getBoundingClientRect(), rest = getComputedStyle(node).transform
+  const dx = r.left + r.width / 2 - b.left - b.width / 2, dy = r.top + r.height / 2 - b.top - b.height / 2
+  const turn = Math.max(-5, Math.min(5, -dx / 25)), base = rest === 'none' ? '' : rest
+  const flat = getComputedStyle(node).boxShadow
+  node.style.zIndex = 3
+  const a = go(node, [
+    { transform: `translate(${dx}px,${dy}px) ${base}`, boxShadow: flat, easing: 'ease-out' },
+    { transform: `translate(${dx * 0.55}px,${dy * 0.55 - 10}px) scale(1.07) rotate(${turn}deg)`, boxShadow: '0 14px 22px rgba(20,12,60,.28)', offset: 0.45, easing: 'ease-in' },
+    { transform: base || 'none', boxShadow: flat },
+  ], 190, 'linear')
+  a.onfinish = () => { a.cancel(); node.style.zIndex = '' }
+  sounds().lift()
+  sounds().land(T(178))
+}
+
+// ---------- Progress
+const HATCH = 'M1 15L8 3L4 22L14 3L9 22L19 3L15 22L24 6L21 22'
+function colour(st, right) {
+  const box = [...st.querySelectorAll('.boxes i')].find((i) => !i.className)
+  if (!box) return
+  box.className = `on ${right ? '' : 'wrong'}`
+  box.innerHTML = `<svg viewBox="0 0 24 24"><path d="${HATCH}"/></svg>`
+  draw(box.querySelector('path'), 260, 'cubic-bezier(.3,.1,.5,1)')
+  box.animate([{ opacity: 0 }, { opacity: 1 }], { pseudoElement: '::before', duration: T(90), delay: T(200), fill: 'both' })
+  sounds().scribble(0, T(255), state.pen, 6)
+}
+
+// ---------- The tone, drawn while the voice speaks
+const CURVE = { ngang: 'M4 26H92', huyen: 'M4 40C34 44 64 54 92 66', sac: 'M4 44C34 44 66 30 92 8', hoi: 'M4 38C20 74 42 74 58 66S82 54 92 52', nga: 'M4 42C16 40 28 44 38 50M52 34C66 26 80 16 92 6', nang: 'M4 40C22 44 36 56 42 74' }
+function staff(tone) { return `<svg class="staff" viewBox="0 0 96 80" preserveAspectRatio="none"><path class="lines" d="M0 20H96M0 40H96M0 60H96M0 79.5H96"/><path class="curve" d="${CURVE[tone]}"/></svg>` }
+/** Where in the recording the word is really heard. */
+async function voiced(key) {
+  if (voices.has(key)) return voices.get(key)
+  sounds()
+  const buffer = await ctx.decodeAudioData(await (await fetch(urlOf(key))).arrayBuffer())
+  const d = buffer.getChannelData(0), step = Math.round(buffer.sampleRate / 100), rms = []
+  for (let i = 0; i + step < d.length; i += step) { let q = 0; for (let j = i; j < i + step; j++) q += d[j] * d[j]; rms.push(Math.sqrt(q / step)) }
+  const top = Math.max(...rms), on = rms.findIndex((v) => v > top * 0.18), off = rms.findLastIndex((v) => v > top * 0.12)
+  const span = { from: on / 100, to: (off + 1) / 100, length: buffer.duration }
+  voices.set(key, span)
+  return span
+}
+async function sing(st, word, tone) {
+  const key = `${Math.random() < 0.5 ? 'f' : 'm'}|${word}`
+  st.innerHTML = `<div class="tonestage"><p class="hand-big" lang="vi"><span>${word}</span></p>${staff(tone)}</div>`
+  const span = await voiced(key)
+  const rate = state.slow ? 0.5 : 0.85
+  player.src = urlOf(key)
+  player.playbackRate = rate
+  await player.play().catch(() => {})
+  const curve = st.querySelector('.curve')
+  const lead = Math.max(0, (span.from - player.currentTime) / rate) * 1000
+  const ms = ((span.to - span.from) / rate) * 1000
+  curve.animate([{ clipPath: 'inset(-30% 100% -30% -5%)' }, { clipPath: 'inset(-30% -5% -30% -5%)' }], { duration: ms, delay: lead, fill: 'both', easing: 'linear' })
+  st.dataset.span = JSON.stringify({ key, lead: Math.round(lead), ms: Math.round(ms) })
+}
+
+// ---------- A lesson is done
+async function lesson(st, scene) {
+  reset(st, scene)
+  const a = st.querySelector('.a'), b = st.querySelector('.b')
+  await wait(120)
+  sounds().marker(0, T(200))
+  go(a.querySelector('.fill'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 200)
+  a.querySelector('.num b').style.color = 'var(--on-marker)'
+  await wait(190)
+  a.querySelector('.end').innerHTML = icon('right')
+  draw(a.querySelector('.end path'), 130)
+  sounds().stroke(0, T(130), { pen: state.pen, level: 0.9 })
+  await wait(170)
+  go(a.querySelector('.grow'), [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 130)
+  sounds().stroke(0, T(120), { pen: state.pen, level: 0.7 })
+  await wait(130)
+  const num = b.querySelector('.num')
+  num.className = 'num free'
+  num.append(el('<svg class="frame2" viewBox="0 0 49 49" preserveAspectRatio="none"><path d="M24.5 1H45a3 3 0 0 1 3 3V45a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3H25"/></svg>'))
+  draw(num.querySelector('path'), 260, INOUT)
+  sounds().stroke(0, T(250), { pen: state.pen, level: 0.8 })
+  await wait(230)
+  b.classList.remove('later')
+  const head = b.querySelector('.head')
+  head.innerHTML = `<span class="marker m-yellow">${head.textContent}</span>`
+  const m = head.querySelector('.marker')
+  m.style.animation = 'none'
+  const size = getComputedStyle(m).backgroundSize
+  go(m, [{ backgroundSize: `0% ${size.split(' ')[1] ?? '100%'}`, color: getComputedStyle(b.querySelector('.small')).color }, { backgroundSize: size, color: getComputedStyle(m).color }], 190)
+  sounds().marker(0, T(190))
+}
+
+// ---------- A chapter is done
+function stamp(st, scene) {
+  reset(st, scene)
+  const place = st.querySelector('.stampplace')
+  const seed = Math.floor(Math.random() * 99), turn = -9 + (Math.random() * 5 - 2.5)
+  const node = el(`<div class="stamp"><svg viewBox="0 0 168 100" role="img" aria-label="Đạt, bestanden">
+    <defs><filter id="ink${seed}" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${seed}" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.55" result="holes"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${seed + 7}" result="big"/><feColorMatrix in="big" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.55" result="weak"/>
+      <feComposite in="SourceGraphic" in2="holes" operator="in" result="a"/><feComposite in="a" in2="weak" operator="in" result="b"/>
+      <feDisplacementMap in="b" in2="n" scale="1.6"/></filter></defs>
+    <g filter="url(#ink${seed})"><rect class="frame" x="4" y="4" width="160" height="92" rx="12" stroke-width="5"/><rect class="frame" x="12" y="12" width="144" height="76" rx="7" stroke-width="1.6"/>
+      <text x="86" y="54" font-size="38" letter-spacing="4">ĐẠT</text><text x="84" y="80" font-size="8.5" letter-spacing="1">CHAPTER 2 · 29.12.2026</text></g></svg></div>`)
+  place.append(node)
+  const r = (d) => `rotate(${turn + d}deg)`
+  go(node, [
+    { opacity: 0, transform: `translateY(-26px) scale(1.55) ${r(5)}`, easing: IN },
+    { opacity: 0.9, transform: `translateY(0) scale(.975) ${r(0)}`, offset: 0.72, easing: 'ease-out' },
+    { opacity: 1, transform: `translateY(0) scale(1) ${r(0)}` },
+  ], 210, 'linear')
+  sounds().stamp(T(151))
+  go(place, [{ transform: 'none' }, { transform: 'translateY(2px)' }, { transform: 'none' }], 110, 'ease-out', 151)
+}
+
+// ---------- The page
+const blatt = document.querySelector('#blatt')
+const check = (name, label, value) => `<button type="button" class="check" role="${value === undefined ? 'checkbox' : 'radio'}" data-name="${name}" ${value === undefined ? '' : `data-value="${value}"`}><span class="tickbox">${icon('right')}</span><span class="text">${label}</span></button>`
+blatt.innerHTML = `<h1 class="title">Bewegung und Klang</h1>
+  <p class="text g1">Probeseite. In der App ist davon noch nichts. Dreh den Ton an und probier alles aus, auch mehrmals: Kein Geräusch klingt zweimal genau gleich.</p>
+  <p class="text g1" id="less" hidden>Dieser Browser meldet „Bewegung reduzieren“. In der App bleibt dann alles still, hier siehst du es trotzdem.</p>
+  <h2 class="head g1" style="margin-top:calc(2 * var(--k))">Einstellen</h2>
+  <div class="checks g1" role="radiogroup" aria-label="Stift">${check('pen', 'Bleistift', 'bleistift')}${check('pen', 'Fineliner', 'fineliner')}${check('pen', 'Füller', 'fueller')}</div>
+  <div class="checks g1">${check('sound', 'Geräusche')}${check('voice', 'Stimme')}${check('slow', 'Zeitlupe')}${check('dark', 'Dunkel')}</div>`
+function paint() {
+  blatt.querySelectorAll('.check').forEach((b) => {
+    const { name, value } = b.dataset
+    b.setAttribute('aria-checked', value === undefined ? !!state[name] : state[name] === value)
+  })
+  document.documentElement.dataset.theme = state.dark ? 'dark' : 'light'
+}
+state.dark = matchMedia('(prefers-color-scheme: dark)').matches
+blatt.querySelectorAll('.check').forEach((b) => b.addEventListener('click', () => {
+  const { name, value } = b.dataset
+  state[name] = value === undefined ? !state[name] : value
+  paint()
+  if (name === 'pen') sounds().double(state.pen, [130, 120, 35])
+}))
+document.querySelector('#less').hidden = !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function reset(st, scene) {
+  st.innerHTML = scene.html()
+  scene.ready?.(st)
+}
+scenes.forEach((scene, i) => {
+  const box = el(`<section><h2 class="head">${i + 1}&ensp;${scene.name}</h2><p class="text g1">${scene.text}</p><div class="stage" style="min-height:calc(${scene.keep} * var(--k))"></div><div class="tools"></div></section>`)
+  const st = box.querySelector('.stage'), tools = box.querySelector('.tools')
+  reset(st, scene)
+  Object.entries(scene.acts).forEach(([label, act], n) => {
+    const b = el(`<button type="button" class="button ${n || i === 4 ? 'second' : 'main'}">${label}</button>`)
+    if (i === 4) b.lang = 'vi'
+    b.addEventListener('click', () => {
+      player.pause()
+      sounds()
+      if (i === 0) reset(st, scene)
+      void act(st, scene)
+    })
+    tools.append(b)
+  })
+  blatt.append(box)
+})
+paint()
+window.probe = { state, scenes, voiced, pens }
+</script>
+</body>
+</html>
