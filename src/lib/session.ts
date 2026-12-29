@@ -40,7 +40,7 @@ const PRONOUNS = ['con', 'cháu', 'em', 'anh', 'chị', 'bác', 'chú', 'cô', '
 /** A lesson has at most so many parts. */
 export const MOST_PARTS = 7
 /** What stays when a lesson could have more parts than that. */
-const KEEP: Drill[] = ['say', 'gap', 'mean', 'hear', 'digits', 'reply', 'spot', 'change', 'family', 'who']
+const KEEP: Drill[] = ['say', 'gap', 'mean', 'hear', 'digits', 'family', 'reply', 'spot', 'change', 'who']
 
 /** Tiles for a sentence, with believable extra words. */
 export function tilesFor(item: Item, known: string[], rng: Rng, extra = 3): string[] {

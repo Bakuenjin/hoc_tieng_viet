@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { allAudio, CHAPTERS as ALL, vocabularyUpTo } from '../src/content/index'
 import { problemsIn } from '../src/content/check'
+import { REPLIED } from '../src/content/replies'
 import { SYLLABUS } from '../src/content/syllabus'
 import { audioKey } from '../src/lib/audio-key'
 import { NAMES } from '../src/content/people'
@@ -154,4 +155,18 @@ test('every sentence and word has a recording, and the file exists', () => {
     assert.ok(file, `no recording: ${a.voice} ${a.text}`)
     assert.ok(existsSync(new URL(`../public/audio/${file.split('?')[0]}`, import.meta.url)), file)
   }
+})
+
+test('answers in the first two chapters: every one is used, and the others do not fit', () => {
+  const used = practice.filter((i) => i.reply)
+  assert.deepEqual(REPLIED.filter((vi) => !used.some((i) => i.vi === vi)), [])
+  for (const c of CHAPTERS)
+    for (const r of c.rounds) {
+      const known = new Set(vocabularyUpTo(r).map((w) => w.vi))
+      for (const i of r.pattern.items) {
+        if (!i.reply) continue
+        for (const s of [i.reply.to.vi, ...i.reply.not]) assert.deepEqual(unknown(s, known), [], s)
+        for (const n of i.reply.not) assert.equal(judge(n, acceptedBy(i)), 'wrong', n)
+      }
+    }
 })

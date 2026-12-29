@@ -1,4 +1,5 @@
 import { cap, ELDERS, otherSelf, say, SELVES, whySelf } from './people'
+import { withReplies } from './replies'
 import { withTwists } from './twists'
 import type { Chapter, Item } from './types'
 
@@ -282,7 +283,7 @@ export const chapter1: Chapter = {
           { scene: 'to your older brother', vi: 'Em chào anh ạ.', en: 'Hello.', voice: 'f' },
           { scene: 'to your younger sister', vi: 'Chào em.', en: 'Hello.', voice: 'm' },
         ],
-        items: withTwists('c1r1', greetings),
+        items: withReplies(withTwists('c1r1', greetings)),
       },
     },
     {
@@ -322,7 +323,7 @@ export const chapter1: Chapter = {
           { scene: 'to your bác', vi: 'Cháu cũng khỏe ạ.', en: "I'm well too.", voice: 'm' },
           { scene: 'to your older sister', vi: 'Em không khỏe.', en: "I'm not well.", voice: 'm' },
         ],
-        items: withTwists('c1r2', howAreYou),
+        items: withReplies(withTwists('c1r2', howAreYou)),
       },
     },
     {
@@ -360,7 +361,7 @@ export const chapter1: Chapter = {
           { scene: 'to anyone', vi: 'Đây không phải là chú Nam.', en: 'This is not chú Nam.', voice: 'm' },
           { scene: 'to your parents', vi: 'Đây có phải là cậu Minh không ạ?', en: 'Is this cậu Minh?', voice: 'f' },
         ],
-        items: withTwists('c1r3', introductions),
+        items: withReplies(withTwists('c1r3', introductions)),
       },
     },
   ],
