@@ -1101,13 +1101,13 @@ export const chapter14: Chapter = {
   ],
   story: {
     title: 'The thinnest man',
-    intro: 'Tom is at the railway station, waiting for cậu Minh, the younger brother of Lan’s mother. The two have never met. Tom sends Lan a message.',
+    intro: 'Tom is at the railway station, waiting for cậu Hùng, another younger brother of Lan’s mother. He lives in Sài Gòn, so the two have never met. Tom sends Lan a message.',
     gloss: [],
     scenes: [
       {
         title: 'Messages',
         lines: [
-          { who: 'Tom', vi: 'Anh đến ga rồi. Trông cậu Minh thế nào?', en: 'I’m at the station. What does Uncle Minh look like?', voice: 'm' },
+          { who: 'Tom', vi: 'Anh đến ga rồi. Trông cậu Hùng thế nào?', en: 'I’m at the station. What does Uncle Hùng look like?', voice: 'm' },
           { who: 'Lan', vi: 'Cậu cao bằng anh, hơi gầy, tóc đen.', en: 'He’s as tall as you, a bit thin, with black hair.', voice: 'f' },
           { who: 'Tom', vi: 'Em ơi, ở đây mọi người đều có tóc đen!', en: 'Lan, everyone here has black hair!', voice: 'm' },
           { who: 'Lan', vi: 'Cậu giống mẹ lắm. Mắt cậu cũng to như mắt mẹ.', en: 'He looks a lot like Mum. His eyes are big like hers, too.', voice: 'f' },
@@ -1118,13 +1118,13 @@ export const chapter14: Chapter = {
       {
         title: 'An hour later',
         lines: [
-          { who: 'Cậu Minh', vi: 'Xin lỗi, cháu có phải là Tom không?', en: 'Excuse me, are you Tom?', voice: 'm' },
-          { who: 'Tom', vi: 'Dạ, vâng ạ. Cậu là cậu Minh, phải không ạ? Cháu hỏi ba người gầy rồi!', en: 'Yes. You’re Uncle Minh, aren’t you? I’ve already asked three thin men!', voice: 'm' },
-          { who: 'Cậu Minh', vi: 'Năm ngoái cậu gầy, nhưng năm nay cậu ăn hơi nhiều.', en: 'Last year I was thin, but this year I’ve been eating a bit much.', voice: 'm' },
+          { who: 'Cậu Hùng', vi: 'Xin lỗi, cháu có phải là Tom không?', en: 'Excuse me, are you Tom?', voice: 'm' },
+          { who: 'Tom', vi: 'Dạ, vâng ạ. Cậu là cậu Hùng, phải không ạ? Cháu hỏi ba người gầy rồi!', en: 'Yes. You’re Uncle Hùng, aren’t you? I’ve already asked three thin men!', voice: 'm' },
+          { who: 'Cậu Hùng', vi: 'Năm ngoái cậu gầy, nhưng năm nay cậu ăn hơi nhiều.', en: 'Last year I was thin, but this year I’ve been eating a bit much.', voice: 'm' },
           { who: 'Tom', vi: 'Lan nói cậu gầy nhất nhà ạ.', en: 'Lan says you’re the thinnest in the family.', voice: 'm' },
-          { who: 'Cậu Minh', vi: 'Lan cũng nói cháu gầy lắm. Cậu cũng tìm một người gầy!', en: 'Lan also said that you were very thin. I was looking for a thin man, too!', voice: 'm' },
+          { who: 'Cậu Hùng', vi: 'Lan cũng nói cháu gầy lắm. Cậu cũng tìm một người gầy!', en: 'Lan also said that you were very thin. I was looking for a thin man, too!', voice: 'm' },
           { who: 'Tom', vi: 'Vợ cháu nấu ngon quá ạ!', en: 'My wife cooks too well!', voice: 'm' },
-          { who: 'Cậu Minh', vi: 'Thế thì về nhà ngay đi, cậu đói rồi!', en: 'Then let’s go home right away, I’m hungry!', voice: 'm' },
+          { who: 'Cậu Hùng', vi: 'Thế thì về nhà ngay đi, cậu đói rồi!', en: 'Then let’s go home right away, I’m hungry!', voice: 'm' },
         ],
       },
     ],
@@ -1132,24 +1132,24 @@ export const chapter14: Chapter = {
     questions: [
       {
         question: 'Why is the black hair no help to Tom?',
-        options: ['Cậu Minh is wearing a hat', 'Everyone at the station has black hair', 'It is too dark to see it'],
+        options: ['Cậu Hùng is wearing a hat', 'Everyone at the station has black hair', 'It is too dark to see it'],
         answer: 1,
         why: '**mọi người đều có tóc đen**: every single one of them does.',
       },
       {
         question: 'Who is the man that Tom writes about, the one who looks like Lan’s mother?',
-        options: ['A stranger', 'Lan’s father', 'Cậu Minh himself'],
+        options: ['A stranger', 'Lan’s father', 'Cậu Hùng himself'],
         answer: 2,
-        why: 'He is **hơi béo**, so Lan says no. But cậu Minh has been eating **hơi nhiều** this year.',
+        why: 'He is **hơi béo**, so Lan says no. But cậu Hùng has been eating **hơi nhiều** this year.',
       },
       {
         question: 'What did Tom do for the next hour?',
-        options: ['He asked thin men whether they were cậu Minh', 'He had something to eat', 'He went home and came back'],
+        options: ['He asked thin men whether they were cậu Hùng', 'He had something to eat', 'He went home and came back'],
         answer: 0,
         why: '**Cháu hỏi ba người gầy rồi**: he has asked three thin men already.',
       },
       {
-        question: 'Why did it also take cậu Minh so long to find Tom?',
+        question: 'Why did it also take cậu Hùng so long to find Tom?',
         options: ['He did not know Tom’s name', 'His train was late', 'Tom is not as thin as Lan says'],
         answer: 2,
         why: 'Lan told him that Tom is **gầy lắm**. But Tom likes her cooking too much.',

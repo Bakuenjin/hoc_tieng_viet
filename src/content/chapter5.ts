@@ -1139,7 +1139,7 @@ export const chapter5: Chapter = {
   },
   talk: {
     title: 'On the train to Huế',
-    intro: 'You are Anna, a teacher from Germany. The lady next to you is a little younger than your mother, so you call her **cô** and are **cháu**.',
+    intro: 'You are a teacher from Germany and travel with your boyfriend. The lady next to you is a little younger than your mother, so you call her **cô** and are **cháu**.',
     turns: [
       {
         they: { who: 'Cô', vi: 'Cháu nói tiếng Việt giỏi quá! Cháu là người nước nào?', en: 'You speak Vietnamese so well! Where are you from?', voice: 'f' },
