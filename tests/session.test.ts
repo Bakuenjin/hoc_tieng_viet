@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { CHAPTERS, ROUNDS, vocabularyUpTo } from '../src/content/index'
 import { NAMES } from '../src/content/people'
 import { seeded } from '../src/lib/random'
-import { accepts, afterAnswer, drillSession, drillsOf, mixSession, spellingOptions, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
+import { accepts, afterAnswer, drillSession, drillsOf, gapCue, mixSession, spellingOptions, spotCue, testSession, tilesFor, wordQueue, type Exercise, type WordCard } from '../src/lib/session'
 import { normalize, plain, tokens } from '../src/lib/vi'
 
 const sentences = (e: Exercise[]) => e.flatMap((x) => (x.type === 'family' ? [] : [x.item.vi]))
@@ -108,4 +108,26 @@ test('learning a round always ends with every word secure, even with mistakes', 
       }
       assert.equal(secure.size, r.words.length, r.id)
     }
+})
+
+test('a gap says either the situation or the meaning, whatever decides the answer', () => {
+  for (const i of ROUNDS.flatMap((r) => r.pattern.items)) {
+    if (!i.gap) continue
+    const self = i.gap.options.every((o) => ['con', 'cháu', 'em'].includes(o))
+    assert.equal(gapCue(i), self || tokens(i.vi)[i.gap.at] === 'các' ? i.ask : i.en, i.vi)
+  }
+})
+
+test('a mistake names the situation only when "I" is wrong', () => {
+  for (const i of ROUNDS.flatMap((r) => r.pattern.items)) if (i.wrong) assert.equal(spotCue(i), /you call yourself/.test(i.wrong.why) ? i.ask : undefined, i.vi)
+})
+
+test('a transformation is clear without English: the same task and sentence never ask for two things', () => {
+  const seen = new Map<string, string>()
+  for (const i of ROUNDS.flatMap((r) => r.pattern.items)) {
+    if (!i.from) continue
+    const key = `${i.from.task} ${i.from.vi}`
+    assert.ok(!seen.has(key) || seen.get(key) === i.vi, key)
+    seen.set(key, i.vi)
+  }
 })

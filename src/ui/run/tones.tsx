@@ -48,8 +48,7 @@ function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: 
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <p className="small pencil g1">Listen</p>
-      <h1 className="ask">Which word is it?</h1>
+      <h1 className="ask g1">Which word do you hear?</h1>
       <div className="buttons g1">
         <IconButton icon="listen" label="Play again" caption="Again" onClick={() => void play(q.answer.vi, q.voice)} />
         <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(q.answer.vi, q.voice, true)} />

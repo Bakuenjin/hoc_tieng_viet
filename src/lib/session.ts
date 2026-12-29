@@ -1,6 +1,6 @@
 // Builds practice sessions. Pure functions with an injectable random source.
 import { ALL_WORDS, CHAPTERS, roundById, ROUNDS, vocabularyUpTo } from '../content/index'
-import { NAMES, TREE, type TreeNode } from '../content/people'
+import { NAMES, SELVES, TREE, type TreeNode } from '../content/people'
 import type { Chapter, Item, Round, Voice, Word } from '../content/types'
 import type { Drill } from './progress'
 import { pick, shuffle, type Rng } from './random'
@@ -141,6 +141,18 @@ export function swapSession(c: Chapter, rng: Rng = Math.random): Exercise[] {
   const last = c.rounds[c.rounds.length - 1]
   return c.story.swap.items.map((item) => make('say', item, last, rng, 4))
 }
+
+/**
+ * The one thing a learner has to know to fill the gap. For "I", that is who they talk to. For all other words, it is the meaning.
+ * "các" is the exception: only the situation tells that there are several people.
+ */
+export function gapCue(item: Item): string {
+  const answer = tokens(item.vi)[item.gap!.at]
+  return SELVES.includes(answer) || answer === 'các' ? item.ask : item.en
+}
+
+/** A wrong "I" can only be told from a wrong "you" when the situation is clear. Other mistakes stand in the sentence itself. */
+export const spotCue = (item: Item): string | undefined => (SELVES.includes(tokens(item.wrong!.vi)[item.wrong!.at]) ? item.ask : undefined)
 
 export const acceptedBy = (item: Item) => [item.vi, ...(item.alt ?? [])]
 

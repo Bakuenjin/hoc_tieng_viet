@@ -122,7 +122,18 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 ## 10. Übungen (Blatt 8)
 
-Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Auftrag klein, Aufgabe groß, Antwort, Urteil, Knopf.
+Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort, Urteil, Knopf. Eine Situation steht klein darüber, aber nur, wenn man sie zum Lösen braucht.
+
+**Nur zeigen, was man zum Lösen braucht.** Nichts doppelt sagen und nie die halbe Lösung verraten. Die Übersetzung kommt nach der Antwort, unter den richtigen Satz.
+
+| Übung | Davor sichtbar |
+|---|---|
+| Umformen | Anweisung und vietnamesischer Satz, kein Englisch |
+| Lücke | Bei con, cháu, em die Situation, sonst die Bedeutung, nie beides |
+| Fehler finden | „Tap the mistake“ und der Satz. Die Situation nur, wenn die Anrede falsch ist |
+| Satz bauen | Situation und Bedeutung, denn die Anrede hängt vom Gegenüber ab |
+| Hören, Töne, Wer spricht, Stammbaum | Nur die Frage |
+| Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern |
 
 - **Richtig:** Die Antwort wird doppelt unterstrichen, und der Ton läuft. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
 - Das gilt überall, auch bei Wörtern und Tönen. Nichts springt von selbst weiter.
@@ -197,6 +208,7 @@ Fragen, die jedes Element besteht:
 | Screens: Stammbaum, Vorlesen, Testergebnis, Einstellungen, Rückfrage | gebaut | 29.12.2026 |
 | Wortzettel bleiben auf der Linie liegen, auch bei „Fehler finden“. Doppelstrich unter den Punkten | gebaut | 29.12.2026 |
 | Lernpfad, drei Laschen, Lektion in Teilen, Practise und Look up | gebaut | 29.12.2026 |
+| Aufgaben auf das Nötige gekürzt, Tafel „Turn it around“ | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

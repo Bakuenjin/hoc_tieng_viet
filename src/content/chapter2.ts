@@ -79,7 +79,7 @@ const describing: Item[] = [
     voice: flip(p.voice),
     ask: `You ask ${p.en}.`,
     alt: p.self === 'em' ? [`${p.vi} có đói không?`] : undefined,
-    from: { vi: `${cap(p.vi)} đói.`, task: `Turn it into a polite question to ${p.en}.` },
+    from: { vi: `${cap(p.vi)} đói.`, task: 'Turn it into a polite question.' },
   })),
   { vi: 'Em có đói không?', en: 'Are you hungry?', voice: 'm', ask: 'You ask your younger sister.' },
   { vi: 'Con có đói không?', en: 'Are you hungry?', voice: 'f', ask: 'You ask your own child.' },
@@ -160,7 +160,7 @@ const yetOrAlready: Item[] = [
     en: `Have you cooked yet, ${en}?`,
     voice,
     ask: `You come home and ask ${en}.`,
-    from: { vi: `${vi} nấu cơm rồi.`, task: `Turn it into a polite question to ${en}.` },
+    from: { vi: `${vi} nấu cơm rồi.`, task: 'Ask politely whether it has happened yet.' },
   })),
   ...(
     [
@@ -231,7 +231,7 @@ const yetOrAlready: Item[] = [
       en: `${cap(has)} ${en} arrived yet?`,
       voice: flip(voice),
       ask: 'You ask your mother.',
-      from: { vi: `${vi} đến rồi.`, task: 'Turn it into a polite question.' },
+      from: { vi: `${vi} đến rồi.`, task: 'Ask politely whether it has happened yet.' },
       gap: { at: vi.split(' ').length + 1, options: ['chưa', 'rồi', 'không'], why: YET },
     },
     {

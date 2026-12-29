@@ -173,17 +173,19 @@ screen("H-Accent", "Pick the accent", "today", lambda: head(5) + t(3, 2, 13, "Ri
 
 # ---------- Exercises
 
-screen("H-Gap", "Fill the gap", "today", lambda: head(3) + t(3, 2, 13, "You tell your mother", "small", color="pencil") + t(4, 2, 13, "I haven't eaten yet.", "ask", tag="h1") + hand(8, 2, 3, "Con") + drawn(7, 5, 3, 3, "", "ink", True) + spread(8, [(9, 2, "ăn"), (11, 3, "cơm"), (14, 1, "ạ.")])
-    + "".join(drawn(13, x, 3, 4) + hand(13, x, 4, w, extra="text-align:center;") + at(13, x, 3, 4, "", "border:0;background:none", "button", f'type="button" aria-label="{w}" data-ink="box" ') for x, w in [(2, "chưa"), (6, "rồi"), (10, "quá")])
-    + t(17, 2, 13, "Tap the word that fits.", "small", color="pencil"))
-screen("H-Spot", "Find the mistake: tap a word", "today", lambda: head(5) + t(3, 2, 13, "You tell your mother", "small", color="pencil") + t(4, 2, 13, "I haven't eaten yet.", "ask", tag="h1") + laid(8, 2, 13, ["Con", "ăn", "chưa", "cơm", "ạ."], False)
-    + t(11, 2, 13, "One word is wrong or in the wrong place. Tap it.", "small", color="pencil"))
-screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6) + t(3, 2, 13, "One word is in the wrong place", "small", color="pencil") + t(4, 2, 13, "I haven't eaten yet.", "ask", tag="h1") + spread(8, [(2, 3, "Con"), (5, 2, "ăn"), (7, 3, "chưa"), (10, 3, "cơm"), (13, 2, "ạ.")])
-    + over(8, 7, 2, 3, "M34 8C6 6-10 34 8 50S60 56 66 34S46 8 20 14") + said(12, True, f'{vi("chưa")} belongs before the verb.') + icon(15, 0, "right") + spread(14, [(2, 3, "Con"), (5, 3, "chưa"), (8, 2, "ăn"), (10, 3, "cơm"), (13, 2, "ạ.")]) + done(16, 2, 13)
-    + tap(18, 2, "listen", "Listen", "H-Mistake") + tap(18, 4, "slow", "Slowly", "H-Mistake") + button(28, 2, 13, "Continue", "H-Who"))
-screen("H-Who", "Listen: who is talking?", "today", lambda: head(7) + t(3, 2, 13, "Listen", "small", color="pencil") + t(4, 2, 13, "Who is talking to whom?", "ask", tag="h1", extra="font-size:24px;") + threeicons(8, (("Again", "listen"), ("Slowly", "slow")))
-    + choice(13, "A child to their mother", "on") + choice(16, "A grandchild to their grandmother") + choice(19, "A mother to her child") + button(28, 2, 13, "Check", "H-Family", "right"))
-screen("H-ToneQuiz", "Which word do you hear?", "repeat", lambda: head(4) + t(3, 2, 13, "Listen", "small", color="pencil") + t(4, 2, 13, "Which word is it?", "ask", tag="h1") + threeicons(7, (("Again", "listen"), ("Slowly", "slow"))) + tonebox(12, 2, "bố", "sac", "father") + tonebox(12, 9, "bồ", "huyen", "lover") + tonebox(20, 2, "bổ", "hoi", "nutritious") + tonebox(20, 9, "bộ", "nang", "set"))
+SOLVED = [(2, 3, "Con"), (5, 3, "chưa"), (8, 2, "ăn"), (10, 3, "cơm"), (13, 2, "ạ.")]
+screen("H-Gap", "Fill the gap", "today", lambda: head(3) + t(3, 2, 13, "I haven't eaten yet.", "ask", tag="h1") + hand(7, 2, 3, "Con") + drawn(6, 5, 3, 3, "", "ink", True) + spread(7, [(9, 2, "ăn"), (11, 3, "cơm"), (14, 1, "ạ.")])
+    + "".join(drawn(11, x, 3, 4) + hand(11, x, 4, w, extra="text-align:center;") + at(11, x, 3, 4, "", "border:0;background:none", "button", f'type="button" aria-label="{w}" data-ink="box" ') for x, w in [(2, "chưa"), (6, "rồi"), (10, "quá")]))
+screen("H-Change", "Turn it around", "today", lambda: head(4) + t(3, 2, 13, "Make it negative.", "ask", tag="h1") + spread(5, [(2, 3, "Đây"), (5, 2, "là"), (7, 3, "cậu"), (10, 4, "Minh.")]) + laid(8, 2, 13, ["Đây", "không"])
+    + slip("phải", 58, 284, -2) + slip("là", 148, 296, 1.5) + slip("cậu", 214, 280, -1) + slip("Minh", 298, 292, 2) + slip("có", 84, 366, 1) + slip("cháu", 168, 360, -2)
+    + tap(26, 2, "listen", "Hear it", "H-Change") + t(26, 4, 6, link("Hear it", "H-Change")) + t(26, 10, 5, link("Type it", "H-Change"), extra="text-align:right;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
+screen("H-Spot", "Find the mistake: tap a word", "today", lambda: head(5) + t(3, 2, 13, "You greet your father.", "small", color="pencil") + t(4, 2, 13, "Tap the mistake", "ask", tag="h1") + laid(7, 2, 13, ["Cháu", "chào", "bố", "ạ."], False))
+screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6) + t(3, 2, 13, "Tap the mistake", "ask", tag="h1") + spread(6, [(2, 3, "Con"), (5, 2, "ăn"), (7, 3, "chưa"), (10, 3, "cơm"), (13, 2, "ạ.")])
+    + over(6, 7, 2, 3, "M34 8C6 6-10 34 8 50S60 56 66 34S46 8 20 14") + said(9, True, f'{vi("chưa")} belongs before the verb.') + icon(12, 0, "right") + spread(11, SOLVED) + done(13, 2, 13) + t(14, 2, 13, "I haven't eaten yet.", "small", color="pencil")
+    + tap(16, 2, "listen", "Listen", "H-Mistake") + tap(16, 4, "slow", "Slowly", "H-Mistake") + button(28, 2, 13, "Continue", "H-Who"))
+screen("H-Who", "Listen: who is talking?", "today", lambda: head(7) + t(3, 2, 13, "Who is talking to whom?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow")))
+    + choice(10, "A child to their mother", "on") + choice(13, "A grandchild to their grandmother") + choice(16, "A mother to her child") + button(28, 2, 13, "Check", "H-Family", "right"))
+screen("H-ToneQuiz", "Which word do you hear?", "repeat", lambda: head(4) + t(3, 2, 13, "Which word do you hear?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow"))) + tonebox(10, 2, "bố", "sac", "father") + tonebox(10, 9, "bồ", "huyen", "lover") + tonebox(18, 2, "bổ", "hoi", "nutritious") + tonebox(18, 9, "bộ", "nang", "set"))
 
 # ---------- Family, reading, results, settings
 

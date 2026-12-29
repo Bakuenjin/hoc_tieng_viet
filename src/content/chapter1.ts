@@ -42,7 +42,7 @@ const howAreYou: Item[] = [
     ask: `You ask ${p.en}.`,
     alt: p.self === 'em' ? [`${p.vi} có khỏe không?`] : undefined,
     gap: { at: p.vi.split(' ').length + 2, options: ['không', 'cũng', 'còn'], why: YESNO },
-    from: { vi: `${cap(p.vi)} khỏe.`, task: `Turn it into a polite question to ${p.en}.` },
+    from: { vi: `${cap(p.vi)} khỏe.`, task: 'Turn it into a polite question.' },
   })),
   ...(
     [
@@ -55,7 +55,7 @@ const howAreYou: Item[] = [
     en: 'How are you?',
     voice,
     ask: `You ask ${en}.`,
-    from: { vi: `${cap(vi)} khỏe.`, task: `Turn it into a question to ${en}.` },
+    from: { vi: `${cap(vi)} khỏe.`, task: 'Turn it into a question.' },
   })),
   ...ELDERS.map((p): Item => ({
     vi: `${cap(p.self)} khỏe ạ, cảm ơn ${p.vi}.`,

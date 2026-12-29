@@ -6,7 +6,7 @@ import type { Item } from '../../content/types'
 import { judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
 import { closest, correct, reason } from '../../lib/correct'
-import { acceptedBy, accepts, type Exercise } from '../../lib/session'
+import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
 import { tokens } from '../../lib/vi'
@@ -36,23 +36,23 @@ function Echo({ item }: { item: Item }) {
   )
 }
 
-/** The right sentence, underlined twice. */
-const Right = ({ text }: { text: string }) => (
-  <div className="said g1">
-    <Sign ok />
-    <HandSentence text={text} double />
-  </div>
+/** The right sentence, underlined twice. What it means only comes now, unless it was part of the task. */
+const Right = ({ text, en }: { text: string; en?: string }) => (
+  <>
+    <div className="said g1">
+      <Sign ok />
+      <HandSentence text={text} double />
+    </div>
+    {en && <p className="small pencil">{en}</p>}
+  </>
 )
 
-const Remember = ({ topicId }: { topicId: string }) => {
-  const round = roundById(topicId)
-  return round ? (
-    <Note turn={1.5}>
-      <b className="strong">Remember</b>
-      <Rich>{round.pattern.remember}</Rich>
-    </Note>
-  ) : null
-}
+const Remember = ({ children }: { children: string }) => (
+  <Note turn={1.5}>
+    <b className="strong">Remember</b>
+    <Rich>{children}</Rich>
+  </Note>
+)
 
 export function ExerciseView(props: Props<Exercise['type']>) {
   const { exercise } = props
@@ -72,8 +72,6 @@ export function ExerciseView(props: Props<Exercise['type']>) {
       return <Build {...props} exercise={exercise} />
   }
 }
-
-const TASK = { hear: 'Listen', change: 'Turn it around' } as const
 
 function Build({ exercise: { type, item, tiles, topicId }, close, done, total, onDone }: Props<'say' | 'change' | 'hear'>) {
   const [typing, setTyping] = useState(current().settings.typing)
@@ -108,6 +106,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
 
   const target = result ? closest(result.given, acceptedBy(item)) : item.vi
   const fix = result && !result.right && !result.accents ? correct(result.given, target) : null
+  const why = !result ? '' : result.accents === 'wrong' ? 'The words are right, but some accents are not.' : reason({ ...item, vi: target }, result.given)
+  // A transformation is about one rule, and the sentence names it. Nothing is said twice.
+  const rule = type === 'change' && item.gap ? item.gap.why : roundById(topicId)?.pattern.remember
+  const note = result && !(result.right && item.gap) && rule !== why ? rule : undefined
   const mine: HandWord[] = result ? tokens(result.given).map((w, i) => ({ text: i === 0 ? cap(display(w)) : display(w), mark: fix?.struck.includes(i) ? 'struck' : undefined })) : []
 
   return (
@@ -133,19 +135,29 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
         )
       }
     >
-      <p className="small pencil g1">{type === 'say' ? item.ask : type === 'change' ? item.from!.task : TASK.hear}</p>
-      {type === 'hear' && !result ? (
+      {type === 'say' && (
         <>
-          <h1 className="ask">Write what you hear</h1>
-          <div className="buttons g1">
-            <IconButton icon="listen" label="Play again" caption="Again" onClick={() => void play(item.vi, item.voice)} />
-            <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(item.vi, item.voice, true)} />
-          </div>
+          <p className="small pencil g1">{item.ask}</p>
+          <h1 className="ask">{item.en}</h1>
         </>
-      ) : (
-        <h1 className="ask">{item.en}</h1>
       )}
-      {type === 'change' && <HandSentence text={item.from!.vi} pencil />}
+      {type === 'hear' && (
+        <>
+          <h1 className="ask g1">Write what you hear</h1>
+          {!result && (
+            <div className="buttons g1">
+              <IconButton icon="listen" label="Play again" caption="Again" onClick={() => void play(item.vi, item.voice)} />
+              <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(item.vi, item.voice, true)} />
+            </div>
+          )}
+        </>
+      )}
+      {type === 'change' && (
+        <>
+          <h1 className="ask g1">{item.from!.task}</h1>
+          <HandSentence text={item.from!.vi} pencil={!!result} />
+        </>
+      )}
 
       {result ? (
         <>
@@ -154,10 +166,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
               <div className="g1">
                 <Hand words={mine} arrow={fix?.move} />
               </div>
-              <Reason>{result.accents ? 'The words are right, but some accents are not.' : reason({ ...item, vi: target }, result.given)}</Reason>
+              <Reason>{why}</Reason>
             </>
           )}
-          <Right text={target} />
+          <Right text={target} en={type === 'say' ? undefined : item.en} />
           {result.accents === 'missing' && <p className="small pencil g1">Compare the accents.</p>}
           {result.right && item.gap && (
             <div className="g1">
@@ -165,7 +177,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
             </div>
           )}
           <Echo item={item} />
-          {!(result.right && item.gap) && <Remember topicId={topicId} />}
+          {note && <Remember>{note}</Remember>}
         </>
       ) : typing ? (
         <>
@@ -204,6 +216,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
 function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<'gap'>) {
   const at = item.gap!.at
   const answer = tokens(item.vi)[at]
+  const cue = gapCue(item)
   const [given, setGiven] = useState<string | null>(null)
   const right = given === answer
   const choose = (o: string) => {
@@ -217,15 +230,14 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
   const words: HandWord[] = wordsOf(item.vi).map((w, i) => (i === at ? { text: '', mark: 'gap' } : { text: w.shown }))
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <p className="small pencil g1">{item.ask}</p>
-      <h1 className="ask">{item.en}</h1>
+      <h1 className="ask g1">{cue}</h1>
       {given === null ? (
         <div className="g1">
           <Hand words={words} />
         </div>
       ) : (
         <div className="hasgap">
-          <Right text={item.vi} />
+          <Right text={item.vi} en={cue === item.en ? undefined : item.en} />
         </div>
       )}
       <div className="frame answers">
@@ -233,9 +245,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
           <HandBox key={o} text={display(o)} onClick={() => choose(o)} state={given === null ? undefined : o === answer ? 'ok' : o === given ? 'no' : 'off'} />
         ))}
       </div>
-      {given === null ? (
-        <p className="small pencil">Tap the word that fits.</p>
-      ) : (
+      {given !== null && (
         <>
           <div className="g1">
             <Reason ok={right}>{item.gap!.why}</Reason>
@@ -250,6 +260,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
 function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>) {
   const words = useMemo(() => wordsOf(item.wrong!.vi), [item])
   const at = item.wrong!.at
+  const cue = spotCue(item)
   const [given, setGiven] = useState<number | null>(null)
   const right = given === at
   const choose = (i: number) => {
@@ -262,19 +273,17 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <p className="small pencil g1">{item.ask}</p>
-      <h1 className="ask">{item.en}</h1>
+      {cue && <p className="small pencil g1">{cue}</p>}
+      <h1 className={`ask ${cue ? '' : 'g1'}`}>Tap the mistake</h1>
       <div className="g1">
         {given === null ? <Laid words={words.map((w, i) => ({ text: w.shown, label: w.token, onTap: () => choose(i) }))} /> : <Hand words={words.map((w, i) => ({ text: w.shown, mark: i === at ? 'ring' : undefined }))} />}
       </div>
-      {given === null ? (
-        <p className="small pencil g1">One word is wrong or in the wrong place. Tap it.</p>
-      ) : (
+      {given !== null && (
         <>
           <div className="g1">
             <Reason ok={right}>{item.wrong!.why}</Reason>
           </div>
-          <Right text={item.vi} />
+          <Right text={item.vi} en={item.en} />
           <Echo item={item} />
         </>
       )}
@@ -316,18 +325,14 @@ function Who({ exercise: { item, options }, close, done, total, onDone }: Props<
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <p className="small pencil g1">Listen</p>
-      <h1 className="ask">Who is talking to whom?</h1>
+      <h1 className="ask g1">Who is talking to whom?</h1>
       {given === null ? (
         <div className="buttons g1">
           <IconButton icon="listen" label="Play again" caption="Again" onClick={() => void play(item.vi, item.voice)} />
           <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(item.vi, item.voice, true)} />
         </div>
       ) : (
-        <>
-          <Right text={item.vi} />
-          <p className="small pencil g1">{item.en}</p>
-        </>
+        <Right text={item.vi} en={item.en} />
       )}
       <Choices
         options={options}
@@ -353,8 +358,7 @@ function Family({ exercise: { node, ask, options }, close, done, total, onDone }
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <p className="small pencil g1">{ask === 'them' ? 'The marked person' : 'You talk to the marked person'}</p>
-      <h1 className="ask">{ask === 'them' ? 'What do you call them?' : 'What are you?'}</h1>
+      <h1 className="ask g1">{ask === 'them' ? 'What do you call this person?' : 'What do you call yourself with this person?'}</h1>
       <FamilyTree focus={node} />
       <div className="frame">
         {options.map((o) => (

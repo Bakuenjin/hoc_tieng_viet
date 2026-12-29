@@ -4,7 +4,7 @@ import { WORDS, wordVoice } from '../../content/index'
 import type { Voice, Word } from '../../content/types'
 import { accentOpen, judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
-import { isSecure, markSeen, recall } from '../../lib/progress'
+import { isSecure, markSeen, recall, secureWords } from '../../lib/progress'
 import { afterAnswer, meaningOptions, spellingOptions, type WordCard } from '../../lib/session'
 import { TONE_WORD } from '../../lib/spots'
 import { current, keepData, update } from '../../lib/store'
@@ -147,6 +147,9 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
   )
 }
 
+/** After so many words, nobody needs to be told how writing works here. */
+const HINT_UNTIL = 5
+
 /** Letters first, then the accent. Works without a Vietnamese keyboard and still trains the tone. */
 function Write({ word, close, done, total, onAnswer }: CardProps) {
   const voice = wordVoice(word)
@@ -155,6 +158,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const [result, setResult] = useState({ right: false, given: '' })
   const field = useRef<HTMLInputElement>(null)
   const options = useMemo(() => spellingOptions(word.vi), [word])
+  const newHere = secureWords(current()).length < HINT_UNTIL
 
   useEffect(() => field.current?.focus({ preventScroll: true }), [])
 
@@ -204,7 +208,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
           <div className="writing g1">
             <input ref={field} className="writeline" value={text} onChange={(e) => setText(e.target.value)} lang="vi" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" aria-label="Your answer in Vietnamese" />
           </div>
-          <p className="small pencil">Plain letters are enough. The accent comes next.</p>
+          {newHere && <p className="small pencil">Plain letters are enough. The accent comes next.</p>}
         </>
       )}
       {(phase === 'accent' || picked) && (
