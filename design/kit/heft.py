@@ -178,7 +178,7 @@ def dialog(x, y, title, text, keep, drop, tag="h2"):
 def slip(text, x, y, turn=0, color=None): return f'<button type="button" lang="vi" style="position:absolute;left:{x}px;top:{y}px;min-height:48px;padding:0 14px;border:0;border-radius:2px;background:{c("card")};color:{c("cardink")};box-shadow:{c("shadow")};transform:rotate({turn}deg);{LEX};font-weight:500;font-size:18px">{text}</button>'
 LABEL = lambda x, y, w=212, turn=-1.5: f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:84px;box-sizing:border-box;background:{c("label")};border:2px solid {LIGHT["ink"]};outline:1px solid {LIGHT["ink"]};outline-offset:-7px;border-radius:12px;box-shadow:{c("shadow")};transform:rotate({turn}deg);display:grid;place-items:center"><span lang="vi" style="{HANDF};font-size:29px;line-height:60px;color:{LIGHT["ink"]}">Tiếng Việt</span></div>'
 
-NAV = [("today", "Today", "H-Start", "grey"), ("words", "Words", "H-WordsIndex", "yellow"), ("grammar", "Grammar", "H-GrammarIndex", "pink"), ("tones", "Tones", "H-Tones", "blue"), ("reading", "Reading", "H-Read", "green")]
+NAV = [("today", "Learn", "H-Start", "yellow"), ("repeat", "Practise", "H-Practise", "blue"), ("search", "Look up", "H-LookUp", "green")]
 def bottomnav(active):
     out = ""
     for ic, name, href, col in NAV:

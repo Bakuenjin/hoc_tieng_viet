@@ -1,22 +1,16 @@
 """The rule sheets, in German, and the desktop view."""
 from heft import *
-from screens import patch, tap, spread, over, entry, pattern, exercise, corrected, EXS, P1, P2
+from screens import patch, tap, spread, over, entry, pattern, exercise, corrected, grammar, start, step, EXS, P1, P2
 
 def side(active):
     out = ""
     for ic, name, href, col in NAV:
         on = ic == active
         out += f'<a href="{href}.dc.html"{chr(32)+"aria-current="+chr(34)+"page"+chr(34) if on else ""} style="height:48px;width:{160 if on else 148}px;align-self:flex-end;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:10px 0 0 10px;background:{c("paper") if on else c(col)};color:{c("tab" if on else "flag")};{LEX};font-size:16px;font-weight:{600 if on else 400};text-decoration:none">{svg(ic, 24, "tab" if on else "flag")}{name}</a>'
-    more = "".join(f'<a href="{h}.dc.html" style="height:48px;display:flex;align-items:center;gap:14px;padding:0 0 0 28px;color:#fff;{LEX};font-size:16px;text-decoration:none">{svg(i, 24, "#fff")}{n}</a>' for i, n, h in [("fix", "Corrections", "H-Fixes"), ("settings", "Settings", "H-Start")])
+    more = "".join(f'<a href="{h}.dc.html" style="height:48px;display:flex;align-items:center;gap:14px;padding:0 0 0 28px;color:#fff;{LEX};font-size:16px;text-decoration:none">{svg(i, 24, "#fff")}{n}</a>' for i, n, h in [("settings", "Settings", "H-Settings")])
     return f'<nav aria-label="Main" style="width:192px;box-sizing:border-box;padding-top:124px;display:flex;flex-direction:column;gap:6px;flex:none">{out}<div style="margin-top:auto;padding-bottom:20px;display:flex;flex-direction:column">{more}</div></nav>'
 def desktop():
-    left = (t(2, 2, 18, "Do this next", "small", color="pencil") + t(3, 2, 18, hl("Not yet, already", "pink"), "title", tag="h1") + t(6, 2, 18, f'You swapped {vi("chưa")} and {vi("rồi")} 4 times this week.')
-        + button(8, 2, 7, "Practise", "H-Exercise", "fix") + button(8, 10, 5, "Explain", "H-Grammar", "", "second") + t(12, 2, 18, "Or open any page", "head", tag="h2") + rule(13, 2, 18)
-        + entry(14, "Words", "56 known, 9 to refresh", "words", "yellow", "H-Words", 18) + entry(17, "Grammar", "6 topics, 1 needs work", "grammar", "pink", "H-Grammar", 18) + entry(20, "Tones", "hỏi and ngã get mixed up", "tones", "blue", "H-Word", 18) + entry(23, "Reading", "2 texts, 96 % known words", "reading", "green", "H-Read", 18)
-        + t(27, 2, 18, "Your last correction", "head", tag="h2") + rule(28, 2, 18) + corrected(30))
-    right = (t(2, 2, 18, "Grammar", "small", color="pencil") + t(3, 2, 18, "Not yet, already", "title", tag="h2") + t(6, 2, 18, f'{vi("chưa")} stands before the verb, {vi("rồi")} after it.') + pattern(8, P1) + pattern(8, P2, 12)
-        + t(14, 2, 18, "Exercises", "head", tag="h3") + rule(15, 2, 18) + t(15, 2, 18, "Any order, as often as you like. The sentences change every time.", "small", color="pencil") + "".join(exercise(17 + 2*i, n, s, 2, 18) for i, (n, s) in enumerate(EXS)) + button(26, 2, 9, "Mix all four", "H-Exercise", "mix")
-        + glued(250, 706, 250, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', 1.5, "note", "", True))
+    left, right = start(), grammar()
     return f'<div style="position:relative;width:1280px;height:864px;box-sizing:border-box;padding:24px 32px 24px 0;display:flex;background:{c("cover")}">{side("today")}{LABEL(14, 40, 164, -2).replace("font-size:29px", "font-size:22px")}<main style="display:flex">{page(22, 34, left)}{page(22, 34, right + f'<div aria-hidden="true" style="position:absolute;left:-1px;top:0;bottom:0;width:2px;background:{c("staff")}"></div>', "", False)}</main></div>'
 
 # ---------- Regelblätter
@@ -90,10 +84,10 @@ sheet("R4-Knoepfe", "Knöpfe und Felder", "Knöpfe sind ausgemalte oder umrandet
 NAMES = [("today","Heute"),("words","Wörter"),("grammar","Grammatik"),("tones","Töne"),("reading","Lesen"),("fix","Üben"),("listen","Hören"),("slow","Langsam"),("record","Aufnehmen"),("repeat","Nochmal"),("mix","Mischen"),("right","Richtig"),("wrong","Falsch"),("back","Zurück"),("next","Weiter"),("close","Schließen"),("search","Suchen"),("settings","Einstellen"),("clip","Gesperrt"),("family","Familie")]
 grid = "".join(at(7 + (i//10)*5, 2 + (i%10)*4, 2, 2, svg(n, 48, "ink", 1.7), "", "span", 'data-ink="box" ') + t(9 + (i//10)*5, 2 + (i%10)*4, 4, l, "small", color="pencil") for i, (n, l) in enumerate(NAMES))
 tabs = lambda on: "".join(f'<span style="width:70px;height:{68 if ic==on else 58}px;box-sizing:border-box;display:grid;place-items:center;align-content:center;gap:1px;border-radius:0 0 10px 10px;background:{c("paper") if ic==on else c(cl)};{LEX};font-size:12px;line-height:16px;font-weight:{600 if ic==on else 400}">{svg(ic)}{n}</span>' for ic, n, _, cl in NAV)
-sidet = "".join(f'<span style="height:48px;width:{160 if ic=="words" else 148}px;align-self:flex-end;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:10px 0 0 10px;background:{c("paper") if ic=="words" else c(cl)};{LEX};font-size:16px;font-weight:{600 if ic=="words" else 400}">{svg(ic)}{n}</span>' for ic, n, _, cl in NAV)
+sidet = "".join(f'<span style="height:48px;width:{160 if ic=="today" else 148}px;align-self:flex-end;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px;border-radius:10px 0 0 10px;background:{c("paper") if ic=="today" else c(cl)};{LEX};font-size:16px;font-weight:{600 if ic=="today" else 400}">{svg(ic)}{n}</span>' for ic, n, _, cl in NAV)
 sheet("R5-Icons", "Icons und Navigation", "Ein Icon ist genau ein Kästchen groß und mit einem 2-px-Stift gezeichnet, Enden rund.",
     grid + para(7, 43, 6, "Eine Lücke pro Form: Der Stift hebt kurz ab.", 4) + para(12, 43, 6, "Flächen bleiben leer. Farbe kommt vom Kästchen dahinter.", 5)
-    + t(18, 2, 22, "Am Handy unten", "head", tag="h2") + rule(19, 2, 22) + at(20, 2, 4, 17, f'<div style="display:flex;justify-content:center;gap:4px">{tabs("words")}</div>', f'background:{c("cover")}') + para(25, 2, 20, "Registerlaschen in den Markerfarben. Die offene Lasche ist aus Papier, länger und halbfett. Farbe ist nie das einzige Zeichen: Icon und Wort stehen immer dabei.", 5)
+    + t(18, 2, 22, "Am Handy unten", "head", tag="h2") + rule(19, 2, 22) + at(20, 2, 4, 17, f'<div style="display:flex;justify-content:center;gap:4px">{tabs("today")}</div>', f'background:{c("cover")}') + para(25, 2, 20, "Registerlaschen in den Markerfarben. Die offene Lasche ist aus Papier, länger und halbfett. Farbe ist nie das einzige Zeichen: Icon und Wort stehen immer dabei.", 5)
     + t(18, 27, 21, "Am Computer links", "head", tag="h2") + rule(19, 27, 21) + at(20, 27, 12, 8, f'<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px">{sidet}</div>', f'background:{c("cover")}') + para(20, 36, 12, "Dieselben Laschen, waagerecht lesbar, 2 hoch. Die offene geht nahtlos in die Seite über.", 4) + para(25, 36, 12, "Aufgeschlagen sind immer zwei Seiten: links die Übersicht, rechts das Thema.", 3) + para(29, 36, 12, "Unter 800 px Breite wird daraus eine Seite mit Laschen unten.", 3))
 
 # 6 So nicht
@@ -116,8 +110,8 @@ def shift(html, dc, dr=0):
 import re
 def info(r, col, name, text, rows=3, w=9): return t(r, col, w, name, weight=600) + t(r+1, col, w, text, "small", color="pencil", rows=rows)
 sheet("R7-Zeilen", "Zeilen und Listen", "Listen werden geschrieben. Eine Zeile ist 2 hoch, dazwischen bleibt 1 frei. Dicht darf es nur bei Wörtern und Ergebnissen sein.",
-    arearow(6, "Words", "56 known, 9 to refresh", "words", "yellow", "H-WordsIndex") + info(6, 16, "Bereich", "Markerfeld mit Icon, nur auf der Startseite")
-    + pagerow(10, 1, "Hello", "11 of 11 known", "done") + pagerow(13, 3, "This is my family", "7 of 12 known") + pagerow(16, 5, "At the market", "Clipped shut", "shut") + info(10, 16, "Wortseite", "Nummer im Kasten. Fertig ist ausgemalt, in Arbeit umrandet, gesperrt gestrichelt mit Klammer", 4)
+    arearow(6, "Words", "56 known, 9 to refresh", "words", "yellow", "H-WordsIndex") + info(6, 16, "Bereich", "Markerfeld mit Icon, auf Practise und Look up")
+    + pagerow(10, 1, "Hello", "11 of 11 known", "done") + pagerow(13, 3, "This is my family", "7 of 12 known") + step(16, 3, "Inviting", "8 words, then grammar", "later", True) + info(10, 16, "Schritt", "Nummer im Kasten. Geschafft ist ausgemalt, jetzt dran umrandet, später gestrichelt", 4)
     + topicrow(20, "Yes/no questions", "Works", "ok") + topicrow(23, "Not yet, already", "Needs care", "bad") + info(20, 16, "Thema", "Haken oder Kreuz im Rand. Neu und angefangen haben kein Zeichen", 3)
     + exercise(27, "Fill the gap", "11011") + exercise(29, "Build your own", "01") + info(27, 16, "Übung", "Die letzten fünf Antworten, die neueste rechts", 3)
     + shift(wordrow(6, "nấu", "sac", "to cook", "ok") + wordrow(8, "rồi", "huyen", "already", "bad") + wordrow(10, "dạ", "nang", "polite opener", ""), 25) + info(6, 41, "Wort", "Ohne Leerzeile, weil die Schreibschrift selbst Luft hat", 3, 8)
@@ -142,7 +136,7 @@ def rem(x, y, w, turn=1.2): return glued(x, y, w, f'<b style="font-weight:600">R
 question = dialog(26*K, 7*K+10, "Start over?", "This deletes all progress on this device. It cannot be undone.", "Keep it", "Delete", "h3")
 sheet("R9-Zettel", "Zettel und Meldungen", "Eingeklebt wird, was von außen dazukommt. Es gibt genau fünf Formen, dazu die losen Wortzettel.",
     t(6, 2, 11, "Merkzettel", "head", tag="h2") + rule(7, 2, 11) + rem(56, 196, 236) + para(13, 2, 11, "Gelb, mit Klebestreifen. Ein Merksatz, höchstens drei Zeilen.", 3)
-    + t(6, 14, 10, "Klammerzettel", "head", tag="h2") + rule(7, 14, 10) + glued(14*K, 190, 230, f'<div style="position:absolute;top:-16px;right:18px">{svg("clip", 36, LIGHT["ink"], 1.6)}</div><b style="font-weight:600">Clipped shut</b><br><span style="display:block;padding-bottom:10px">First some grammar.</span>{notebutton("Do it", "H-Grammar")}', -.8, "yellow") + para(14, 14, 10, "Nur für die Wortgrenze. Der Knopf ist dunkel mit gelber Schrift.", 3)
+    + t(6, 14, 10, "Klammerzettel", "head", tag="h2") + rule(7, 14, 10) + glued(14*K, 190, 230, f'<div style="position:absolute;top:-16px;right:18px">{svg("clip", 36, LIGHT["ink"], 1.6)}</div><b style="font-weight:600">Not open yet</b><br><span style="display:block;padding-bottom:10px">First the words.</span>{notebutton("Take the test", "H-Grammar")}', -.8, "yellow") + para(14, 14, 10, "Nur an einem späteren Schritt. Der Knopf ist dunkel mit gelber Schrift.", 3)
     + t(6, 26, 14, "Rückfrage", "head", tag="h2") + rule(7, 26, 14) + question + para(18, 26, 14, "Karteikarte auf abgedunkelter Seite. Der sichere Weg ist der Hauptknopf und steht links.", 3)
     + t(6, 42, 7, "Schild", "head", tag="h2") + rule(7, 42, 6) + LABEL(42*K, 192, 150, -2).replace("font-size:29px", "font-size:20px") + para(13, 42, 7, "Nur einmal, ganz oben auf der Startseite.", 3)
     + t(18, 2, 22, "Meldung", "head", tag="h2") + rule(19, 2, 22) + glued(52, 494, 490, 'This browser does not let the app save. A normal window, not a private one, usually fixes it.', .4, "card", "", True) + para(25, 2, 22, "Papierstreifen oben auf der Seite. Sagt, was los ist und was hilft. Verschwindet von selbst, sobald es behoben ist.", 3)

@@ -104,17 +104,18 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 ## 8. Navigation (Blatt 5 und 11)
 
-- Handy: fünf Registerlaschen unten, mit Icon und Wort. Die offene Lasche ist aus Papier, länger und halbfett.
-- Ab 800 px: dieselben Laschen links, waagerecht lesbar, eine Seite. Ab 1100 px liegen zwei Seiten offen, links die Übersicht, rechts das Thema.
+- Handy: drei Registerlaschen unten, mit Icon und Wort. **Learn** ist der Weg nach vorn, **Practise** alles Gelernte, **Look up** zum Nachschlagen. Die offene Lasche ist aus Papier, länger und halbfett.
+- Ab 800 px: dieselben Laschen links, waagerecht lesbar, eine Seite. Ab 1100 px liegen zwei Seiten offen, links die Übersicht, rechts die Seite dazu. Beim Pfad liegt rechts der aktuelle Schritt offen.
 - Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Übungen haben ein Kreuz statt des Pfeils.
 
 ## 9. Zeilen und Listen (Blatt 7)
 
 - Eine Zeile ist 2 hoch, dazwischen bleibt 1 frei. Dicht stehen nur Wörter und Ergebnisse.
 - Oben steht der Name als Abschnitt, darunter klein der Zustand in Bleistift. Rechts der Pfeil.
-- **Bereich:** Markerfeld mit Icon, nur auf der Startseite.
-- **Wortseite:** Nummer im Kasten. Ausgemalt ist fertig, umrandet ist offen, gestrichelt mit Klammer ist gesperrt.
-- **Thema:** Haken oder Kreuz im Rand. Neu und angefangen haben kein Zeichen.
+- **Schritt auf dem Pfad:** Kasten mit Nummer oder Icon an einer Linie. Ausgemalt mit Haken rechts ist geschafft, umrandet ist jetzt dran, gestrichelt und in Bleistift kommt später. Zwischen geschafften Schritten ist die Linie durchgezogen, danach gestrichelt.
+- **Der aktuelle Schritt** ist als einziger markiert und hat den einzigen Knopf. Darunter stehen seine zwei Hälften: Wörter, dann Grammatik.
+- **Bereich:** Markerfeld mit Icon, auf Practise und Look up.
+- **Thema:** Haken im Rand ist fertig, Kreuz ist fertig, aber wackelig.
 - **Übung:** rechts die letzten fünf Antworten, die neueste ganz rechts.
 - **Leer:** ein Satz in Bleistift und ein Weg weiter.
 
@@ -134,10 +135,10 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Auftrag klein, Aufgabe
 | Form | Wofür |
 |---|---|
 | Merkzettel | Ein Merksatz, höchstens drei Zeilen. Gelb, mit Klebestreifen |
-| Klammerzettel | Nur für die Wortgrenze. Nennt Grund und Weg weiter |
+| Klammerzettel | Erscheint beim Tippen auf einen späteren Schritt. Sagt, was zuerst kommt, und bietet den Test an |
 | Rückfrage | Vor allem, was man nicht zurücknehmen kann. Der sichere Weg ist der Hauptknopf |
 | Meldung | Papierstreifen oben. Sagt, was los ist und was hilft |
-| Schild | „Tiếng Việt“, nur auf der Startseite und am PC auf dem Umschlag |
+| Schild | „Tiếng Việt“, beim allerersten Start und am PC auf dem Umschlag |
 
 Höchstens zwei Zettel pro Seite. Wortzettel und Schild zählen nicht mit.
 
@@ -189,21 +190,25 @@ Fragen, die jedes Element besteht:
 | Papierfarbe im Dunkelmodus | gebaut | 29.12.2026 |
 | Screens: Start, Grammatik, Satz bauen, Korrigiert, Ein Wort, Wortseite, Schwachstellen, Lesen, Computer | gebaut | 29.12.2026 |
 | Zeilen, Übungen, Zettel, Dunkelmodus, Größen, Ablauf (Blatt 7 bis 12) | gebaut | 29.12.2026 |
-| Screens: Erster Start, alle Wortseiten, alle Themen, Sechs Töne | gebaut | 29.12.2026 |
+| Screens: Erster Start, Meine Wörter, Meine Grammatik, Sechs Töne | gebaut | 29.12.2026 |
 | Screens: Neues Wort, Bedeutung, Schreiben, Akzent wählen | gebaut | 29.12.2026 |
 | Screens: Lücke, Fehler finden, Wer spricht, Ton-Quiz | gebaut | 29.12.2026 |
 | Screens: Stammbaum, Vorlesen, Testergebnis, Einstellungen, Rückfrage | gebaut | 29.12.2026 |
 | Wortzettel bleiben auf der Linie liegen, auch bei „Fehler finden“. Doppelstrich unter den Punkten | gebaut | 29.12.2026 |
+| Lernpfad, drei Laschen, Lektion in Teilen, Practise und Look up | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
 
 ## 15. Lernen im Heft
 
-- Wörter, Grammatik, Töne und Lesen sind immer offen und beliebig wiederholbar. Es gibt keine feste Reihenfolge.
-- Die Startseite empfiehlt genau eine Sache und sagt, warum.
-- Schwachstellen stehen auf der Korrekturseite. Nach drei guten Tagen verschwindet eine Zeile.
-- Einzige Grenze: Neue Wortseiten pausieren, wenn 15 gelernte Wörter noch nie in einem richtigen Satz vorkamen. Angefangene Seiten bleiben offen.
+- Ein Kapitel ist ein Weg: Töne (nur im ersten Kapitel), Lektionen, ein Text, ein Test. Es ist immer genau ein Schritt dran.
+- Eine Lektion besteht aus erst den Wörtern, dann der Grammatik dazu. Die Grammatik öffnet sich, wenn alle Wörter sitzen.
+- Die Grammatik läuft in Teilen, die aufeinander folgen. Freies Üben gibt es danach.
+- Gesperrt ist nur, was vor einem liegt. Geschafftes bleibt offen und beliebig wiederholbar.
+- Wer den Test eines Kapitels besteht, hat es hinter sich, auch ohne die Schritte davor.
+- Pro Seite gibt es eine markierte Stelle und einen großen Knopf. Wer nur diesen Knopf drückt, kommt durch den ganzen Kurs.
+- Fällige Wörter und Schwachstellen warten auf Practise. Ab 5 fälligen Wörtern steht oben auf dem Pfad ein leiser Hinweis.
 
 ## Baukasten benutzen
 
