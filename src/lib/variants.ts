@@ -23,6 +23,8 @@ const RULES: Rule[] = [
     const m = s.match(new RegExp(`^(${PERSON}) tên (?:là )?(.+)$`, 'i'))
     return m ? [`Tên ${m[1].toLowerCase()} là ${m[2]}`] : []
   },
+  // "Tên em là gì?" or "Tên của em là gì?"
+  swap(new RegExp(`^Tên (${PERSON}) là `, 'i'), 'Tên của $1 là '),
   // "Đây là ai ạ?" or "Ai đây ạ?"
   swap(/^Đây là ai/i, 'Ai đây'),
   // "vợ cháu" or "vợ của cháu". Only when someone is introduced: "bố mẹ" elsewhere means the parents.
