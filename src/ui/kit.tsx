@@ -1,9 +1,10 @@
 // The building blocks of the exercise book. Rules: design/DESIGN.md
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import icons from '../../design/icons.json'
 import type { Voice } from '../content/types'
 import { play } from '../lib/audio'
 import { tokens, type Tone } from '../lib/vi'
+import { marksCollide, sharedLetter } from '../lib/correct'
 import { boxes, k, rem, rowsOf, useCols, useFonts } from './fit'
 
 export type IconName = keyof typeof icons
@@ -312,7 +313,47 @@ export function wordsOf(sentence: string): { shown: string; token: string }[] {
   })
 }
 
-export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap' }
+export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap'; /** The same word with the right accents, set with the red pen. */ right?: string }
+
+/** The letters stay as they were written. The right accent is set in red, the wrong one turns pale behind it. */
+function RedAccents({ given, right }: { given: string; right: string }) {
+  const base = useRef<HTMLSpanElement>(null)
+  const ready = useFonts()
+  const mine = [...given.normalize('NFC')]
+  const want = [...right.normalize('NFC')]
+  const shared = mine.map((c, i) => sharedLetter(c, want[i] ?? c))
+  const text = shared.join('')
+  const [left, setLeft] = useState<number[]>([])
+  useLayoutEffect(() => {
+    const node = base.current!.firstChild!
+    const start = base.current!.getBoundingClientRect().left
+    const spot = document.createRange()
+    setLeft(
+      shared.map((_, i) => {
+        spot.setStart(node, i)
+        spot.setEnd(node, i + 1)
+        return spot.getBoundingClientRect().left - start
+      }),
+    )
+  }, [text, ready])
+  return (
+    <span className="accents">
+      {mine.map(
+        (c, i) =>
+          c.toLowerCase() !== (want[i] ?? c).toLowerCase() && (
+            <span key={i} className={`accent ${marksCollide(c, want[i]) ? 'over' : ''}`} style={{ left: left[i] }} aria-hidden="true">
+              <i className="was">{c}</i>
+              <i className="is">{c === c.toLowerCase() ? want[i] : want[i].toUpperCase()}</i>
+              <i className="clear">{shared[i]}</i>
+            </span>
+          ),
+      )}
+      <span ref={base} className="letters">
+        {text}
+      </span>
+    </span>
+  )
+}
 
 /** Handwriting where every word starts on a box. `arrow` shows where a misplaced word belongs. */
 export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arrow?: { from: number; to: number }; double?: boolean; pencil?: boolean }) {
@@ -343,7 +384,7 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
         const body = (
           <>
             {i > 0 && <span className="space"> </span>}
-            <span>{w.text}</span>
+            {w.right ? <RedAccents given={w.text} right={w.right} /> : <span>{w.text}</span>}
             {w.mark === 'struck' && (
               <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 6C30 1 60 9 100 3" />

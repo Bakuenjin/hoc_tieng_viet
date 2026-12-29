@@ -5,13 +5,12 @@ import { play } from '../lib/audio'
 import { learned } from '../lib/path'
 import { isHeld, isSecure, topic, type Progress } from '../lib/progress'
 import { roundOf, TONE_SETS } from '../lib/session'
-import { TONE_WORD } from '../lib/spots'
+import { TONE_HOW, TONE_WORD } from '../lib/spots'
 import { useProgress } from '../lib/store'
 import { syllables, toneOf, tokens } from '../lib/vi'
 import { boxes, useFonts } from './fit'
 import { Back, Button, HandSentence, IconButton, LinkRow, Listen, Note, Rich, Section, Sign, Staff, TextLink, Title } from './kit'
 import { useRecorder } from './recorder'
-import { TONE_HOW } from './Tones'
 
 /** Tick: known. Cross: known once, but missed since. Nothing: still new. */
 const signOf = (p: Progress, vi: string): boolean | undefined => {

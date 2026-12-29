@@ -3,19 +3,10 @@ import { toneExamples, WORDS } from '../content/index'
 import type { Voice } from '../content/types'
 import { play } from '../lib/audio'
 import { TONE_SETS } from '../lib/session'
-import { TONE_WORD } from '../lib/spots'
+import { TONE_HOW, TONE_WORD } from '../lib/spots'
 import { update, useProgress } from '../lib/store'
-import { TONES, toneOf, type Tone } from '../lib/vi'
+import { TONES, toneOf } from '../lib/vi'
 import { Back, Button, Section, Staff, Tap, Title } from './kit'
-
-export const TONE_HOW: Record<Tone, string> = {
-  ngang: 'Level, fairly high',
-  huyen: 'Low, gently falling',
-  sac: 'Rising',
-  hoi: 'Drops low, may rise a little',
-  nga: 'Rises, with a catch',
-  nang: 'Low, short, cut off',
-}
 
 export function TonesPage() {
   const [next, setNext] = useState<Voice>('m')

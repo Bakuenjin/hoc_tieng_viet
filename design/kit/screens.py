@@ -182,6 +182,13 @@ screen("H-Change", "Turn it around", "today", lambda: head(4) + t(3, 2, 13, "Mak
 screen("H-Type", "Type a long sentence", "today", lambda: head(4) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband. This is my older brother.", "ask", rows=4, tag="h1")
     + writing(9, 2, 13, ["Đây không phải là", "chồng của cháu. Đây", "là anh trai của cháu ạ."]) + t(18, 2, 13, "Accents are optional here.", "small", color="pencil")
     + tap(26, 2, "listen", "Hear it", "H-Type") + t(26, 4, 6, link("Hear it", "H-Type")) + t(26, 9, 6, link("Use word slips", "H-Exercise"), extra="text-align:right;white-space:nowrap;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
+def red_accents(r, col, w, given, right, base):
+    """The letters stay as written, the right accent is set in red, the wrong one turns pale behind it."""
+    return hand(r, col, w, given, "pencil") + hand(r, col, w, right, "red", extra=f"-webkit-text-stroke:.7px {c('red')};") + hand(r, col, w, base, "paper", extra=f"-webkit-text-stroke:1.8px {c('paper')};") + hand(r, col, w, base)
+screen("H-Accents", "Wrong accents", "today", lambda: head(4) + t(3, 2, 13, "Is this chú Hùng?", "ask", tag="h1") + spread(6, [(2, 3, "Đây"), (5, 2, "có"), (7, 3, "phải")]) + red_accents(6, 10, 2, "la", "là", "la") + spread(8, [(2, 3, "chú"), (5, 4, "Hùng"), (9, 4, "không")]) + red_accents(8, 13, 2, "à?", "ạ?", "a?")
+    + over(6, 10, 2, 2, "M20 11C2 5-8 34 4 48S36 62 40 36S24 4 8 16") + over(8, 13, 2, 2, "M20 13C4 8-8 34 2 50S26 64 32 38S20 8 6 18") + icon(11, 0, "wrong", "red") + t(11, 2, 13, f'Look at the accents of {vi("là","red")} and {vi("ạ","red")}.', color="red")
+    + icon(14, 0, "right") + spread(13, [(2, 3, "Đây"), (5, 2, "có"), (7, 3, "phải"), (10, 2, "là")]) + spread(15, [(2, 3, "chú"), (5, 4, "Hùng"), (9, 4, "không"), (13, 2, "ạ?")]) + done(17, 2, 13)
+    + tap(19, 2, "listen", "Listen", "H-Accents") + tap(19, 4, "slow", "Slowly", "H-Accents") + button(28, 2, 13, "Continue", "H-Who"))
 screen("H-Spot", "Find the mistake: tap a word", "today", lambda: head(5) + t(3, 2, 13, "You greet your father.", "small", color="pencil") + t(4, 2, 13, "Tap the mistake", "ask", tag="h1") + laid(7, 2, 13, ["Cháu", "chào", "bố", "ạ."], False))
 screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6) + t(3, 2, 13, "Tap the mistake", "ask", tag="h1") + spread(6, [(2, 3, "Con"), (5, 2, "ăn"), (7, 3, "chưa"), (10, 3, "cơm"), (13, 2, "ạ.")])
     + over(6, 7, 2, 3, "M34 8C6 6-10 34 8 50S60 56 66 34S46 8 20 14") + said(9, True, f'{vi("chưa")} belongs before the verb.') + icon(12, 0, "right") + spread(11, SOLVED) + done(13, 2, 13) + t(14, 2, 13, "I haven't eaten yet.", "small", color="pencil")

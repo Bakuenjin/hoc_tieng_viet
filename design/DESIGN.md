@@ -74,6 +74,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | Linie über die ganze Breite | Überschrift |
 | Doppelt unterstrichen | Fertig und richtig. Ein halbes Kästchen unter der Zeile, damit die Punkte frei bleiben |
 | Rot durchgestrichen | Falsch, bleibt lesbar |
+| Roter Akzent am Buchstaben | Nur der Akzent stimmt nicht. Der richtige steht rot an seinem Platz, der geschriebene wird blass. Bis zu 3 solche Wörter sind eingekreist |
 | Rote Wellenlinie | Unsicher, kommt bald wieder |
 | Rot eingekreist | Genau hier war der Fehler |
 | Gestrichelter Kasten | Hier fehlt etwas |
@@ -137,6 +138,8 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 | Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern. Wer den Akzent gleich mittippt, bekommt die Auswahlkästen nicht zu sehen |
 
 - **Richtig:** Die Antwort wird doppelt unterstrichen, und der Ton läuft. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
+- **Falsche Akzente** werden direkt im Satz gezeigt, nie nur mit Worten. Gehören beide Akzente über den Buchstaben, rückt der richtige 7 px höher.
+- Zwischen der eigenen Antwort und dem Grund bleibt ein Kästchen frei, damit kein „g“ in den Text hängt.
 - Das gilt überall, auch bei Wörtern und Tönen. Nichts springt von selbst weiter.
 - **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert, bei falscher Reihenfolge mit Pfeil. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch, danach bleibt ein Kästchen frei. Passt der Satz nur so in eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
@@ -211,6 +214,7 @@ Fragen, die jedes Element besteht:
 | Lernpfad, drei Laschen, Lektion in Teilen, Practise und Look up | gebaut | 29.12.2026 |
 | Aufgaben auf das Nötige gekürzt, Tafel „Turn it around“ | gebaut | 29.12.2026 |
 | Schreibfeld mit mehreren Zeilen, Tafel „Type“ | gebaut | 29.12.2026 |
+| Falsche Akzente im Satz, Tafel „Accents“ | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

@@ -5,11 +5,11 @@ import { cap } from '../../content/people'
 import type { Item } from '../../content/types'
 import { judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
-import { closest, correct, reason } from '../../lib/correct'
+import { accentMistakes, accentReason, accentsAmong, closest, correct, reason } from '../../lib/correct'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
-import { normalize, syllables, tokens } from '../../lib/vi'
+import { normalize, plain, syllables, tokens } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Snap, Tap, TextLink, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
@@ -23,6 +23,9 @@ interface Props<T extends Exercise['type']> {
   total: number
   onDone: (a: Answer) => void
 }
+
+/** More circles than this would hide the sentence. Then the red accents speak for themselves. */
+const RINGS = 3
 
 /** Listen, slowly, and say it yourself. */
 function Echo({ item }: { item: Item }) {
@@ -107,16 +110,29 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
     setChosen([])
   }
 
-  const target = result ? closest(result.given, accepted) : item.vi
+  // With wrong accents, the sentence is the one that has the same letters.
+  const same = result?.accents ? accepted.filter((a) => plain(a) === plain(result.given)).sort((a, b) => accentMistakes(result.given, a).length - accentMistakes(result.given, b).length)[0] : undefined
+  const target = result ? (same ?? closest(result.given, accepted)) : item.vi
+  const accents = result?.accents === 'wrong' ? accentMistakes(result.given, target) : []
   const fix = result && !result.right && !result.accents ? correct(result.given, target) : null
-  const why = !result ? '' : result.accents === 'wrong' ? 'The words are right, but some accents are not.' : reason({ ...item, vi: target }, result.given)
+  const why = !result ? '' : accents.length ? accentReason(accents) : reason({ ...item, vi: target }, result.given)
   // A transformation is about one rule, and the sentence names it. Nothing is said twice.
   const rule = type === 'change' && item.gap ? item.gap.why : roundById(topicId)?.pattern.remember
   const note = result && !(result.right && item.gap) && rule !== why ? rule : undefined
+  // Slips have the right accents already. There, another accent is another word.
+  const among = typing && fix && !fix.move ? accentsAmong(result!.given, target) : []
   // Typed text stays as it was written, with its capitals and full stops.
   const typed = result?.given.trim().replace(/\s+/g, ' ') ?? ''
   const asWritten = typing && typed.split(' ').length === syllables(typed).length
-  const mine: HandWord[] = (asWritten ? wordsOf(typed) : tokens(typed).map((w, i) => ({ shown: i === 0 ? cap(display(w)) : display(w) }))).map((w, i) => ({ text: w.shown, mark: fix?.struck.includes(i) ? 'struck' : undefined }))
+  const mine: HandWord[] = accents.length
+    ? (asWritten ? typed.split(' ') : syllables(typed)).map((text, at) => {
+        const m = accents.find((x) => x.at === at)
+        return { text, right: m?.right, mark: m && accents.length <= RINGS ? 'ring' : undefined }
+      })
+    : (asWritten ? wordsOf(typed) : tokens(typed).map((w, i) => ({ shown: i === 0 ? cap(display(w)) : display(w) }))).map((w, i) => {
+        const only = among.find((m) => m.at === i)
+        return { text: w.shown, right: only?.right, mark: !only && fix?.struck.includes(i) ? 'struck' : undefined }
+      })
 
   return (
     <Frame
@@ -172,7 +188,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
               <div className="g1">
                 <Hand words={mine} arrow={fix?.move} />
               </div>
-              <Reason>{why}</Reason>
+              {/* One free box, so the tail of a g does not hang into the text. */}
+              <div className="g1">
+                <Reason>{why}</Reason>
+              </div>
             </>
           )}
           <Right text={target} en={type === 'say' ? undefined : item.en} />

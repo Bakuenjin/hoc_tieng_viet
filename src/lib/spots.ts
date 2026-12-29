@@ -120,6 +120,15 @@ export function sentencesFor(key: string, spot: Spot): { item: Item; topicId: st
 
 export const TONE_WORD: Record<Tone, string> = { ngang: 'ngang', huyen: 'huyền', sac: 'sắc', hoi: 'hỏi', nga: 'ngã', nang: 'nặng' }
 
+export const TONE_HOW: Record<Tone, string> = {
+  ngang: 'Level, fairly high',
+  huyen: 'Low, gently falling',
+  sac: 'Rising',
+  hoi: 'Drops low, may rise a little',
+  nga: 'Rises, with a catch',
+  nang: 'Low, short, cut off',
+}
+
 /** What the line says about the mistake. */
 export function explainSpot(key: string, s: Spot): string {
   const n = `${wrongCount(s)} of the last ${s.last.length}`

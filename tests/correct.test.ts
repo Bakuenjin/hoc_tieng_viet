@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ROUNDS } from '../src/content/index'
-import { closest, correct, reason } from '../src/lib/correct'
+import { accentMistakes, accentReason, accentsAmong, closest, correct, reason, sharedLetter } from '../src/lib/correct'
 import { tokens } from '../src/lib/vi'
 
 test('one word in the wrong place gets an arrow', () => {
@@ -39,4 +39,28 @@ test('moving the word along the arrow gives the right sentence', () => {
 
 test('a wrong answer always gets a reason', () => {
   for (const item of ROUNDS.flatMap((r) => r.pattern.items)) if (item.wrong) assert.ok(reason(item, item.wrong.vi).length > 5, item.vi)
+})
+
+test('wrong accents are found where they are', () => {
+  assert.deepEqual(accentMistakes('Đây có phải la chú Hùng không ạ?', 'Đây có phải là chú Hùng không ạ?'), [{ at: 3, given: 'la', right: 'là' }])
+  assert.deepEqual(accentMistakes('Con chào mẹ ạ', 'Con chào mẹ ạ.'), [])
+  assert.deepEqual(accentMistakes('me co khoe', 'mẹ có khỏe').map((m) => m.at), [0, 1, 2])
+})
+
+test('two spellings of a letter keep what they share', () => {
+  const cases: [string, string, string][] = [['a', 'à', 'a'], ['ố', 'ổ', 'ô'], ['â', 'ă', 'a'], ['é', 'ẹ', 'e'], ['đ', 'd', 'd'], ['D', 'đ', 'D'], ['ữ', 'ư', 'ư'], ['Ơ', 'ờ', 'Ơ'], ['m', 'm', 'm']]
+  for (const [a, b, want] of cases) assert.equal(sharedLetter(a, b), want, a + b)
+})
+
+test('the reason names the word', () => {
+  const why = (a: string, b: string) => accentReason(accentMistakes(a, b))
+  assert.equal(why('la', 'là'), '**là** has the tone **huyền**: low, gently falling.')
+  assert.equal(why('com', 'cơm'), 'It is **cơm**, not **com**.')
+  assert.equal(why('la chu khong', 'là chú không'), 'Look at the accents of **là**, **chú** and **không**.')
+})
+
+test('next to a wrong word, a missing accent is still only an accent', () => {
+  assert.deepEqual(accentsAmong('Đây có phải la chú Hùng không ạ?', 'Đây có phải là bác Hùng không ạ?'), [{ at: 3, given: 'la', right: 'là' }])
+  assert.deepEqual(accentsAmong('Con chao mẹ', 'Con chào mẹ ạ.'), [{ at: 1, given: 'chao', right: 'chào' }])
+  assert.deepEqual(accentsAmong('Cháu chào mẹ ạ', 'Con chào mẹ ạ.'), [])
 })

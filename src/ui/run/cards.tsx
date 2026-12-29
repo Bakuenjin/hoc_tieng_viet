@@ -4,13 +4,13 @@ import { WORDS, wordVoice } from '../../content/index'
 import type { Voice, Word } from '../../content/types'
 import { accentOpen, judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
+import { accentMistakes, toneLine } from '../../lib/correct'
 import { isSecure, markSeen, recall, secureWords } from '../../lib/progress'
 import { afterAnswer, meaningOptions, spellingOptions, type WordCard } from '../../lib/session'
-import { TONE_WORD } from '../../lib/spots'
+import { TONE_HOW, TONE_WORD } from '../../lib/spots'
 import { current, keepData, update } from '../../lib/store'
-import { syllables, toneOf } from '../../lib/vi'
-import { Button, Icon, IconButton, Listen, Rich, Sign, Staff, TextLink } from '../kit'
-import { TONE_HOW } from '../Tones'
+import { plain, syllables, toneOf } from '../../lib/vi'
+import { Button, Hand, Icon, IconButton, Listen, Rich, Sign, Staff, TextLink } from '../kit'
 import { typesTelex, ViInput } from '../ViInput'
 import { Frame, Next, Reason, useDigits, useEnter } from './frame'
 
@@ -79,13 +79,6 @@ const WordNote = ({ word }: { word: Word }) =>
       <Rich>{word.note}</Rich>
     </p>
   ) : null
-
-/** Which tone the word has, and how it goes. Longer words only get the names. */
-function toneLine(word: string) {
-  const all = syllables(word).map((s) => ({ s, t: toneOf(s) }))
-  if (all.length === 1) return `**${word}** has the tone **${TONE_WORD[all[0].t]}**: ${TONE_HOW[all[0].t].toLowerCase()}.`
-  return `${all.map(({ s, t }) => `**${s}** is ${TONE_WORD[t]}`).join(', ')}.`
-}
 
 function Meet({ word, close, done, total, onAnswer }: CardProps) {
   const voice = wordVoice(word)
@@ -176,6 +169,8 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const choose = (i: number) => finish(options[i] === word.vi, options[i], true)
   useDigits(options.length, choose, phase === 'accent')
   const next = () => onAnswer(result.right)
+  // Right letters, wrong accent: the red pen shows where.
+  const accents = plain(result.given) === plain(word.vi) ? accentMistakes(result.given, word.vi) : []
   // Only whoever was asked for the accent sees the boxes again.
   const picked = phase === 'done' && result.boxes
   useEnter(phase === 'type' ? check : phase === 'done' ? next : undefined)
@@ -228,12 +223,19 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
       )}
       {phase === 'done' && !picked && (
         <>
-          {result.given && !result.right && (
-            <p className="text red said g1">
-              <Sign ok={false} />
-              You wrote “{result.given}”.
-            </p>
-          )}
+          {result.given &&
+            !result.right &&
+            (accents.length ? (
+              <div className="said g1">
+                <Sign ok={false} />
+                <Hand words={result.given.split(' ').map((text, at) => ({ text, right: accents.find((m) => m.at === at)?.right }))} />
+              </div>
+            ) : (
+              <p className="text red said g1">
+                <Sign ok={false} />
+                You wrote “{result.given}”.
+              </p>
+            ))}
           <div className="said g1">
             <Sign ok />
             <p className="hand-big" lang="vi">
