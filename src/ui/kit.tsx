@@ -1,11 +1,12 @@
 // The building blocks of the exercise book. Rules: design/DESIGN.md
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import icons from '../../design/icons.json'
 import type { Voice } from '../content/types'
 import { play } from '../lib/audio'
 import { tokens, type Tone } from '../lib/vi'
 import { marksCollide, sharedLetter } from '../lib/correct'
-import { boxes, k, rem, rowsOf, useCols, useFonts } from './fit'
+import { place } from '../lib/place'
+import { boxes, k, rem, useCols, useFonts, widthOf } from './fit'
 
 export type IconName = keyof typeof icons
 
@@ -355,35 +356,34 @@ function RedAccents({ given, right }: { given: string; right: string }) {
   )
 }
 
-/** Handwriting where every word starts on a box. `arrow` shows where a misplaced word belongs. */
+/** Handwriting. Every line starts on a box, and all words keep the same space. `arrow` shows where a misplaced word belongs. */
 export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arrow?: { from: number; to: number }; double?: boolean; pencil?: boolean }) {
   useFonts()
   const ref = useRef<HTMLParagraphElement>(null)
   const cols = useCols(ref)
-  // The gap is three boxes wide, or two when that keeps the sentence on one line. After it, one box stays free.
+  const space = widthOf(' ', 'hand')
+  // The gap is three boxes wide, or two when that saves a line.
   const gap = words.findIndex((w) => w.mark === 'gap')
-  const free = gap >= 0 && gap < words.length - 1 ? 1 : 0
-  const size = (g: number) => words.map((w, i) => (i === gap ? g : boxes(w.text, 'hand', 10)))
-  const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
-  const widths = size(gap >= 0 && sum(size(3)) + free > cols && sum(size(2)) + free <= cols ? 2 : 3)
-  const low = gap >= 0 && rowsOf(widths.map((w, i) => (i === gap ? w + free : w)), cols)[gap] > 0
-  const fits = sum(widths) <= cols
-  const left = (i: number) => sum(widths.slice(0, i)) * 24
+  const size = (n: number) => words.map((w, i) => (i === gap ? n * 24 : widthOf(w.text, 'hand')))
+  const lines = (n: number) => place(size(n), space, cols).at(-1)?.row ?? 0
+  const box = gap >= 0 && lines(2) < lines(3) ? 2 : 3
+  const widths = size(box)
+  const spots = place(widths, space, cols)
+  const fits = lines(box) === 0
   let path = ''
   if (arrow && fits) {
-    const a = left(arrow.from) + widths[arrow.from] * 9
-    const b = left(arrow.to) - 4
+    const end = spots.length - 1
+    const a = spots[arrow.from].x + widths[arrow.from] / 2
+    const b = arrow.to > end ? spots[end].x + widths[end] + space / 2 : spots[arrow.to].x - space / 2
     const up = Math.max(0, 22 - Math.abs(a - b) / 6)
     path = `M${a} 38C${a} ${up} ${b} ${up} ${b} 40M${b - 7} 31L${b} 40L${b + 7} 31`
   }
   return (
     <p ref={ref} className={`hand ${double ? 'double' : ''} ${pencil ? 'pencil' : ''} ${arrow && fits ? 'witharrow' : ''}`} lang="vi">
       {words.map((w, i) => {
-        const cls = `w ${w.mark ?? ''} ${i === gap && low ? 'low' : ''}`
-        const style = { width: k(widths[i]) }
+        const cls = `w ${w.mark ?? ''} ${i === gap && spots[i].row > 0 ? 'low' : ''}`
         const body = (
           <>
-            {i > 0 && <span className="space"> </span>}
             {w.right ? <RedAccents given={w.text} right={w.right} /> : <span>{w.text}</span>}
             {w.mark === 'struck' && (
               <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
@@ -403,9 +403,12 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
           </>
         )
         return (
-          <span key={i} className={cls} style={style}>
-            {body}
-          </span>
+          <Fragment key={i}>
+            {i > 0 && ' '}
+            <span className={cls} style={i === gap ? { width: k(box) } : undefined}>
+              {body}
+            </span>
+          </Fragment>
         )
       })}
       {path && (

@@ -62,7 +62,8 @@ def theme(d): C.clear(); C.update(d)
 def c(name): return C.get(name, name)
 
 LEX = "font-family:'Lexend','Verdana',sans-serif"
-HANDF = "font-family:'Playwrite VN','Lexend',cursive;font-weight:300"
+# Half a box between two words: 12 px at 23 px, where the space of the font is 0.3em.
+HANDF = "font-family:'Playwrite VN','Lexend',cursive;font-weight:300;word-spacing:.2217em"
 # size, rows, weight, shift down so that the baseline sits on the lower line
 STYLES = {
     "display": (68, 3, 600, LEX), "title": (34, 2, 600, LEX), "ask": (24, 2, 600, LEX), "head": (18, 1, 600, LEX), "text": (16, 1, 400, LEX), "small": (13, 1, 400, LEX),

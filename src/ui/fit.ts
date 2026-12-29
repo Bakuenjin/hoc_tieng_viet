@@ -1,11 +1,11 @@
-// How many boxes a text needs. Handwriting starts every word on a box, so widths must be known.
+// How wide a text is. Boxes, slips and arrows around handwriting need to know.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
 export const STYLES = {
-  hand: { font: "300 {}px 'Playwrite VN'", rem: 1.4375 },
-  handL: { font: "300 {}px 'Playwrite VN'", rem: 2.875 },
-  head: { font: '600 {}px Lexend', rem: 1.125 },
-  small: { font: '400 {}px Lexend', rem: 0.8125 },
+  hand: { font: "300 {}px 'Playwrite VN'", rem: 1.4375, spacing: 0.2217 },
+  handL: { font: "300 {}px 'Playwrite VN'", rem: 2.875, spacing: 0.2217 },
+  head: { font: '600 {}px Lexend', rem: 1.125, spacing: 0 },
+  small: { font: '400 {}px Lexend', rem: 0.8125, spacing: 0 },
 } as const
 
 let ready = false
@@ -28,33 +28,25 @@ const cache = new Map<string, number>()
 let pen: CanvasRenderingContext2D | null = null
 export const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
 
-/** Width in whole boxes, with a little air after the text. */
-export function boxes(text: string, style: keyof typeof STYLES, air = 6): number {
+/** Width in px of the drawing, where a box is 24. */
+export function widthOf(text: string, style: keyof typeof STYLES): number {
   const px = rem()
-  const key = `${style}|${air}|${px}|${text}`
+  const key = `${style}|${px}|${text}`
   let n = cache.get(key)
   if (n === undefined) {
     pen ??= document.createElement('canvas').getContext('2d')!
-    pen.font = STYLES[style].font.replace('{}', String(STYLES[style].rem * px))
-    n = Math.max(1, Math.ceil((pen.measureText(text).width + air) / (1.5 * px)))
+    const size = STYLES[style].rem * px
+    pen.font = STYLES[style].font.replace('{}', String(size))
+    // Like word-spacing in styles.css.
+    const spaces = text.split(' ').length - 1
+    n = ((pen.measureText(text).width + spaces * STYLES[style].spacing * size) * 16) / px
     cache.set(key, n)
   }
   return n
 }
 
-/** The row each word lands on when words of these widths fill lines of `cols` boxes. */
-export function rowsOf(widths: number[], cols: number): number[] {
-  let row = 0
-  let used = 0
-  return widths.map((w) => {
-    if (used && used + w > cols) {
-      row++
-      used = 0
-    }
-    used += w
-    return row
-  })
-}
+/** Width in whole boxes, with a little air after the text. */
+export const boxes = (text: string, style: keyof typeof STYLES, air = 6): number => Math.max(1, Math.ceil((widthOf(text, style) + (air * 16) / rem()) / 24))
 
 export const k = (n: number) => `calc(${n} * var(--k))`
 

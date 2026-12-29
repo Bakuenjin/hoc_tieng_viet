@@ -29,7 +29,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 ## 2. Raster (Blatt 1)
 
 - Ein Kästchen ist 24 px groß, also `1.5rem`. Größere Systemschrift vergrößert das Raster mit.
-- Position, Breite, Höhe und Abstand sind ganze Kästchen. Es gibt keine Zwischenwerte. Passt etwas nicht, bekommt es ein Kästchen mehr.
+- Position, Breite, Höhe und Abstand sind ganze Kästchen. Es gibt keine Zwischenwerte. Passt etwas nicht, bekommt es ein Kästchen mehr. Einzige Ausnahme sind die Wörter innerhalb einer geschriebenen Zeile.
 - Das Raster beginnt links oben auf der Seite und scrollt mit dem Inhalt.
 - Spalte 1 ist der Rand für Zeichen, danach kommt die rote Linie. Spalte 2 bleibt leer, Inhalt beginnt in Spalte 3. Was rechts übrig bleibt, bleibt weiß.
 - 1 Kästchen Abstand nach einem Titel, 2 zwischen Abschnitten.
@@ -52,7 +52,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Lexend erklärt. Schreibschrift gibt es nur für Vietnamesisch, und nur wenn das Wort die Hauptsache ist. Lesetexte stehen in Lexend.
 - Im Fließtext steht Vietnamesisch in Lexend 600 und in Tinte.
 - Druckschrift schwebt 4 px über der Linie, Schreibschrift sitzt genau darauf.
-- Bei Übungen beginnt jedes geschriebene Wort auf einem Kästchen.
+- Nur der Anfang einer Zeile sitzt auf einem Kästchen. Zwischen zwei geschriebenen Wörtern ist immer ½ Kästchen frei, auch beim Tippen.
 - Verschiebung nach unten bei Zeilenhöhe `L` und Größe `s`: Lexend `L/2 - 0.375s - 4px`, Playwrite `L/2 - 0.487s`.
 
 ## 4. Farben (Blatt 3 und 10)
@@ -145,7 +145,7 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 - Zwischen der eigenen Antwort und dem Grund bleibt ein Kästchen frei, damit kein „g“ in den Text hängt.
 - Das gilt überall, auch bei Wörtern und Tönen. Nichts springt von selbst weiter.
 - **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert, bei falscher Reihenfolge mit Pfeil. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
-- **Lücke:** Kasten 3 breit und 3 hoch, danach bleibt ein Kästchen frei. Passt der Satz nur so in eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
+- **Lücke:** Kasten 3 breit und 3 hoch. Er steht im Satz wie ein Wort, mit derselben Lücke davor und danach. Spart das eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
 - Kästchen zählen nur den ersten Versuch. Fehler kommen am Ende noch einmal.
 - Aufnahmen malen ein Kästchen pro Sekunde aus.
 
@@ -219,6 +219,7 @@ Fragen, die jedes Element besteht:
 | Schreibfeld mit mehreren Zeilen, Tafel „Type“ | gebaut | 29.12.2026 |
 | Falsche Akzente im Satz, Tafel „Accents“ | gebaut | 29.12.2026 |
 | Fehlende und falsche Wörter im Satz, Tafel „Missing“ | gebaut | 29.12.2026 |
+| Gleiche Lücken zwischen geschriebenen Wörtern | gebaut | 29.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

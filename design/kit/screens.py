@@ -9,9 +9,27 @@ def patch(r, col, name, color):
     return at(r, col, 2, 2, f'<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="display:block;grid-area:1/1"><path d="M1 2C14 0 34 3 47 1C48 16 46 32 48 46C32 48 14 46 1 47C2 32-1 16 1 2Z" fill="{c(color)}"/></svg><span style="grid-area:1/1">{svg(name, 24, "flag")}</span>', "display:grid;place-items:center", "span", 'data-ink="box" ')
 def tap(r, col, name, label, href, color="ink"):
     return at(r, col, 1, 1, svg(name, 24, color), "margin:-12px;padding:12px;display:block", "a", f'href="{href}.dc.html" aria-label="{label}" data-ink="tap" ')
-def spread(r, words, color="ink"):
-    """Handwriting with every word starting on a box: (column, width, word)."""
-    return "".join(hand(r, x, w, s, color) for x, w, s in words)
+def pen(d, style, box, w="100%", h="100%", color="red"):
+    """A stroke of the pen that belongs to one word."""
+    return f'<svg aria-hidden="true" viewBox="{box}" preserveAspectRatio="none" fill="none" stroke="{c(color)}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;width:{w};height:{h};overflow:visible;pointer-events:none;{style}"><path vector-effect="non-scaling-stroke" d="{d}"/></svg>'
+def word(x):
+    """A written word: plain, or (text, mark). Accents carry two more: the right word and the letters without accent."""
+    if isinstance(x, str): return x
+    text, mark, *more = x
+    colr, inner = {"struck": "pencil", "moved": "pencil", "added": "red"}.get(mark, "ink"), text
+    if mark in ("struck", "moved"): inner += pen("M0 6C30 1 60 9 100 3", "left:-3px;top:18.4px", "0 0 100 10", "calc(100% + 6px)", "9.6px")
+    if mark == "moved": inner += pen("M28 38C28 9-47 9-47 40M-54 31L-47 40L-40 31", "left:0;top:-36.8px", "0 0 60 48", "60px", "48px")
+    if mark == "added": inner += pen("M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5", "left:-12px;top:38.2px", "0 0 12 9", "12px", "9px")
+    if mark == "gap": inner = f'<span aria-hidden="true" style="position:absolute;left:0;top:-36.8px;width:72px;height:73px;box-sizing:border-box;border:2px dashed {c("ink")};border-radius:3px"></span>'
+    if mark == "accents":
+        layer = lambda s, col, edge="": f'<span aria-hidden="true" style="position:absolute;left:0;top:0;color:{c(col)};{f"-webkit-text-stroke:{edge} {c(col)}" if edge else ""}">{s}</span>'
+        right, base = more
+        inner = layer(text, "pencil") + layer(right, "red", ".7px") + layer(base, "paper", "1.8px") + f'<span style="position:relative">{base}</span>'
+    if mark in ("ring", "accents"): inner += pen("M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12", "left:-7px;top:-3.2px", "0 0 100 60", "calc(100% + 14px)", "53.6px")
+    return f'<span style="position:relative;display:inline-block;vertical-align:bottom;height:48px;{"width:72px;" if mark == "gap" else ""}color:{c(colr)}">{inner}</span>'
+def flowing(r, *words, col=2, w=13, color="ink"):
+    """One line of handwriting. It starts on a box, and all words keep the same space."""
+    return hand(r, col, w, " ".join(word(x) for x in words), color)
 def over(r, col, h, w, paths, color="red"):
     return at(r, col, h, w, f'<svg aria-hidden="true" width="{w*K}" height="{h*K}" viewBox="0 0 {w*K} {h*K}" fill="none" stroke="{c(color)}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;overflow:visible"><path d="{paths}"/></svg>', "pointer-events:none;z-index:1")
 
@@ -70,12 +88,11 @@ screen("H-Exercise", "Exercise: build a sentence", "today", lambda: head(4) + as
     + slip("ăn", 58, 284, -2) + slip("cơm", 132, 296, 1.5) + slip("rồi", 222, 280, -1) + slip("ạ", 304, 292, 2) + slip("cháu", 84, 366, 1) + slip("nấu", 190, 360, -2)
     + tap(24, 2, "listen", "Listen", "H-Exercise") + t(24, 4, 6, link("Hear a hint", "H-Exercise")) + t(24, 10, 5, link("Type it", "H-Exercise"), extra="text-align:right;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
 
+SOLVED = "Con chưa ăn cơm ạ."
 def corrected(r, col=2):
-    x = col
-    return (spread(r, [(x, 3, "Con"), (x+3, 2, "ăn"), (x+5, 3, "chưa"), (x+8, 3, "cơm"), (x+11, 2, "ạ.")])
-        + over(r-1, x, 3, 13, f"M{5*K} 62C{5.6*K} 57 {6.6*K} 65 {7.6*K} 58M{6.2*K} 40C{6*K} 6 {3.4*K} 2 {2.75*K} 30M{2.75*K} 30L{2.7*K-4} 17M{2.75*K} 30L{3.4*K} 22"))
+    return flowing(r, "Con ăn", ("chưa", "moved"), "cơm ạ.", col=col)
 screen("H-Fixed", "Exercise: corrected", "today", lambda: head(5) + ask() + corrected(9)
-    + icon(12, 0, "wrong", "red") + t(12, 2, 13, f'{vi("chưa","red")} stands before the verb.', color="red") + icon(15, 0, "right") + spread(14, [(2, 3, "Con"), (5, 3, "chưa"), (8, 2, "ăn"), (10, 3, "cơm"), (13, 2, "ạ.")]) + done(16, 2, 13)
+    + icon(12, 0, "wrong", "red") + t(12, 2, 13, f'{vi("chưa","red")} stands before the verb.', color="red") + icon(15, 0, "right") + flowing(14, SOLVED) + done(16, 2, 13)
     + tap(18, 2, "listen", "Listen", "H-Fixed") + tap(18, 4, "slow", "Slowly", "H-Fixed") + tap(18, 6, "record", "Record yourself", "H-Fixed")
     + glued(118, 494, 236, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', 1.5, "note", "", True)
     + button(28, 2, 8, "Another like this", "H-Exercise", "repeat") + button(28, 11, 4, "Next", "H-Grammar", "", "second"))
@@ -94,8 +111,7 @@ screen("H-Words", "The words of a lesson", "today", lambda: tap(1, 2, "back", "B
     + button(16, 2, 13, "Now the grammar", "H-Grammar", "grammar"))
 
 def fixrow(r, bad, good, why, act):
-    W = {"ăn chưa": 96, "cháu": 62}[bad]
-    return (hand(r, 2, 6, bad, "pencil") + over(r, 2, 2, 6, f"M-3 43C{W*.3:.0f} 37 {W*.6:.0f} 46 {W} 39") + hand(r, 9, 6, good) + t(r+2, 2, 13, why, "small", color="pencil") + tap(r+3, 2, "repeat", act, "H-Exercise") + t(r+3, 4, 11, link(act, "H-Exercise")))
+    return (flowing(r, *((x, "struck") for x in bad.split()), w=6) + hand(r, 9, 6, good) + t(r+2, 2, 13, why, "small", color="pencil") + tap(r+3, 2, "repeat", act, "H-Exercise") + t(r+3, 4, 11, link(act, "H-Exercise")))
 screen("H-Fixes", "Corrections", "repeat", lambda: tap(1, 2, "back", "Back", "H-Start") + t(1, 4, 9, "Practise", "small", color="pencil") + t(2, 2, 13, "Corrections", "title", tag="h1") + t(5, 2, 13, "Three good days, and a line is gone.")
     + t(7, 2, 6, "You wrote", "small", weight=600) + t(7, 9, 6, "Correct", "small", weight=600) + rule(8, 2, 13)
     + fixrow(8, "ăn chưa", "chưa ăn", "Word order, 4 of your last 6 sentences", "Build 5 sentences") + rule(13, 2, 13, "grid") + fixrow(13, "cháu", "con", "What you call yourself with parents, 3 times", "Build 5 sentences") + rule(18, 2, 13, "grid")
@@ -173,29 +189,24 @@ screen("H-Accent", "Pick the accent", "today", lambda: head(5) + t(3, 2, 13, "Ri
 
 # ---------- Exercises
 
-SOLVED = [(2, 3, "Con"), (5, 3, "chưa"), (8, 2, "ăn"), (10, 3, "cơm"), (13, 2, "ạ.")]
-screen("H-Gap", "Fill the gap", "today", lambda: head(3) + t(3, 2, 13, "I haven't eaten yet.", "ask", tag="h1") + hand(7, 2, 3, "Con") + drawn(6, 5, 3, 3, "", "ink", True) + spread(7, [(9, 2, "ăn"), (11, 3, "cơm"), (14, 1, "ạ.")])
+screen("H-Gap", "Fill the gap", "today", lambda: head(3) + t(3, 2, 13, "I haven't eaten yet.", "ask", tag="h1") + flowing(7, "Con", ("", "gap"), "ăn cơm ạ.")
     + "".join(drawn(11, x, 3, 4) + hand(11, x, 4, w, extra="text-align:center;") + at(11, x, 3, 4, "", "border:0;background:none", "button", f'type="button" aria-label="{w}" data-ink="box" ') for x, w in [(2, "chưa"), (6, "rồi"), (10, "quá")]))
-screen("H-Change", "Turn it around", "today", lambda: head(4) + t(3, 2, 13, "Make it negative.", "ask", tag="h1") + spread(5, [(2, 3, "Đây"), (5, 2, "là"), (7, 3, "cậu"), (10, 4, "Minh.")]) + laid(8, 2, 13, ["Đây", "không"])
+screen("H-Change", "Turn it around", "today", lambda: head(4) + t(3, 2, 13, "Make it negative.", "ask", tag="h1") + flowing(5, "Đây là cậu Minh.") + laid(8, 2, 13, ["Đây", "không"])
     + slip("phải", 58, 284, -2) + slip("là", 148, 296, 1.5) + slip("cậu", 214, 280, -1) + slip("Minh", 298, 292, 2) + slip("có", 84, 366, 1) + slip("cháu", 168, 360, -2)
     + tap(26, 2, "listen", "Hear it", "H-Change") + t(26, 4, 6, link("Hear it", "H-Change")) + t(26, 10, 5, link("Type it", "H-Change"), extra="text-align:right;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
 screen("H-Type", "Type a long sentence", "today", lambda: head(4) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband. This is my older brother.", "ask", rows=4, tag="h1")
     + writing(9, 2, 13, ["Đây không phải là", "chồng của cháu. Đây", "là anh trai của cháu ạ."]) + t(18, 2, 13, "Accents are optional here.", "small", color="pencil")
     + tap(26, 2, "listen", "Hear it", "H-Type") + t(26, 4, 6, link("Hear it", "H-Type")) + t(26, 9, 6, link("Use word slips", "H-Exercise"), extra="text-align:right;white-space:nowrap;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
-def red_accents(r, col, w, given, right, base):
-    """The letters stay as written, the right accent is set in red, the wrong one turns pale behind it."""
-    return hand(r, col, w, given, "pencil") + hand(r, col, w, right, "red", extra=f"-webkit-text-stroke:.7px {c('red')};") + hand(r, col, w, base, "paper", extra=f"-webkit-text-stroke:1.8px {c('paper')};") + hand(r, col, w, base)
-screen("H-Accents", "Wrong accents", "today", lambda: head(4) + t(3, 2, 13, "Is this chú Hùng?", "ask", tag="h1") + spread(6, [(2, 3, "Đây"), (5, 2, "có"), (7, 3, "phải")]) + red_accents(6, 10, 2, "la", "là", "la") + spread(8, [(2, 3, "chú"), (5, 4, "Hùng"), (9, 4, "không")]) + red_accents(8, 13, 2, "à?", "ạ?", "a?")
-    + over(6, 10, 2, 2, "M20 11C2 5-8 34 4 48S36 62 40 36S24 4 8 16") + over(8, 13, 2, 2, "M20 13C4 8-8 34 2 50S26 64 32 38S20 8 6 18") + icon(11, 0, "wrong", "red") + t(11, 2, 13, f'Look at the accents of {vi("là","red")} and {vi("ạ","red")}.', color="red")
-    + icon(14, 0, "right") + spread(13, [(2, 3, "Đây"), (5, 2, "có"), (7, 3, "phải"), (10, 2, "là")]) + spread(15, [(2, 3, "chú"), (5, 4, "Hùng"), (9, 4, "không"), (13, 2, "ạ?")]) + done(17, 2, 13)
+screen("H-Accents", "Wrong accents", "today", lambda: head(4) + t(3, 2, 13, "Is this chú Hùng?", "ask", tag="h1") + flowing(6, "Đây có phải", ("la", "accents", "là", "la"), "chú") + flowing(8, "Hùng không", ("à?", "accents", "ạ?", "a?"))
+    + icon(11, 0, "wrong", "red") + t(11, 2, 13, f'Look at the accents of {vi("là","red")} and {vi("ạ","red")}.', color="red")
+    + icon(14, 0, "right") + flowing(13, "Đây có phải là chú") + flowing(15, "Hùng không ạ?") + done(17, 2, 13)
     + tap(19, 2, "listen", "Listen", "H-Accents") + tap(19, 4, "slow", "Slowly", "H-Accents") + button(28, 2, 13, "Continue", "H-Who"))
-def hook(r, col): return over(r, col, 2, 1, "M-13 60C-11 57-9 54-8 51C-7 54-5 57-3 60")
-screen("H-Missing", "A forgotten and a wrong word", "today", lambda: head(5) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband.", "ask", tag="h1") + spread(7, [(2, 3, "Đây"), (5, 4, "không")]) + hand(7, 9, 3, "phải", "red") + hook(7, 9) + spread(7, [(12, 2, "là")])
-    + hand(9, 2, 2, "vợ", "pencil") + over(9, 2, 2, 2, "M-3 34C12 28 26 36 40 31") + hand(9, 5, 4, "chồng", "red") + hook(9, 5) + spread(9, [(9, 4, "cháu.")]) + icon(12, 0, "wrong", "red") + t(12, 2, 13, "Compare it with the right one.", color="red")
-    + icon(15, 0, "right") + spread(14, [(2, 3, "Đây"), (5, 4, "không"), (9, 3, "phải"), (12, 2, "là")]) + spread(16, [(2, 4, "chồng"), (6, 4, "cháu.")]) + done(18, 2, 13) + tap(20, 2, "listen", "Listen", "H-Missing") + tap(20, 4, "slow", "Slowly", "H-Missing") + button(28, 2, 13, "Continue", "H-Who"))
+screen("H-Missing", "A forgotten and a wrong word", "today", lambda: head(5) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband.", "ask", tag="h1") + flowing(7, "Đây không", ("phải", "added"), "là", ("vợ", "struck")) + flowing(9, ("chồng", "added"), "cháu.")
+    + icon(12, 0, "wrong", "red") + t(12, 2, 13, "Compare it with the right one.", color="red")
+    + icon(15, 0, "right") + flowing(14, "Đây không phải là") + flowing(16, "chồng cháu.") + done(18, 2, 13) + tap(20, 2, "listen", "Listen", "H-Missing") + tap(20, 4, "slow", "Slowly", "H-Missing") + button(28, 2, 13, "Continue", "H-Who"))
 screen("H-Spot", "Find the mistake: tap a word", "today", lambda: head(5) + t(3, 2, 13, "You greet your father.", "small", color="pencil") + t(4, 2, 13, "Tap the mistake", "ask", tag="h1") + laid(7, 2, 13, ["Cháu", "chào", "bố", "ạ."], False))
-screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6) + t(3, 2, 13, "Tap the mistake", "ask", tag="h1") + spread(6, [(2, 3, "Con"), (5, 2, "ăn"), (7, 3, "chưa"), (10, 3, "cơm"), (13, 2, "ạ.")])
-    + over(6, 7, 2, 3, "M34 8C6 6-10 34 8 50S60 56 66 34S46 8 20 14") + said(9, True, f'{vi("chưa")} belongs before the verb.') + icon(12, 0, "right") + spread(11, SOLVED) + done(13, 2, 13) + t(14, 2, 13, "I haven't eaten yet.", "small", color="pencil")
+screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6) + t(3, 2, 13, "Tap the mistake", "ask", tag="h1") + flowing(6, "Con ăn", ("chưa", "ring"), "cơm ạ.")
+    + said(9, True, f'{vi("chưa")} belongs before the verb.') + icon(12, 0, "right") + flowing(11, SOLVED) + done(13, 2, 13) + t(14, 2, 13, "I haven't eaten yet.", "small", color="pencil")
     + tap(16, 2, "listen", "Listen", "H-Mistake") + tap(16, 4, "slow", "Slowly", "H-Mistake") + button(28, 2, 13, "Continue", "H-Who"))
 screen("H-Who", "Listen: who is talking?", "today", lambda: head(7) + t(3, 2, 13, "Who is talking to whom?", "ask", tag="h1") + threeicons(6, (("Again", "listen"), ("Slowly", "slow")))
     + choice(10, "A child to their mother", "on") + choice(13, "A grandchild to their grandmother") + choice(16, "A mother to her child") + button(28, 2, 13, "Check", "H-Family", "right"))

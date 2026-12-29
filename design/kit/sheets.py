@@ -1,6 +1,6 @@
 """The rule sheets, in German, and the desktop view."""
 from heft import *
-from screens import patch, tap, spread, over, entry, pattern, exercise, corrected, grammar, start, step, EXS, P1, P2
+from screens import patch, tap, flowing, over, entry, pattern, exercise, corrected, grammar, start, step, EXS, P1, P2
 
 def side(active):
     out = ""
@@ -48,7 +48,7 @@ sheet("R2-Schrift", "Schrift", "Zwei Schriften mit klarer Aufgabe. Lexend erklä
     + spec(20, 1, t(20, 2, 20, "56 known, 9 to refresh", "small", color="pencil"), "Klein", "1 hoch, 13 px, Bleistift")
     + spec(22, 2, lines(22, 2, 20) + hand(22, 2, 20, "Con chưa ăn cơm ạ."), "Schreibschrift", "2 hoch: kleine Buchstaben = ½ Kästchen")
     + spec(25, 4, lines(25, 2, 20, 4) + hand(25, 2, 20, "chưa ăn", big=True), "Schreibschrift groß", "4 hoch: kleine Buchstaben = 1 Kästchen")
-    + rule(30, 2, 46, "grid") + para(30, 2, 22, "Schreibschrift nur für Vietnamesisch, und nur wenn das Wort die Hauptsache ist. Sie sitzt genau auf der Linie.", 3) + para(30, 25, 23, f'Im Fließtext steht Vietnamesisch in Lexend, halbfett und in Tinte: {vi("chưa")}. Druckschrift schwebt 4 px über der Linie, damit das Karo sie nie durchstreicht.', 3))
+    + rule(30, 2, 46, "grid") + para(30, 2, 22, "Schreibschrift nur für Vietnamesisch, und nur wenn das Wort die Hauptsache ist. Sie sitzt genau auf der Linie. Zwischen zwei Wörtern ist immer ½ Kästchen frei.", 3) + para(30, 25, 23, f'Im Fließtext steht Vietnamesisch in Lexend, halbfett und in Tinte: {vi("chưa")}. Druckschrift schwebt 4 px über der Linie, damit das Karo sie nie durchstreicht.', 3))
 
 # 3 Farben
 def sw(r, col, name, label, hexa, use, w=3): return at(r, col, 3, w, "", f"margin:1px 0 0 1px;background:{c(name)};" + (f"box-shadow:inset 0 0 0 2px {c('grid')};" if name in ("paper",) else "")) + t(r+3, col, 6, label, weight=600) + t(r+4, col, 6, hexa, "small", color="pencil") + t(r+5, col, 7, use, "small", rows=2)
@@ -60,7 +60,7 @@ sheet("R3-Farben", "Farben und Markieren", "Jede Farbe ist ein Stift. Rot gehör
     + t(21, 2, 46, "Markieren wie im Heft", "head", tag="h2") + rule(22, 2, 46)
     + mk(23, 2, t(23, 2, 8, hl("already", "pink"), weight=600), "Markiert", "Darum geht es. Einmal pro Abschnitt.") + mk(26, 2, t(26, 2, 8, link("Explain", "H-Grammar")), "Unterstrichen", "Kann man antippen.")
     + mk(29, 2, hand(28, 2, 8, "chưa ăn") + done(30, 2, 4), "Doppelt unterstrichen", "Fertig und richtig.") + mk(32, 2, t(32, 2, 8, "chưa", weight=600) + drawn(32, 5, 1, 2, "", "ink", True), "Gestrichelter Kasten", "Hier fehlt etwas.")
-    + mk(23, 26, hand(22, 26, 8, "ăn chưa", "pencil") + over(22, 26, 2, 5, "M-3 43C30 37 60 46 96 39"), "Rot durchgestrichen", "Falsch, bleibt aber lesbar.") + mk(26, 26, t(26, 26, 8, "cháu", weight=600) + wave(27, 26, 2), "Rote Wellenlinie", "Unsicher, kommt bald wieder.")
+    + mk(23, 26, flowing(22, ("ăn", "struck"), ("chưa", "struck"), col=26, w=8), "Rot durchgestrichen", "Falsch, bleibt aber lesbar.") + mk(26, 26, t(26, 26, 8, "cháu", weight=600) + wave(27, 26, 2), "Rote Wellenlinie", "Unsicher, kommt bald wieder.")
     + mk(29, 26, t(29, 26, 8, "rồi", weight=600) + over(28, 25, 2, 4, "M40 20C16 18 8 34 20 42S66 48 68 34S46 18 28 24"), "Rot eingekreist", "Genau hier hinschauen.") + mk(32, 26, boxes(32, 26, 7, 4), "Ausgemalte Kästchen", "Fortschritt. Ein Kästchen je Aufgabe."))
 
 # 4 Knöpfe
@@ -123,7 +123,7 @@ sheet("R7-Zeilen", "Zeilen und Listen", "Listen werden geschrieben. Eine Zeile i
 def num(r, col, n): return at(r, col, 1, 1, f'<span style="width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:{c("ink")};color:{c("on")};{LEX};font-size:12px;font-weight:600;margin:1px">{n}</span>')
 sheet("R8-Uebungen", "Übungen", "Jede Übung hat denselben Aufbau. Wer eine kennt, kennt alle.",
     drawn(6, 2, 26, 17) + num(7, 20, 1) + num(9, 20, 2) + num(11, 20, 3) + num(15, 20, 4) + num(22, 20, 5) + num(29, 20, 6)
-    + shift(tap(1, 2, "close", "Close", "H-Start") + boxes(1, 5, 10, 3), 1, 6) + t(9, 3, 13, "You tell your mother", "small", color="pencil") + t(10, 3, 13, "I haven't eaten yet.", "ask") + hand(14, 3, 3, "Con") + drawn(13, 6, 3, 3, "", "ink", True) + hand(14, 10, 2, "ăn") + hand(14, 12, 3, "cơm") + hand(14, 15, 2, "ạ.")
+    + shift(tap(1, 2, "close", "Close", "H-Start") + boxes(1, 5, 10, 3), 1, 6) + t(9, 3, 13, "You tell your mother", "small", color="pencil") + t(10, 3, 13, "I haven't eaten yet.", "ask") + flowing(14, "Con", ("", "gap"), "ăn cơm ạ.", col=3)
     + "".join(drawn(18, x, 3, 4) + hand(18, x, 4, w, extra="text-align:center;") for x, w in [(3, "chưa"), (7, "rồi"), (11, "quá")]) + icon(22, 3, "wrong", "red") + t(22, 5, 13, f'{vi("rồi","red")} comes after the verb.', color="red") + button(28, 3, 13, "Continue")
     + "".join(num(6 + 3*i, 23, i+1) + t(6 + 3*i, 25, 21, a, weight=600) + t(7 + 3*i, 25, 23, b, "small", color="pencil", rows=2) for i, (a, b) in enumerate([
         ("Kopf", "Schließen und Kästchen. Jede Aufgabe malt eins aus, Wiederholungen zählen nicht."), ("Situation", "Klein, in Bleistift. Nur wenn man sie zum Lösen braucht."), ("Aufgabe", "2 hoch: was zu tun oder zu sagen ist. Nur das Nötige, nie die halbe Lösung."),
