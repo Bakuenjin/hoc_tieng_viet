@@ -313,7 +313,7 @@ export function wordsOf(sentence: string): { shown: string; token: string }[] {
   })
 }
 
-export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap'; /** The same word with the right accents, set with the red pen. */ right?: string }
+export type HandWord = { text: string; mark?: 'struck' | 'ring' | 'gap' | 'added'; /** The same word with the right accents, set with the red pen. */ right?: string }
 
 /** The letters stay as they were written. The right accent is set in red, the wrong one turns pale behind it. */
 function RedAccents({ given, right }: { given: string; right: string }) {
@@ -388,6 +388,11 @@ export function Hand({ words, arrow, double, pencil }: { words: HandWord[]; arro
             {w.mark === 'struck' && (
               <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 6C30 1 60 9 100 3" />
+              </svg>
+            )}
+            {w.mark === 'added' && (
+              <svg className="pen hook" viewBox="0 0 12 9" aria-hidden="true">
+                <path d="M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5" />
               </svg>
             )}
             {w.mark === 'ring' && (

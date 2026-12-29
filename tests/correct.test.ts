@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ROUNDS } from '../src/content/index'
-import { accentMistakes, accentReason, accentsAmong, closest, correct, reason, sharedLetter } from '../src/lib/correct'
+import { accentMistakes, accentReason, closest, correct, edits, reason, sharedLetter } from '../src/lib/correct'
 import { tokens } from '../src/lib/vi'
 
 test('one word in the wrong place gets an arrow', () => {
@@ -59,8 +59,42 @@ test('the reason names the word', () => {
   assert.equal(why('la chu khong', 'là chú không'), 'Look at the accents of **là**, **chú** and **không**.')
 })
 
-test('next to a wrong word, a missing accent is still only an accent', () => {
-  assert.deepEqual(accentsAmong('Đây có phải la chú Hùng không ạ?', 'Đây có phải là bác Hùng không ạ?'), [{ at: 3, given: 'la', right: 'là' }])
-  assert.deepEqual(accentsAmong('Con chao mẹ', 'Con chào mẹ ạ.'), [{ at: 1, given: 'chao', right: 'chào' }])
-  assert.deepEqual(accentsAmong('Cháu chào mẹ ạ', 'Con chào mẹ ạ.'), [])
+const marked = (given: string, right: string, typed = false) => {
+  const [g, r] = [tokens(given), tokens(right)]
+  return edits(given, right, typed).map((e) => (e.kind === 'missing' ? `+${r[e.to]}` : e.kind === 'extra' ? `-${g[e.at]}` : g[e.at] === r[e.to] ? g[e.at] : `${g[e.at]}>${r[e.to]}`)).join(' ')
+}
+
+test('missing words are written in where they belong', () => {
+  assert.equal(marked('Đây không là chồng của cháu.', 'Đây không phải là chồng của cháu.'), 'đây không +phải là chồng của cháu')
+  assert.equal(marked('Con chào mẹ', 'Con chào mẹ ạ.'), 'con chào mẹ +ạ')
+  assert.equal(marked('Chào mẹ ạ', 'Con chào mẹ ạ.'), '+con chào mẹ ạ')
+})
+
+test('a wrong word is crossed out, and the right one follows', () => {
+  assert.equal(marked('Cháu chào mẹ ạ', 'Con chào mẹ ạ.'), '-cháu +con chào mẹ ạ')
+  assert.equal(marked('Bà là khỏe', 'Bà khỏe.'), 'bà -là khỏe')
+})
+
+test('typed words only get their accents corrected, slips are other words', () => {
+  assert.equal(marked('Đây có phải la con Hùng không ạ?', 'Đây có phải là bác Hùng không ạ?', true), 'đây có phải la>là -con +bác hùng không ạ')
+  assert.equal(marked('cháu khỏe ạ con bố', 'Cháu khỏe ạ, còn bố?'), 'cháu khỏe ạ -con +còn bố')
+})
+
+test('the edits always lead to the right sentence', () => {
+  const all = ROUNDS.flatMap((r) => r.pattern.items.map((i) => i.vi))
+  all.forEach((given, i) => {
+    const right = all[(i * 7 + 3) % all.length]
+    const want = tokens(right)
+    assert.deepEqual(edits(given, right).flatMap((e) => (e.kind === 'extra' ? [] : [want[e.to]])), want)
+  })
+})
+
+test('the reason says what is missing, too much or different', () => {
+  const item = { ask: '', vi: 'Đây không phải là chồng cháu.', en: '', voice: 'm' as const }
+  assert.equal(reason(item, 'Đây không là chồng cháu'), '**phải** is missing. The negative of **là** is **không phải là**.')
+  assert.equal(reason(item, 'Đây không phải chồng', 'Đây không phải là chồng cháu.'), '**là** and **cháu** are missing.')
+  assert.equal(reason(item, 'Đây không phải là là chồng cháu'), '**là** does not belong here.')
+  assert.equal(reason(item, 'Đây không phải là vợ cháu'), 'It is **chồng**, not **vợ**.')
+  assert.equal(reason({ ...item, vi: 'Cháu no rồi ạ, cảm ơn dì.' }, 'Con no roi ạ cam on cậu', undefined, true), 'It is **cháu**, not **con**, and **dì**, not **cậu**.')
+  assert.equal(reason({ ...item, vi: 'Con chào mẹ ạ.' }, 'Con chào mẹ'), '**ạ** at the end makes it polite.')
 })

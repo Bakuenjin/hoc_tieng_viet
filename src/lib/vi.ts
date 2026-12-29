@@ -47,15 +47,15 @@ export function toneOf(syllable: string): Tone {
 
 export const syllables = (s: string) => normalize(s).split(' ').filter(Boolean)
 
-/** Words of a sentence, keeping learned two-syllable words together. */
+/** Words of a sentence, keeping learned two-syllable words together, also when their accents are missing. */
 export function tokens(s: string): string[] {
-  let t = ` ${normalize(s)} `
-  for (const m of MULTI) t = t.replaceAll(` ${m} `, ` ${m.replace(' ', '_')} `)
-  return t
-    .trim()
-    .split(' ')
-    .filter(Boolean)
-    .map((w) => w.replace('_', ' '))
+  const out: string[] = []
+  for (const w of syllables(s)) {
+    const pair = `${out.at(-1)} ${w}`
+    if (out.length && MULTI.some((m) => plain(m) === plain(pair))) out[out.length - 1] = pair
+    else out.push(w)
+  }
+  return out
 }
 
 interface Letter {

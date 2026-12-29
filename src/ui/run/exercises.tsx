@@ -5,7 +5,7 @@ import { cap } from '../../content/people'
 import type { Item } from '../../content/types'
 import { judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
-import { accentMistakes, accentReason, accentsAmong, closest, correct, reason } from '../../lib/correct'
+import { accentMistakes, accentReason, closest, correct, edits, reason, worthMarking } from '../../lib/correct'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
@@ -115,24 +115,29 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const target = result ? (same ?? closest(result.given, accepted)) : item.vi
   const accents = result?.accents === 'wrong' ? accentMistakes(result.given, target) : []
   const fix = result && !result.right && !result.accents ? correct(result.given, target) : null
-  const why = !result ? '' : accents.length ? accentReason(accents) : reason({ ...item, vi: target }, result.given)
+  const why = !result ? '' : accents.length ? accentReason(accents) : reason(item, result.given, target, typing)
   // A transformation is about one rule, and the sentence names it. Nothing is said twice.
   const rule = type === 'change' && item.gap ? item.gap.why : roundById(topicId)?.pattern.remember
-  const note = result && !(result.right && item.gap) && rule !== why ? rule : undefined
-  // Slips have the right accents already. There, another accent is another word.
-  const among = typing && fix && !fix.move ? accentsAmong(result!.given, target) : []
+  const note = result && !(result.right && item.gap) && rule && !why.includes(rule) ? rule : undefined
   // Typed text stays as it was written, with its capitals and full stops.
   const typed = result?.given.trim().replace(/\s+/g, ' ') ?? ''
   const asWritten = typing && typed.split(' ').length === syllables(typed).length
+  const own = asWritten ? wordsOf(typed).map((w) => w.shown) : tokens(typed).map((w, i) => (i === 0 ? cap(display(w)) : display(w)))
+  const plan = fix && !fix.move ? edits(result!.given, target, typing) : []
+  const written = tokens(typed)
+  const wanted = wordsOf(target)
   const mine: HandWord[] = accents.length
     ? (asWritten ? typed.split(' ') : syllables(typed)).map((text, at) => {
         const m = accents.find((x) => x.at === at)
         return { text, right: m?.right, mark: m && accents.length <= RINGS ? 'ring' : undefined }
       })
-    : (asWritten ? wordsOf(typed) : tokens(typed).map((w, i) => ({ shown: i === 0 ? cap(display(w)) : display(w) }))).map((w, i) => {
-        const only = among.find((m) => m.at === i)
-        return { text: w.shown, right: only?.right, mark: !only && fix?.struck.includes(i) ? 'struck' : undefined }
-      })
+    : plan.length
+      ? plan.flatMap((e): HandWord[] => {
+          if (e.kind === 'missing') return worthMarking(plan) ? [{ text: wanted[e.to].shown.replace(/[.,?!]+$/, ''), mark: 'added' }] : []
+          if (e.kind === 'extra') return [{ text: own[e.at], mark: 'struck' }]
+          return [{ text: own[e.at], right: written[e.at] === wanted[e.to].token ? undefined : wanted[e.to].token }]
+        })
+      : own.map((text, i) => ({ text, mark: fix?.struck.includes(i) ? 'struck' : undefined }))
 
   return (
     <Frame

@@ -50,3 +50,9 @@ test('plain letters always lead to the accent question, also when the word has n
   assert.ok(!accentOpen('còn', 'còn'))
   assert.ok(!accentOpen('ban', 'con'))
 })
+
+test('learned pairs stay together, with or without accents', () => {
+  assert.deepEqual(tokens('Con khỏe ạ, cảm ơn mọi người.'), ['con', 'khỏe', 'ạ', 'cảm ơn', 'mọi người'])
+  assert.deepEqual(tokens('cam on moi nguoi'), ['cam on', 'moi nguoi'])
+  assert.deepEqual(tokens('con ơn cảm'), ['con', 'ơn', 'cảm'])
+})

@@ -156,7 +156,11 @@ export function gapCue(item: Item): string {
 export const spotCue = (item: Item): string | undefined => (SELVES.includes(tokens(item.wrong!.vi)[item.wrong!.at]) ? item.ask : undefined)
 
 /** Everything that is right: our sentence, the alternatives written next to it, and what the rules allow for each of them. */
-export const acceptedBy = (item: Item): string[] => [...new Set([item.vi, ...(item.alt ?? []).map(cap), ...[item.vi, ...(item.alt ?? []).map(cap)].flatMap(variants)])]
+export function acceptedBy(item: Item): string[] {
+  const stop = item.vi.match(/[.?!]$/)?.[0] ?? '.'
+  const ours = [item.vi, ...(item.alt ?? []).map((a) => cap(/[.?!]$/.test(a) ? a : a + stop))]
+  return [...new Set([...ours, ...ours.flatMap(variants)])]
+}
 
 /** Is this order of tiles one of the accepted answers? */
 export const accepts = (item: Item, given: string, heard = false) => (heard ? [item.vi] : acceptedBy(item)).some((a) => normalize(a) === normalize(given))

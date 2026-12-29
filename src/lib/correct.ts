@@ -1,4 +1,6 @@
 // Finds out how to mark a wrong sentence, like a teacher would.
+import { ROUNDS } from '../content/index'
+import { SELVES } from '../content/people'
 import type { Item } from '../content/types'
 import { TONE_HOW, TONE_WORD } from './spots'
 import { plain, syllables, tokens, toneOf, withoutTone } from './vi'
@@ -24,30 +26,38 @@ function findMove(have: string[], want: string[]): Correction['move'] {
   return undefined
 }
 
-/** Words that are not part of the longest common order. */
-function extras(have: string[], want: string[]): number[] {
-  const n = have.length
-  const m = want.length
+/** What to do with each word, from left to right: leave it, cross it out, or write one in. `at` counts the learner's words, `to` the right ones. */
+export type Edit = { kind: 'keep'; at: number; to: number } | { kind: 'extra'; at: number } | { kind: 'missing'; to: number }
+
+/** Typed words count as the same when only their accents differ. Slips have the right accents, so there another accent is another word. */
+export function edits(given: string, right: string, typed = false): Edit[] {
+  const [have, want] = [tokens(given), tokens(right)]
+  const same = (i: number, j: number) => (typed ? plain(have[i]) === plain(want[j]) : have[i] === want[j])
+  const [n, m] = [have.length, want.length]
   const len = Array.from({ length: n + 1 }, () => Array<number>(m + 1).fill(0))
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) len[i][j] = have[i] === want[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1])
-  const out: number[] = []
-  let i = 0
-  let j = 0
-  while (i < n) {
-    if (j < m && have[i] === want[j]) {
-      i++
-      j++
-    } else if (j < m && len[i][j + 1] >= len[i + 1][j]) j++
-    else out.push(i++)
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) len[i][j] = same(i, j) ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1])
+  const out: Edit[] = []
+  let [i, j] = [0, 0]
+  while (i < n || j < m) {
+    if (i < n && j < m && same(i, j)) out.push({ kind: 'keep', at: i++, to: j++ })
+    // A wrong word is crossed out first, the right one follows.
+    else if (i < n && (j >= m || len[i + 1][j] >= len[i][j + 1])) out.push({ kind: 'extra', at: i++ })
+    else out.push({ kind: 'missing', to: j++ })
   }
   return out
+}
+
+/** With more changes than this, the red pen would cover the sentence. The right one stands below anyway. */
+export function worthMarking(list: Edit[]): boolean {
+  const changes = list.filter((e) => e.kind !== 'keep').length
+  return changes <= 6 && changes <= list.length - changes
 }
 
 export function correct(given: string, right: string): Correction {
   const have = tokens(given)
   const want = tokens(right)
   const move = findMove(have, want)
-  return move ? { struck: [move.from], move } : { struck: extras(have, want) }
+  return move ? { struck: [move.from], move } : { struck: edits(given, right).flatMap((e) => (e.kind === 'extra' ? [e.at] : [])) }
 }
 
 /** The accepted sentence that is closest to what was written. */
@@ -56,17 +66,46 @@ export function closest(given: string, accepted: string[]): string {
   return accepted.reduce((best, a) => (off(a) < off(best) ? a : best), accepted[0])
 }
 
-/** The most useful single reason. */
-export function reason(item: Item, given: string): string {
-  const want = tokens(item.vi)
+const list = (words: string[]) => words.map((w) => `**${w}**`).join(', ').replace(/, ([^,]*)$/, ' and $1')
+
+/** What the course says about a word at this place, taken from its gap exercises. */
+function ruleFor(words: string[], at: number): string | undefined {
+  if (SELVES.includes(words[at])) return undefined
+  return ROUNDS.flatMap((r) => r.pattern.items).find((i) => {
+    if (!i.gap) return false
+    const t = tokens(i.vi)
+    return t[i.gap.at] === words[at] && t[i.gap.at - 1] === words[at - 1]
+  })?.gap?.why
+}
+
+/** The most useful single reason. `target` is the accepted sentence the learner came closest to. */
+export function reason(item: Item, given: string, target = item.vi, typed = false): string {
+  const want = tokens(target)
   const have = tokens(given)
-  if (item.gap && have.length === want.length && have[item.gap.at] !== want[item.gap.at]) return item.gap.why
-  if (want.at(-1) === 'ạ' && have.join(' ') === want.slice(0, -1).join(' ')) return '**ạ** at the end makes it polite.'
-  if (item.wrong && [...want].sort().join() === [...have].sort().join() && have[item.wrong.at] !== want[item.wrong.at]) return item.wrong.why
-  const { move } = correct(given, item.vi)
+  const changes = edits(given, target, typed)
+  const missing = changes.flatMap((e) => (e.kind === 'missing' ? [e.to] : []))
+  const extra = changes.flatMap((e) => (e.kind === 'extra' ? [e.at] : []))
+  const gap = item.gap && tokens(item.vi)[item.gap.at]
+
+  if (gap && missing.length === 1 && extra.length === 1 && want[missing[0]] === gap) return item.gap!.why
+  if (missing.length === 1 && !extra.length && missing[0] === want.length - 1 && want.at(-1) === 'ạ') return '**ạ** at the end makes it polite.'
+  if (item.wrong && target === item.vi && [...want].sort().join() === [...have].sort().join() && have[item.wrong.at] !== want[item.wrong.at]) return item.wrong.why
+  const { move } = correct(given, target)
   if (move) return `**${have[move.from]}** belongs somewhere else.`
   if ([...want].sort().join() === [...have].sort().join()) return 'Right words, different order.'
-  if (have.length < want.length) return 'Something is missing.'
+
+  if (missing.length && !extra.length) {
+    if (missing.length > 3) return 'Several words are missing.'
+    const rule = missing.length === 1 ? ruleFor(want, missing[0]) : undefined
+    return `${list(missing.map((i) => want[i]))} ${missing.length > 1 ? 'are' : 'is'} missing.${rule ? ` ${rule}` : ''}`
+  }
+  if (extra.length && !missing.length) return extra.length > 3 ? 'Some words do not belong here.' : `${list(extra.map((i) => have[i]))} ${extra.length > 1 ? 'do' : 'does'} not belong here.`
+  // Each wrong word has its right one directly behind it.
+  const pairs = changes.flatMap((e, i) => {
+    const after = changes[i + 1]
+    return e.kind === 'extra' && after?.kind === 'missing' ? [`**${want[after.to]}**, not **${have[e.at]}**`] : []
+  })
+  if (pairs.length <= 2 && pairs.length === extra.length && pairs.length === missing.length) return `It is ${pairs.join(', and ')}.`
   return 'Compare it with the right one.'
 }
 
@@ -81,20 +120,6 @@ export interface AccentMistake {
 export function accentMistakes(given: string, right: string): AccentMistake[] {
   const [g, r] = [syllables(given), syllables(right)]
   return g.flatMap((s, at) => (r[at] && s !== r[at] && plain(s) === plain(r[at]) ? [{ at, given: s, right: r[at] }] : []))
-}
-
-/** In a sentence with other mistakes too: words that are right except for their accents. `at` counts words, not syllables. */
-export function accentsAmong(given: string, right: string): AccentMistake[] {
-  const [have, want] = [tokens(given), tokens(right)]
-  const lost = new Set(extras(have.map(plain), want.map(plain)))
-  let from = 0
-  return have.flatMap((w, at) => {
-    if (lost.has(at)) return []
-    const to = want.findIndex((x, i) => i >= from && plain(x) === plain(w))
-    if (to < 0) return []
-    from = to + 1
-    return w === want[to] ? [] : [{ at, given: w, right: want[to] }]
-  })
 }
 
 /** What two spellings of a letter have in common: "ố" and "ổ" share the "ô". Keeps the case of the first one. */

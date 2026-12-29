@@ -164,6 +164,9 @@ p.hand { position: relative; display: flex; flex-wrap: wrap; align-items: flex-e
 .pen path { vector-effect: non-scaling-stroke; }
 .pen.ringed { left: -10px; width: calc(100% + 8px); top: 0.6rem; height: 3.35rem; }
 .w.struck { color: var(--pencil); }
+/* A forgotten word, written in with the red pen. The hook stands in the gap before it. */
+.w.added { color: var(--red); }
+.pen.hook { left: -14px; width: 12px; height: 9px; top: calc(2 * var(--k) + 3px); }
 /* Four layers for one letter: the wrong accent in pencil, the right one in red, a thin edge of paper, and on top the letter itself. */
 .accent { position: absolute; top: 0; }
 .accent i { position: absolute; left: 0; top: 0; font-style: normal; }
