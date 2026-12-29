@@ -98,6 +98,7 @@ test('"đã" may stand where "rồi" and "chưa" say it already', () => {
   assert.ok(variants('Anh có con chưa?').includes('Anh đã có con chưa?'))
   assert.ok(!variants('Em chưa ăn cơm.').some((v) => v.includes('đã')))
   assert.ok(!variants('Em ăn cơm.').some((v) => v.includes('đã')))
+  assert.ok(!variants('Em vừa ăn xong rồi.').some((v) => v.includes('đã')))
 })
 
 test('whoever is called gets no "ạ" of their own', () => {
@@ -123,6 +124,7 @@ test('calling someone first, or naming them again, is right', () => {
   assert.equal(judge('Bà ơi, cháu đói quá', ['Cháu đói quá!']), 'right')
   assert.equal(judge('Cháu uống nước thôi bác ạ', ['Cháu uống nước thôi ạ.']), 'right')
   assert.equal(judge('Cháu chào ạ', ['Cháu chào bác ạ.']), 'wrong')
+  assert.equal(judge('Tối nay anh có rảnh không anh?', ['Tối nay anh có rảnh không?']), 'right')
   assert.equal(judge('Xin lỗi chị, em không hiểu ạ', ['Em không hiểu ạ.']), 'right')
   assert.equal(judge('Xin lỗi', ['Em không hiểu ạ.']), 'wrong')
   assert.ok(!variants('Em cảm ơn anh đã giúp em.').some((v) => v.includes('hộ')))

@@ -60,7 +60,7 @@ const RULES: Rule[] = [
   swap(/ mươi tư(?![\p{L}])/iu, ' mươi bốn'),
   // "Em ăn rồi" or "Em đã ăn rồi", "Anh ăn chưa?" or "Anh đã ăn chưa?"
   (s) => {
-    if (/(?<!\p{L})(đã|chưa có)(?!\p{L})/iu.test(s) || !/ (rồi|chưa)( ạ)?[.?!]*$/i.test(s) || /[,.;] /.test(s)) return []
+    if (/(?<!\p{L})(đã|chưa có|vừa|mới|sắp|đang|vẫn|gần)(?!\p{L})/iu.test(s) || !/ (rồi|chưa)( ạ)?[.?!]*$/i.test(s) || /[,.;] /.test(s)) return []
     const m = s.match(new RegExp(`^(?:.*? )?(?:${PERSON}|Nam|Lan|Minh|Hoa|Hùng|Mai|Tom|Anna|ấy|họ) (?=(?:có|${VERBS})(?!\\p{L}))`, 'iu'))
     return m ? [`${m[0]}đã ${s.slice(m[0].length)}`] : []
   },
