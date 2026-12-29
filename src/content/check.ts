@@ -11,8 +11,8 @@ const bold = (s: string) => [...s.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1])
 const count = (list: string[]) => list.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())
 const most = (list: string[]) => Math.max(0, ...count(list).values())
 
-/** Vietnamese that explanations may mention although it is not taught. */
-const MENTIONED = ['tôi', 'bạn']
+/** Vietnamese that explanations may mention although it is not taught: what learners will hear, often from the south. */
+const MENTIONED = 'tôi bạn mình chiếc cuốn đó vậy ngàn lẻ mồng biếu cứ nâu thanh toán mừng nha'.split(' ')
 
 export function problemsIn(c: Chapter): string[] {
   const out: string[] = []
