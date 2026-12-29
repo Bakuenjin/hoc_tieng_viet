@@ -21,8 +21,8 @@ const CALL = /^\s*\p{L}+(?:\s+\p{L}+)?\s+(?:ơi|oi)\s*[,.!]?\s*(?=\S)/iu
 const SORRY = /^\s*xin (?:lỗi|loi)(?:\s+\p{L}+)?(?:\s+(?:ạ|a))?\s*[,.!]\s*(?=\S)/iu
 /** "… thôi bác ạ": the person may be named once more before the "ạ". */
 const NAMED = /\s+(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị)(?=\s+ạ\s*[.!?]*\s*$)/iu
-/** "… không anh?": or at the end of a question. */
-const ASKED = /(?<=(?:không|chưa|gì|đâu|nào|thế|đấy|nhé|rồi)\s+)(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị|em|con|cháu)\s*\?\s*$/iu
+/** "… không anh?" or "… rồi em ạ": the same at the very end. */
+const ASKED = /(?<=(?:không|chưa|gì|đâu|nào|thế|đấy|nhé|rồi)\s+)(?:ông|bà|bố|mẹ|bác|chú|cô|cậu|dì|anh|chị|em|con|cháu)(?:\s+(?:ạ|ơi))?\s*[.!?]*\s*$/iu
 
 /** Compares typed text with every accepted answer. What is said around it, politely, never makes it wrong. */
 export function judge(input: string, accepted: string[]): Verdict {
@@ -74,6 +74,11 @@ const SAME: [string, string][] = [
   ['phòng tắm', 'nhà tắm'],
   ['thanh toán', 'tính tiền'],
   ['a lô', 'alô'],
+  ['tv', 'ti vi'],
+  ['vô tuyến', 'ti vi'],
+  ['điện', 'đèn'],
+  ['chén', 'bát'],
+  ['nha', 'nhé'],
   ['chụp hình', 'chụp ảnh'],
   ['hình', 'ảnh'],
   ['đá banh', 'đá bóng'],
