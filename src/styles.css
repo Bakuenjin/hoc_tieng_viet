@@ -152,7 +152,7 @@ p.hand { position: relative; display: flex; flex-wrap: wrap; min-height: calc(2 
 .w { position: relative; display: block; height: calc(2 * var(--k)); white-space: nowrap; font: inherit; color: inherit; }
 .w > span:not(.space) { position: relative; top: 0.8rem; }
 .space { position: absolute; }
-.writing { background: linear-gradient(to top, var(--staff) 2px, transparent 2px) 0 0 / 100% calc(2 * var(--k)), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% calc(var(--k) / 4); }
+.writing { height: calc(2 * var(--k)); background: linear-gradient(to top, var(--staff) 2px, transparent 2px) 0 0 / 100% calc(2 * var(--k)), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% calc(var(--k) / 4); }
 /* Half a box down, so the lines never touch a dot below a letter. */
 .double::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% + 0.6875rem); height: 6px; border: solid var(--ink); border-width: 2px 0; transform-origin: left; }
 .witharrow { padding-top: var(--k); }
@@ -222,11 +222,11 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .laid .slip::after { content: ''; position: absolute; inset: -4px -3px; }
 .laid .slip:nth-child(odd) { transform: rotate(-0.8deg); }
 .laid .slip:nth-child(even) { transform: rotate(0.8deg); }
-/* Reaches below the line, so dots and tails are not cut off. */
-.writeline { display: block; width: 100%; height: calc(2 * var(--k) + 0.75rem); margin-bottom: -0.75rem; padding: 0; border: 0; border-radius: 0; background: none; appearance: none; font: 300 1.4375rem/1 var(--hand); color: var(--ink); caret-color: var(--ink); outline: none; }
-.writeline { padding-top: 0.75rem; }
+/* Reaches 20 px below the line: browsers cut off whatever leaves the field, like the tail of a g. */
+.writeline { display: block; width: 100%; height: 4.25rem; padding: 0; border: 0; border-radius: 0; background: none; appearance: none; font: 300 1.4375rem/4rem var(--hand); color: var(--ink); caret-color: var(--ink); outline: none; }
+.writeline { padding-top: 0.25rem; }
 .writing + .small { margin-top: var(--k); }
-.writeline.print { font: 400 1.125rem/1 var(--print); color: var(--text); padding-top: 0.15rem; }
+.writeline.print { font: 400 1.125rem/4rem var(--print); color: var(--text); }
 .between { display: flex; justify-content: space-between; gap: var(--k); }
 
 .toneboxes { display: grid; grid-template-columns: repeat(2, calc(6 * var(--k))); grid-template-columns: repeat(2, min(6 * var(--k), round(down, (100% - var(--k)) / 2, var(--k)))); gap: var(--k); }
