@@ -248,7 +248,8 @@ Fragen, die jedes Element besteht:
 
 - Ein Kapitel ist ein Weg: Töne (nur im ersten Kapitel), Lektionen, ein Text, ein Gespräch, ein Test. Es ist immer genau ein Schritt dran.
 - Eine Lektion besteht aus erst den Wörtern, dann der Grammatik dazu. Die Grammatik öffnet sich, wenn alle Wörter sitzen.
-- Titel müssen auf einem kleinen Handy in eine Zeile passen: Grammatik höchstens 24 Zeichen, Texte und Gespräche höchstens 22.
+- Titel müssen auf einem kleinen Handy in eine Zeile passen: Grammatik höchstens 24 Zeichen, Lektionen, Texte und Gespräche höchstens 22.
+- Die Kapitel-Übersicht öffnet sich dort, wo man gerade ist.
 - Die Grammatik läuft in höchstens 7 Teilen, die aufeinander folgen: erst verstehen, dann einzelne Wörter, dann ganze Sätze. Freies Üben gibt es danach.
 - **Nie vorhersehbar:** In einer Übung mit fünf Aufgaben ist dasselbe Wort höchstens zweimal die Lösung, und derselbe Grund kommt höchstens zweimal vor. Wer immer dasselbe tippt, kommt nicht durch. Die Tests prüfen das für jede Lektion. Zusätzliche Lücken und Fehler entstehen in `src/content/twists.ts`.
 - Gesperrt ist nur, was vor einem liegt. Geschafftes bleibt offen und beliebig wiederholbar.

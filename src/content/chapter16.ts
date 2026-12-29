@@ -1027,7 +1027,7 @@ export const chapter16: Chapter = {
     },
     {
       id: 'c16r2',
-      title: 'Have you ever been to Huế?',
+      title: 'Ever been to Huế?',
       words: plannedWords('c16r2'),
       pattern: {
         title: 'Ever, never, once',

@@ -1468,7 +1468,7 @@ export const chapter12: Chapter = {
     },
     {
       id: 'c12r3',
-      title: 'Come in, take off your shoes',
+      title: 'Shoes off, please',
       words: plannedWords('c12r3'),
       note: {
         title: 'Shoes at the door',

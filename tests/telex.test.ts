@@ -40,6 +40,7 @@ test('whole sentences, capitals and names', () => {
   assert.equal(type('Em teen laf Tom aj.'), 'Em tên là Tom ạ.')
   assert.equal(type('DDAAY'), 'ĐÂY')
   assert.equal(type('hello Hoa'), 'hello Hoa')
+  assert.equal(type('Em owr Berlin.'), 'Em ở Berlin.')
 })
 
 test('the same key twice takes the mark back', () => {

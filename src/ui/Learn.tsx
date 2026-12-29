@@ -66,10 +66,21 @@ export function Learn({ chapter, beside }: { chapter?: Chapter; beside?: boolean
 /** Every chapter on one page, drawn like the steps inside them. */
 export function Chapters() {
   const p = useProgress()
+  const list = useRef<HTMLOListElement>(null)
+  // Seventeen chapters are longer than a phone. The page opens where the learner is, right after it was scrolled to the top.
+  useEffect(() => {
+    const later = setTimeout(() => {
+      const now = list.current?.querySelector('[aria-current]')?.getBoundingClientRect()
+      if (!now || now.bottom < innerHeight - 150) return
+      const box = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5
+      scrollTo(0, Math.round((now.top + scrollY) / box - 6) * box)
+    })
+    return () => clearTimeout(later)
+  }, [])
   return (
     <>
       <Title>All chapters</Title>
-      <ol className="path g1">
+      <ol className="path g1" ref={list}>
         {CHAPTERS.map((c, i) => {
           const state = chapterState(p, c)
           return (

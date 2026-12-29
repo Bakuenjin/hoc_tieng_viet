@@ -443,7 +443,7 @@ export const SYLLABUS: PlannedRound[] = [
   },
   {
     id: 'c11r2',
-    title: 'Left, right, straight on',
+    title: 'Left, right, straight',
     words: [
       { vi: 'hỏi', en: 'to ask' },
       { vi: 'tìm', en: 'to look for, to find' },
@@ -515,7 +515,7 @@ export const SYLLABUS: PlannedRound[] = [
   },
   {
     id: 'c12r3',
-    title: 'Come in, take off your shoes',
+    title: 'Shoes off, please',
     words: [
       { vi: 'đừng', en: "don't" },
       { vi: 'quên', en: 'to forget' },
@@ -585,7 +585,7 @@ export const SYLLABUS: PlannedRound[] = [
   // ---- Describing people · Con giống bố quá!
   {
     id: 'c14r1',
-    title: 'Taller, shorter, heavier',
+    title: 'Taller and shorter',
     words: [
       { vi: 'hơn', en: 'more, more than' },
       { vi: 'cao', en: 'tall, high' },
@@ -705,7 +705,7 @@ export const SYLLABUS: PlannedRound[] = [
   },
   {
     id: 'c16r2',
-    title: 'Have you ever been to Huế?',
+    title: 'Ever been to Huế?',
     words: [
       { vi: 'từng', en: 'ever, once before' },
       { vi: 'thăm', en: 'to visit' },

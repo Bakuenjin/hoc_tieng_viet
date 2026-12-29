@@ -1031,7 +1031,7 @@ export const chapter11: Chapter = {
     },
     {
       id: 'c11r2',
-      title: 'Left, right, straight on',
+      title: 'Left, right, straight',
       words: plannedWords('c11r2'),
       note: {
         title: 'A street called Huế',

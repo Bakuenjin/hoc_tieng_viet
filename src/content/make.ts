@@ -80,17 +80,24 @@ export function inWords(n: number): string {
 }
 
 export function item({ gaps = [], wrongs = [], alt = [], casual, ...rest }: Draft): Item {
-  const [firstGap, ...moreGaps] = gaps.map((g) => gap(rest.vi, g))
-  const [firstMistake, ...moreMistakes] = wrongs.map(mistake)
   let others: string[] | undefined
   const written = (): string[] => {
     const said = alt.flatMap(expand)
     const all = casual ? [...said, ...[rest.vi, ...said].map(otherA)] : said
     return [...new Set(all)].filter((a) => normalize(a) !== normalize(rest.vi))
   }
-  const made: Item = { ...rest, gap: firstGap, gaps: moreGaps, wrong: firstMistake, wrongs: moreMistakes }
+  const made: Item = { ...rest }
+  // Finding the places takes a moment for so many sentences, so it also waits until somebody asks.
+  let [holes, slips]: [Gap[] | undefined, Mistake[] | undefined] = [undefined, undefined]
+  const allGaps = () => (holes ??= gaps.map((g) => gap(rest.vi, g)))
+  const allWrongs = () => (slips ??= wrongs.map(mistake))
+  const lazy = (name: keyof Item, get: () => unknown) => Object.defineProperty(made, name, { enumerable: true, configurable: true, get })
+  lazy('gap', () => allGaps()[0])
+  lazy('gaps', () => allGaps().slice(1))
+  lazy('wrong', () => allWrongs()[0])
+  lazy('wrongs', () => allWrongs().slice(1))
   // There can be hundreds of other wordings. They are only written out for the sentence that is asked, so the app starts at once.
-  if (alt.length || casual) Object.defineProperty(made, 'alt', { enumerable: true, configurable: true, get: () => (others ??= written()) })
+  if (alt.length || casual) lazy('alt', () => (others ??= written()))
   return made
 }
 

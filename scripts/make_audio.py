@@ -10,7 +10,7 @@ a calm pace and, for single words, a pitch curve that fits the written tone.
   <vieneu venv>/bin/python scripts/make_audio.py --redo
 
 Existing files are kept, so only new texts are recorded. Delete a file to redo it.
---redo records again whatever takes much longer than its words need: the voice said a part twice.
+--redo records again whatever takes much longer or shorter than its words need: a part was said twice, or is missing.
 """
 import argparse, hashlib, json, os, pathlib, sys, unicodedata
 
@@ -92,6 +92,9 @@ def cut_repeat(x, text):
     a, c = (sum(q - p for p, q in part) for part in (first, second))
     if not 0.6 < a / c < 1.67:
         return x
+    # Two halves can also be one sentence: "Phở Hà Nội khác phở Sài Gòn." Then half of it is too short for all its words.
+    if a * 0.02 < 0.15 * len(text.split()):
+        return x
     return x[: (first[-1][1] + second[0][0]) // 2 * FRAME]
 
 
@@ -155,10 +158,17 @@ def record(shard, count, takes_word, takes_sentence):
     print(f"shard {shard}: {len(log)} recorded")
 
 
-def redo(takes=12):
-    from check_audio import LIMIT, active, check
+def without_last(x, text):
+    """The second half of a sentence is sometimes said again at the end: keeps as many parts as the text has."""
+    b = bursts(energy(x))
+    parts = sum(text.count(c) for c in ".!?,")
+    return x[: (b[parts - 1][1] + b[parts][0]) // 2 * FRAME] if 1 <= parts < len(b) else x
 
-    want = {k: s - r for r, s, k in check() if r >= LIMIT}
+
+def redo(takes=12):
+    from check_audio import LIMIT, SHORT, active, check
+
+    want = {k: s - r for r, s, k in check() if r >= LIMIT or r <= -SHORT}
     if not want:
         return print("every sentence is as long as its words need")
     texts = {a["key"]: a["text"] for a in json.loads((WORK / "list.json").read_text("utf-8"))}
@@ -166,7 +176,8 @@ def redo(takes=12):
 
     tts = Vieneu(backend="onnx")
     for k, need in want.items():
-        tries = [finish(np.asarray(tts.infer(texts[k], voice=VOICES[k[0]]), dtype=np.float32)) for _ in range(takes)]
+        said = [np.asarray(tts.infer(texts[k], voice=VOICES[k[0]]), dtype=np.float32) for _ in range(takes)]
+        tries = [finish(x) for y in said for x in (y, without_last(y, texts[k]))]
         best = min(tries, key=lambda x: abs(active(x, SR) - need))
         sf.write(OUT / filename(k), best, SR, format="MP3", bitrate_mode="VARIABLE", compression_level=0.6)
         print(f"{k}: {active(best, SR):.2f} s, needs {need:.2f} s", flush=True)

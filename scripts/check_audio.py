@@ -12,7 +12,8 @@ import soundfile as sf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "audio"
-LIMIT = 0.17  # seconds
+LIMIT = 0.17  # seconds too long: something was said twice
+SHORT = 0.27  # seconds too short: a part is missing
 
 
 def active(x, sr):
@@ -56,5 +57,6 @@ def check():
 
 if __name__ == "__main__":
     rows = check()
-    for r, s, k in rows[:12]:
-        print(f"{r:+.2f} s  {s:.2f} s  {k}{'   <- says something twice?' if r >= LIMIT else ''}")
+    for r, s, k in rows[:12] + rows[-12:]:
+        print(f"{r:+.2f} s  {s:.2f} s  {k}{'   <- says something twice?' if r >= LIMIT else '   <- a part is missing?' if r <= -SHORT else ''}")
+    print(sum(r >= LIMIT for r, _, _ in rows), "too long,", sum(r <= -SHORT for r, _, _ in rows), "too short, of", len(rows))

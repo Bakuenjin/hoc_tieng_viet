@@ -24,6 +24,8 @@ function press(word: string, key: string): string {
     if (bare === 'đ') return 'dd'
   }
   if (key === 'w' && ONLY_START.test(bare)) return `${bare}ư`
+  // The one word of the course that is written as one but has two syllables.
+  if (bare === 'alo' && key === 'o') return 'alô'
   if (!SYLLABLE.test(bare)) return word + key
 
   if (HAT[key]) {
@@ -34,6 +36,8 @@ function press(word: string, key: string): string {
     // "thuở" ends here, "nước" goes on: see below.
     if (/uo$/.test(bare)) return keep(bare.replace(/uo$/, 'uơ'))
     if (/uo/.test(bare)) return keep(bare.replace('uo', 'ươ'))
+    // "hưu", "cứu"
+    if (/uu$/.test(bare)) return keep(bare.replace(/uu$/, 'ưu'))
     if (/ua$/.test(bare) && bare[0] !== 'q') return keep(bare.replace(/ua$/, 'ưa'))
     const i = last(bare, (c) => !!HOOK[c])
     if (i >= 0) return keep(swap(bare, i, HOOK[bare[i]]))
@@ -45,8 +49,11 @@ function press(word: string, key: string): string {
 
   // The syllable grows, so a letter or the tone may have to change place: "hòa" and "n" make "hoàn".
   const longer = (/uơ$/.test(bare) && bare[0] !== 'q' ? bare.replace(/uơ$/, 'ươ') : bare) + key
-  return SYLLABLE.test(longer) ? keep(longer) : word + key
+  if (SYLLABLE.test(longer)) return keep(longer)
+  // It is no Vietnamese word after all, so the tone was a letter: "bẻ" and "l" are the beginning of "Berlin".
+  return tone === 'ngang' ? word + key : bare + LETTER_OF[tone] + key
 }
+const LETTER_OF: Record<Tone, string> = { ngang: '', sac: 's', huyen: 'f', hoi: 'r', nga: 'x', nang: 'j' }
 const withoutHook = (c: string) => Object.keys(HOOK).find((k) => HOOK[k] === c)!
 
 const LETTER = /\p{L}/u

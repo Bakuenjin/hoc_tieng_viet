@@ -1005,7 +1005,7 @@ export const chapter14: Chapter = {
   rounds: [
     {
       id: 'c14r1',
-      title: 'Taller, shorter, heavier',
+      title: 'Taller and shorter',
       words: plannedWords('c14r1'),
       note: {
         title: 'When people talk about your weight',

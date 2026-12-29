@@ -1,22 +1,20 @@
-import files from '../content/audio.json'
 import type { Voice } from '../content/types'
-import { audioKey } from './audio-key'
 import { heardIn, type Span } from './heard'
+import { loadRecordings, recordingOf } from './recordings'
 import { busy } from './sounds'
 import { current } from './store'
 import { normalize } from './vi'
 
-const manifest = files as Record<string, string>
 const cache = new Map<string, Promise<string>>()
 let player: HTMLAudioElement | null = null
 let finish: (() => void) | null = null
 let turn = 0
 
-export const hasAudio = (text: string, voice: Voice) => audioKey(text, voice) in manifest
+loadRecordings()
 
 // Blobs instead of plain URLs: Safari asks for byte ranges, which cached files cannot answer.
-function load(text: string, voice: Voice): Promise<string> | null {
-  const file = manifest[audioKey(text, voice)]
+async function load(text: string, voice: Voice): Promise<string | null> {
+  const file = await recordingOf(text, voice)
   if (!file) return null
   let url = cache.get(file)
   if (!url) {
@@ -29,7 +27,7 @@ function load(text: string, voice: Voice): Promise<string> | null {
   return url
 }
 
-export const preload = (text: string, voice: Voice) => void load(text, voice)?.catch(() => {})
+export const preload = (text: string, voice: Voice) => void load(text, voice).catch(() => {})
 
 export function stop() {
   turn++
