@@ -266,7 +266,37 @@ screen("H-Settings", "Settings", "settings", lambda: t(1, 2, 13, "Settings", "ti
     + t(5, 2, 13, "Speech", "head", tag="h2") + rule(6, 2, 13) + check(7, 2, 4, "Slow", False, "Speech: ") + check(7, 6, 4, "Calm", True, "Speech: ") + check(7, 10, 4, "Natural", False, "Speech: ")
     + t(10, 2, 13, "Sounds", "head", tag="h2") + rule(11, 2, 13) + check(12, 2, 8, "Pen and paper", True)
     + t(15, 2, 13, "Paper", "head", tag="h2") + rule(16, 2, 13) + check(17, 2, 4, "Auto", True, "Paper: ") + check(17, 6, 4, "White", False, "Paper: ") + check(17, 10, 4, "Dark", False, "Paper: ")
-    + t(20, 2, 13, "Your progress", "head", tag="h2") + rule(21, 2, 13) + t(21, 2, 13, "Stored on this device only.", "small", color="pencil") + button(23, 2, 6, "Save a file", "", "", "second") + button(23, 9, 6, "Load a file", "", "", "second"))
+    + t(20, 2, 13, "Your progress", "head", tag="h2") + rule(21, 2, 13) + t(21, 2, 13, "Stored on this device only.", "small", color="pencil")
+    + at(23, 2, 2, 13, "", "z-index:1", "a", 'href="H-Sync.dc.html" aria-label="Sync: Off" data-ink="box" ') + t(23, 2, 11, "Sync", "head") + t(24, 2, 11, "Off", "small", color="pencil") + icon(23, 14, "next")
+    + button(26, 2, 6, "Save a file", "", "", "second") + button(26, 9, 6, "Load a file", "", "", "second"))
+
+def code(r, digits, writing=False, col=2):
+    """The sync code: four groups of five, one digit per box. A group that is not full yet is dashed, the next box is blue."""
+    out = ""
+    for g in range(4):
+        y, x, part = r + 2*(g // 2), col + 6*(g % 2), digits[5*g:5*g + 5]
+        if writing and 5*g <= len(digits) < 5*g + 5:
+            out += at(y, x + len(part), 1, 1, "", f'margin:4px {3 if len(part) == 4 else 1}px 3px {2 if part else 4}px;border-radius:1px;background:{c("blue")}', "span", 'aria-hidden="true" ')
+        out += drawn(y, x, 1, 5, "", "ink", len(part) < 5) + "".join(t(y, x + i, 1, d, "head", extra="text-align:center;") for i, d in enumerate(part))
+    return out
+CODE = "38204719566031824597"
+def syncpage(back, title): return tap(1, 2, "back", "Back", "H-Settings") + t(1, 4, 9, back, "small", color="pencil") + t(2, 2, 13, title, "title", tag="h1")
+screen("H-Sync", "Sync: off", "settings", lambda: syncpage("Settings", "Sync") + t(5, 2, 13, "The same progress on your phone and your computer. No account, just a code.", rows=2)
+    + button(8, 2, 6, "Make a code", "H-SyncOn") + button(8, 9, 6, "I have a code", "H-SyncEnter", "", "second")
+    + t(11, 2, 13, "Your progress is then also kept on the server of this app, without your name. After a year without use it is deleted there.", "small", color="pencil", rows=3))
+def enter(r, digits):
+    return (t(r, 2, 13, "You find it on your other device: Settings, then Sync.", rows=2) + code(r + 3, digits, True)
+        + t(r + 7, 2, 13, "Nothing gets lost. What you learned on either device counts on both.", "small", color="pencil", rows=2) + button(r + 10, 2, 13, "Connect", "H-SyncOn" if len(digits) == 20 else "", "", "main" if len(digits) == 20 else "off"))
+screen("H-SyncEnter", "Sync: enter the code", "settings", lambda: syncpage("Sync", "Enter the code") + enter(5, CODE[:8]))
+screen("H-SyncWrong", "Sync: unknown code", "settings", lambda: syncpage("Sync", "Enter the code") + glued(52, 116, 306, "Nothing is kept under this code. Compare it digit by digit.", .4, "card", "", True) + enter(9, CODE[:18] + "79"))
+def syncon():
+    return (syncpage("Settings", "Sync") + icon(5, 0, "right") + t(5, 2, 13, "Up to date, today at 14:32")
+        + t(8, 2, 13, "Your code", "head", tag="h2") + rule(9, 2, 13) + code(10, CODE) + t(14, 2, 13, "Enter it on your other device: Settings, Sync, “I have a code”.", rows=2) + button(17, 2, 6, "Copy it", "", "", "second")
+        + t(20, 2, 13, "Anyone with this code can see and change your progress.", "small", color="pencil", rows=2)
+        + t(24, 2, 13, "End it", "head", tag="h2") + rule(25, 2, 13) + icon(26, 2, "stop") + t(26, 4, 11, link("Stop on this device", "H-Sync")) + icon(28, 2, "close") + t(28, 4, 11, link("Delete from the server", "H-SyncDelete")))
+screen("H-SyncOn", "Sync: on", "settings", syncon)
+screen("H-SyncDelete", "Sync: a question before deleting", "settings", lambda: syncon() + at(0, 0, 32, 17, "", f'background:{c("cover")};opacity:.55;z-index:2', "div", 'aria-hidden="true" ')
+    + dialog(36, 250, "Delete from the server?", "Sync ends on all your devices. Each one keeps the progress it has.", "Keep it", "Delete"))
 def confirm():
     return (start() + at(0, 0, 32, 17, "", f'background:{c("cover")};opacity:.55;z-index:2', "div", 'aria-hidden="true" ')
         + dialog(36, 250, "Start over?", "This deletes all progress on this device. It cannot be undone.", "Keep it", "Delete"))
