@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { settle } from '../../lib/keyboard'
 import { boxesFor } from '../../lib/place'
 import { sound } from '../../lib/sounds'
 import { useCols } from '../fit'
@@ -26,6 +27,8 @@ export function Frame({ close, done, total, children, foot }: { close: string; d
     if (before.run === run && filled > before.filled) sound.colour()
     Object.assign(before, { run, filled })
   }, [run, filled, total])
+  // Once the answer is checked, the field is gone and the page is whole again.
+  useLayoutEffect(settle)
   // Whatever is tapped in an exercise, the cursor stays in the writing field.
   useEffect(() => {
     const page = head.current?.closest('.sheet')

@@ -206,6 +206,8 @@ Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist g
 - Titel im Pfad dürfen umbrechen, dann wird der Schritt ein Kästchen höher.
 - Titel brechen um und brauchen dann 4 Reihen. Sätze brechen nur zwischen Wörtern um.
 - Zwei Knöpfe nebeneinander brauchen 12 Kästchen, sonst stehen sie untereinander.
+- **Mit Tastatur am Handy:** Sie verdeckt die untere Hälfte der Seite. Eine Übung nutzt dann nur den Teil darüber, der Knopf steht direkt über der Tastatur, die Laschen sind weg. Unter dem Knopf bleibt ein halbes bis anderthalb Kästchen frei, darüber stimmt das Raster.
+- Reicht der Platz nicht für zwei Zeilen Antwort, fällt der Reihe nach etwas weg: der kleine Hinweis, dann steht die Aufgabe in der Größe eines Abschnitts (18 px, 1 hoch, nicht unterstrichen), zuletzt das freie Kästchen zwischen Links und Knopf. Entschieden wird das einmal, beim Schreiben ändert sich keine Größe mehr. Reicht auch das nicht, rollt die Seite, und die Zeile, in der man schreibt, bleibt zu sehen.
 - Alles zu Bewegung und Klang steht in Abschnitt 16.
 
 ## 14. Neue Elemente (Blatt 12)
@@ -257,6 +259,7 @@ Fragen, die jedes Element besteht:
 | Eine Seite statt zwei auf breiten Bildschirmen, breiterer Rand | gebaut | 29.12.2026 |
 | Bedruckter Umschlag (Blatt 13), am Handy in der Leiste | gebaut | 30.12.2026 |
 | Settings als vierte Lasche am Handy, Papier unter den Laschen, Pfeil zurück mit Text (Blatt 5) | gebaut | 30.12.2026 |
+| Übungen mit offener Tastatur | gebaut | 30.12.2026 |
 | Sync: Code in Kästchen (Blatt 4), Tafeln „Sync“ bis „SyncDelete“ | gebaut | 30.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |

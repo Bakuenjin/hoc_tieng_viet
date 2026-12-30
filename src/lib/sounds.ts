@@ -1,8 +1,8 @@
 // What pen and paper sound like while the app is used. The voice waits until they are done.
 import { pens } from './pens'
+import { speaker } from './speaker'
 import { current } from './store'
 
-let ctx: AudioContext | null = null
 let made: ReturnType<typeof pens> | null = null
 let until = 0
 
@@ -15,13 +15,9 @@ export const moves = () => !matchMedia('(prefers-reduced-motion: reduce)').match
 /** Keeps the voice waiting, and hands over the pens unless they were switched off. */
 function pen(ms: number): ReturnType<typeof pens> | null {
   if (moves()) until = Math.max(until, performance.now() + ms)
-  if (!current().settings.sounds || typeof AudioContext === 'undefined') return null
-  if (!ctx) {
-    ctx = new AudioContext()
-    made = pens(ctx, ctx.destination)
-  }
-  // Phones put it to sleep whenever the app was in the background.
-  if (ctx.state !== 'running') void ctx.resume()
+  const out = current().settings.sounds ? speaker() : null
+  if (!out) return null
+  made ??= pens(out, out.destination)
   return made
 }
 
