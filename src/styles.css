@@ -1,7 +1,11 @@
 /* The exercise book. Every written thing sits in boxes of 1.5rem. Rules: design/DESIGN.md */
 :root {
   --k: 1.5rem;
-  --nav: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  /* The bar at the bottom of a phone. The home line of an iPhone needs less room than the phone reports. */
+  --safe: env(safe-area-inset-bottom, 0px);
+  --home: max(0px, var(--safe) - 0.625rem);
+  --rest: 0px;
+  --nav: calc(4.25rem + var(--home) + var(--rest));
   --print: Lexend, Verdana, sans-serif;
   --hand: 'Playwrite VN', Lexend, cursive;
 }
@@ -45,9 +49,9 @@ input { font: inherit; color: inherit; }
 .icon { display: block; flex: none; width: var(--k); height: var(--k); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- Cover and pages */
-/* On a phone, the bar takes what is left over, so the page above it ends with a whole box. */
+/* On a phone, the tabs take what is left over, so the page above them ends with a whole box. */
 @supports (height: mod(5px, 3px)) {
-  :root { --nav: calc(4.75rem + env(safe-area-inset-bottom, 0px) + mod(100svh - 4.75rem - env(safe-area-inset-bottom, 0px), var(--k))); }
+  :root { --rest: mod(100svh - 4.25rem - var(--home), var(--k)); }
 }
 .app { min-height: 100dvh; }
 /* Whatever flies may leave the page for a moment. A phone must not zoom out because of that. */
@@ -86,10 +90,12 @@ input { font: inherit; color: inherit; }
 }
 
 .tabs { position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: center; gap: 4px; height: var(--nav); padding: 0 6px; background: var(--cover); }
-.tabs a { flex: 1 1 0; max-width: 4.375rem; height: 3.625rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 0 0 10px 10px; background: var(--m, var(--grey)); color: var(--on-marker); font-size: 0.75rem; line-height: 1rem; }
-.tabs a[aria-current] { height: 4.25rem; background: var(--paper); color: var(--text); font-weight: 600; }
+.tabs a { flex: 1 1 0; max-width: 4.375rem; height: calc(3.125rem + var(--rest)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 0 0 10px 10px; background: var(--m, var(--grey)); color: var(--on-marker); font-size: 0.75rem; line-height: 1rem; }
+.tabs a[aria-current] { height: calc(3.75rem + var(--rest)); background: var(--paper); color: var(--text); font-weight: 600; }
 .tabs .icon { stroke: var(--ink-on-marker); }
 .tabs a[aria-current] .icon { stroke: var(--ink); }
+/* The print of the cover, half as large, so that whole motifs fit beside and under the tabs. The lowest row stands on the edge. */
+.tabs::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--cover-print); -webkit-mask: url('./cover.svg') calc(50% + 0.5rem) calc(100% + 0.4rem) / 15rem 13.5rem; mask: url('./cover.svg') calc(50% + 0.5rem) calc(100% + 0.4rem) / 15rem 13.5rem; }
 .tabs .cover-label { display: none; }
 .tabs .more { display: contents; }
 
@@ -368,6 +374,7 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 @media (min-width: 800px) {
   .app { display: grid; grid-template-columns: 12rem minmax(0, calc(27 * var(--k))); justify-content: center; }
   .tabs { background: none; position: sticky; inset: 0 auto auto 0; height: 100dvh; flex-direction: column; justify-content: flex-start; align-items: flex-end; gap: 6px; padding: 1.5rem 0 calc(2 * var(--k)); padding-bottom: calc(100dvh - round(down, calc(100dvh - 2 * var(--k)), var(--k))); }
+  .tabs::before { display: none; }
   .app { position: relative; isolation: isolate; }
   /* The cover is printed, tone on tone. The drawing comes from design/kit/coverprint.py. */
   .app::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--cover-print); -webkit-mask: url('./cover.svg') 0 0 / 30rem 27rem; mask: url('./cover.svg') 0 0 / 30rem 27rem; }
@@ -389,7 +396,7 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
   .labelplace { display: none; }
 }
 
-@media (prefers-contrast: more) { .app::before { display: none; } }
+@media (prefers-contrast: more) { .app::before, .tabs::before { display: none; } }
 
 /* ---- Movement: pens and markers draw from left to right */
 @media (prefers-reduced-motion: no-preference) {

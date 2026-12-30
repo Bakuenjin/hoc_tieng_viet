@@ -186,11 +186,14 @@ LABEL = lambda x, y, w=212, turn=-1.5: f'<div style="position:absolute;left:{x}p
 NAV = [("today", "Learn", "H-Start", "yellow"), ("repeat", "Practise", "H-Practise", "blue"), ("search", "Look up", "H-LookUp", "green")]
 # On a phone the settings are the fourth tab. Grey, because they belong to no area.
 PHONE = NAV + [("settings", "Settings", "H-Settings", "grey")]
+# The print of the cover, half as large. As a file, because it is on every phone board.
+BARPRINT = lambda: f'<div aria-hidden="true" style="position:absolute;inset:0;background:{c("coverprint")};-webkit-mask:{BARMASK};mask:{BARMASK}"></div>'
+BARMASK = "url(../../../src/cover.svg) calc(50% + 8px) calc(100% + 6.4px)/240px 216px"
 def bottomnav(active):
     out = ""
     for ic, name, href, col in PHONE:
         on = ic == active
-        out += f'<a href="{href}.dc.html"{" aria-current=page".replace("page", chr(34)+"page"+chr(34)) if on else ""} style="width:70px;height:{68 if on else 58}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:0 0 10px 10px;background:{c("paper") if on else c(col)};color:{c("tab" if on else "flag")};{LEX};font-size:12px;line-height:16px;font-weight:{600 if on else 400};text-decoration:none">{svg(ic, 24, "tab" if on else "flag")}{name}</a>'
-    return f'<nav aria-label="Main" style="position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;justify-content:center;gap:4px;background:{c("cover")}">{out}</nav>'
+        out += f'<a href="{href}.dc.html"{" aria-current=page".replace("page", chr(34)+"page"+chr(34)) if on else ""} style="position:relative;width:70px;height:{68 if on else 58}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:0 0 10px 10px;background:{c("paper") if on else c(col)};color:{c("tab" if on else "flag")};{LEX};font-size:12px;line-height:16px;font-weight:{600 if on else 400};text-decoration:none">{svg(ic, 24, "tab" if on else "flag")}{name}</a>'
+    return f'<nav aria-label="Main" style="position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;justify-content:center;gap:4px;background:{c("cover")}">{BARPRINT()}{out}</nav>'
 def phone(active, inner):
     return f'<div style="position:relative;width:390px;height:844px;overflow:hidden;background:{c("cover")}">{page(16, 32, inner, "width:390px;height:768px;overflow:hidden")}{bottomnav(active)}</div>'

@@ -30,7 +30,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 - Ton in Ton, nur ein Hauch heller als der Umschlag. Nie bunt, denn das Papier davor bleibt die Hauptsache.
 - Gezeichnet mit dem 2-px-Strich der Icons. Die Kachel ist 20 mal 18 Kästchen groß und wiederholt sich ohne Naht. Sie bleibt beim Scrollen stehen.
-- Nur ab 800 px Breite. Am Handy ist vom Umschlag fast nichts zu sehen.
+- Am Handy ist die Leiste unten bedruckt, halb so groß, damit ganze Motive neben und unter die Laschen passen. Die unterste Reihe steht auf dem Rand.
 - Wer im Gerät mehr Kontrast einstellt, bekommt den Umschlag ohne Druck.
 - Ein neues Motiv muss man in Vietnam sofort erkennen. Gezeichnet wird in `design/kit/coverprint.py`.
 
@@ -39,7 +39,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Ein Kästchen ist 24 px groß, also `1.5rem`. Größere Systemschrift vergrößert das Raster mit.
 - Position, Breite, Höhe und Abstand sind ganze Kästchen. Es gibt keine Zwischenwerte. Passt etwas nicht, bekommt es ein Kästchen mehr. Einzige Ausnahme sind die Wörter innerhalb einer geschriebenen Zeile.
 - Das Raster beginnt links oben auf der Seite und scrollt mit dem Inhalt.
-- Jede Seite ist ganze Kästchen hoch, unten wird nie eins angeschnitten. Was vom Fenster übrig bleibt, gehört dem Umschlag, am Handy der Leiste mit den Laschen.
+- Jede Seite ist ganze Kästchen hoch, unten wird nie eins angeschnitten. Was vom Fenster übrig bleibt, gehört dem Umschlag. Am Handy wachsen die Laschen um diesen Rest, 50 bis 73 px, die offene ist immer 10 px länger. Unter ihr bleiben 8 px, auf einem iPhone dazu der Platz für den Home-Strich.
 - Links sind 3 Kästchen Rand: eins bleibt frei, in Spalte 2 stehen Haken, Kreuze und Lautsprecher, dann kommt die rote Linie und noch ein freies Kästchen. Inhalt beginnt in Spalte 4. Rechts ist am Handy 1 Kästchen Rand, ab 800 px sind es auch 3. Was übrig bleibt, bleibt weiß.
 - Der Inhalt braucht mindestens 12 Kästchen. Auf Handys unter 384 px Breite sind es deshalb links nur 2 Kästchen Rand, und die Zeichen stehen ganz außen.
 - Die Handytafeln im Baukasten zeigen noch den schmalen Rand mit 13 Kästchen Inhalt.
@@ -253,7 +253,7 @@ Fragen, die jedes Element besteht:
 | Wortzettel ziehen und umsortieren | gebaut | 29.12.2026 |
 | Verstehen, Antworten, Zahlen, Gespräch, Tafeln „Mean“ bis „Talked“ | gebaut | 29.12.2026 |
 | Eine Seite statt zwei auf breiten Bildschirmen, breiterer Rand | gebaut | 29.12.2026 |
-| Bedruckter Umschlag (Blatt 13) | gebaut | 29.12.2026 |
+| Bedruckter Umschlag (Blatt 13), am Handy in der Leiste | gebaut | 30.12.2026 |
 | Settings als vierte Lasche am Handy, Papier unter den Laschen, Pfeil zurück mit Text (Blatt 5) | gebaut | 30.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
