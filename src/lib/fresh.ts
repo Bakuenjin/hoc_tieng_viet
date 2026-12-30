@@ -9,8 +9,8 @@ export interface Moment {
   saves: boolean
 }
 
-/** An exercise is never cut off. In the settings, a file may just be chosen. */
-export const occupied = (hash: string) => /^#\/(run|settings)(\/|$)/.test(hash)
+/** An exercise is never cut off. In the settings, a file may just be chosen, or a code copied. */
+export const occupied = (hash: string) => /^#\/(run|settings|sync)(\/|$)/.test(hash)
 
 export const goodMoment = ({ hash, engaged, saves }: Moment) => saves && !engaged && !occupied(hash)
 

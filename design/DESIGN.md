@@ -108,6 +108,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Auswahl und Schalter sind Kästchen zum Abhaken.
 - Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis darunter hält ein Kästchen Abstand.
 - Der Cursor bleibt im Schreibfeld, egal welchen Knopf der Aufgabe man drückt.
+- **Code:** eine Ziffer pro Kästchen, in vier umrandeten Fünfergruppen, zwei nebeneinander. Steht gedruckt, als Abschnitt. Beim Eingeben ist eine Gruppe gestrichelt, bis sie voll ist, und das nächste Kästchen ist blau. Nur Ziffern, weil eine vietnamesische Tastatur Buchstaben wie „dd“ beim Tippen verändert.
 - Lange Sätze gehen in der nächsten Zeile weiter. Jede Zeile ist 2 hoch, dazwischen bleibt ein Kästchen frei. „g“ hängt 18 px nach unten, „Ổ“ ragt 39 px nach oben, so berühren sie sich nie.
 
 ## 7. Icons (Blatt 5)
@@ -127,6 +128,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Settings** ist am Computer eine eigene Lasche ganz unten und gehört zu keinem Bereich. Offen ist sie aus Papier wie die anderen.
 - **Learn** öffnet immer das Kapitel, in dem man gerade ist. Der Pfeil darüber führt zu **All chapters**. Von Kapitel zu Kapitel geht es nur über diese Übersicht, nicht über Links am Anfang oder Ende eines Kapitels.
 - Am Handy geht das Papier unter den Laschen weiter. Über das Ende hinaus lässt sich die Seite nicht ziehen, sonst löst sie sich von ihnen.
+- **Sync** ist eine Unterseite der Settings. Dort steht nur eine Zeile mit dem Zustand. Rückfragen, die alle Geräte betreffen, sagen „on all your devices“.
 - Unterseiten haben oben links den Pfeil zurück und daneben klein, wohin er führt. Beides zusammen ist eine Fläche zum Antippen, zwei Kästchen hoch. Übungen haben ein Kreuz statt des Pfeils.
 
 ## 9. Zeilen und Listen (Blatt 7)
@@ -255,6 +257,7 @@ Fragen, die jedes Element besteht:
 | Eine Seite statt zwei auf breiten Bildschirmen, breiterer Rand | gebaut | 29.12.2026 |
 | Bedruckter Umschlag (Blatt 13), am Handy in der Leiste | gebaut | 30.12.2026 |
 | Settings als vierte Lasche am Handy, Papier unter den Laschen, Pfeil zurück mit Text (Blatt 5) | gebaut | 30.12.2026 |
+| Sync: Code in Kästchen (Blatt 4), Tafeln „Sync“ bis „SyncDelete“ | gebaut | 30.12.2026 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

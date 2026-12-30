@@ -2,7 +2,12 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// The sync server of `npm run server`, at the same address as the app, like in the container.
+const proxy = { '/api': 'http://127.0.0.1:8787' }
+
 export default defineConfig({
+  server: { proxy },
+  preview: { proxy },
   plugins: [
     react(),
     VitePWA({
@@ -13,7 +18,7 @@ export default defineConfig({
       workbox: {
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'],
-        navigateFallbackDenylist: [/licenses\.txt$/],
+        navigateFallbackDenylist: [/licenses\.txt$/, /^\/api\//],
         maximumFileSizeToCacheInBytes: 6_000_000,
         runtimeCaching: [{ urlPattern: /\/audio\/[0-9a-f]+\.mp3/, handler: 'CacheFirst', options: { cacheName: 'recordings', rangeRequests: true, cacheableResponse: { statuses: [200] } } }],
       },

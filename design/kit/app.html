@@ -15,7 +15,7 @@ const { drillsOf } = await import('/src/lib/session.ts')
 const wanted = new URLSearchParams(location.search).get('c')?.split(',').map((n) => `c${n}`)
 const chapters = CHAPTERS.filter((c) => (wanted ?? ['c1']).includes(c.id))
 const general = [
-  '/', '/chapters', '/chapter/c1', '/chapter/c2', '/practise', '/look', '/look/words', '/look/grammar', '/look/texts', '/tones', '/tones/pairs', '/fixes', '/settings', '/family', '/proof',
+  '/', '/chapters', '/chapter/c1', '/chapter/c2', '/practise', '/look', '/look/words', '/look/grammar', '/look/texts', '/tones', '/tones/pairs', '/fixes', '/settings', '/sync', '/sync/enter', '/family', '/proof',
   '/word/con', '/word/kh%E1%BB%8Fe', '/run/tones/mix', '/run/refresh', '/run/mixed', '/run/fix/all',
 ]
 const routes = [

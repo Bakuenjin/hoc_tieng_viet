@@ -47,7 +47,7 @@ window.appcheck = async (route, width, height = 844) => {
       if (block.firstChild === t && s.textAlign !== 'center' && !e.closest('.between > :last-child:not(:first-child), .pair .link, .check') && near(left) > 1) bad.push(`${name}: left off by ${near(left).toFixed(1)} px`)
       if (Math.max(...rects.map((r) => r.right)) > o.right - 10) bad.push(`${name}: runs off the page`)
     }
-    for (const b of page.querySelectorAll('.button, .handbox, .iconbutton button, .tonebox, .choice')) {
+    for (const b of page.querySelectorAll('.button, .handbox, .iconbutton button, .tonebox, .choice, .five')) {
       const r = b.getBoundingClientRect()
       // The fixed button at the bottom follows the screen, not the page.
       if (!r.width || b.closest('.run .foot')) continue

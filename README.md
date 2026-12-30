@@ -1,6 +1,6 @@
 # Học tiếng Việt
 
-A free course for northern Vietnamese, taught in English. It runs in the browser on phone and desktop, needs no account and works offline. Progress stays on the device.
+A free course for northern Vietnamese, taught in English. It runs in the browser on phone and desktop, needs no account and works offline. Progress stays on the device, and can be kept in step with other devices if you want.
 
 ## Run it
 
@@ -11,11 +11,31 @@ npm run dev
 
 `npm test` checks the content and the learning rules, `npm run build` creates the site in `dist/`.
 
-The site is only files, any web server with HTTPS will do (without it, browsers allow neither offline use nor the microphone). The `Dockerfile` builds it and serves it with nginx on port 80, compressed and with the right caching:
+The site itself is only files, any web server with HTTPS will do (without it, browsers allow neither offline use nor the microphone). Only the sync needs a small server. The `Dockerfile` builds both into one container: nginx on port 80, compressed and with the right caching, and the sync server behind it at `/api/`.
 
 ```bash
-docker build -t hoc-tieng-viet . && docker run --rm -p 8080:80 hoc-tieng-viet
+docker build -t hoc-tieng-viet . && docker run -d -p 8080:80 -v hoc-tieng-viet:/data hoc-tieng-viet
 ```
+
+**`/data` needs a volume.** The database `progress.sqlite` lies there, and without a volume it is gone with every new version. The devices keep their own progress even then, but have to be connected with a new code. For a backup, copy that one file.
+
+To work on the sync, run its server next to `npm run dev`, which passes `/api/` on to it. It needs Node 24 and no packages:
+
+```bash
+npm run server
+```
+
+The tests for it are skipped on older versions of Node.
+
+## Sync
+
+Under Settings → Sync, one device makes a code of 20 random digits, the other one enters it. No account, no e-mail, no password.
+
+- **The device comes first.** It always works with its own progress and never waits for the server. Changes are sent after ten seconds, at the end of an exercise and when the app is left. News is fetched when the app is opened or used again.
+- **Nothing gets lost.** Every change carries its time. For each word the newer state counts, and what is done stays done. The order in which devices are merged makes no difference (`src/lib/merge.ts`).
+- **The server knows little:** a hash of the code, the packed progress, a counter and the day it was last used. No names, no addresses, no log of who syncs. After a year without use, or on request, it is deleted.
+- **Whoever has the code has the progress.** It cannot be guessed, but it should not be passed around either.
+- Settings like paper and speech stay on each device. "Start over" and "Load a file" count for all of them.
 
 ## How learning works
 
@@ -36,6 +56,7 @@ The path is in `src/lib/path.ts`, all values are in `RULES` in `src/lib/progress
 
 - `src/content/`: chapters, family data and the list of recordings. Change sentences here.
 - `src/lib/`: tones and spelling, answer checking, progress, practice sessions. No interface code.
+- `server/`: the sync server, `node:http` and `node:sqlite` only. The devices merge, it just keeps the result.
 - `src/ui/`: the pages. `kit.tsx` holds the building blocks of the exercise book, `run/` everything that is practised.
 - `design/`: the binding design rules, all screens as boards, and the kit that draws and measures them. Read `design/DESIGN.md` before touching the interface.
 - `tests/content.test.ts` fails if a sentence uses a word that has not been taught yet, or if a final check sentence appears earlier.

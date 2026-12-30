@@ -9,6 +9,7 @@ import './styles.css'
 import { speaking } from './lib/audio'
 import { keepFresh } from './lib/fresh'
 import { saved, saves } from './lib/store'
+import { settled, startSync } from './lib/sync'
 import { App } from './ui/App'
 
 createRoot(document.getElementById('root')!).render(
@@ -17,4 +18,6 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-keepFresh({ saves, saved, speaking })
+void startSync()
+// A new version waits for what is on its way to the server, and then for what that brought.
+keepFresh({ saves, saved: () => settled().then(saved), speaking })

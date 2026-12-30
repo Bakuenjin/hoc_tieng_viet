@@ -31,6 +31,11 @@ export interface TopicState {
 
 export type StoryPart = 'listen' | 'questions' | 'aloud' | 'swap' | 'talk'
 
+export interface ToneCount {
+  right: number
+  total: number
+}
+
 export interface Flag {
   text: string
   note: string
@@ -51,11 +56,18 @@ export interface Progress {
   /** The six tones were listened to once. */
   heard: boolean
   spots: Record<string, Spot>
-  tones: Partial<Record<Tone, { right: number; total: number }>>
+  /** Counted on each device by itself, as "hoi@k3f9", so that two devices can be added up. */
+  tones: Record<string, ToneCount>
   stories: Record<string, Partial<Record<StoryPart, true>>>
   tests: Record<string, { passed: boolean; best: number; seen: string[] }>
   tasks: Record<string, boolean>
   flags: Record<string, Flag>
+  /** When something was last changed, like "words/bố". Written by lib/merge.ts. A time without the thing means it was removed. */
+  times: Record<string, number>
+  /** When everything was started over or loaded from a file. Whatever is older no longer counts, on any device. */
+  since: number
+  /** Stays on this device, like the settings. */
+  device: string
   settings: Settings
 }
 
@@ -70,6 +82,9 @@ export const emptyProgress = (): Progress => ({
   tests: {},
   tasks: {},
   flags: {},
+  times: {},
+  since: 0,
+  device: '',
   settings: { speed: 0.85, typing: false, theme: 'auto', sounds: true },
 })
 
@@ -214,9 +229,16 @@ export function finishTest(p: Progress, c: Chapter, right: number, practised: st
 }
 
 export function hearTone(p: Progress, tone: Tone, right: boolean): Progress {
-  const t = p.tones[tone] ?? { right: 0, total: 0 }
-  return { ...p, tones: { ...p.tones, [tone]: { right: t.right + (right ? 1 : 0), total: t.total + 1 } } }
+  const key = `${tone}@${p.device}`
+  const t = p.tones[key] ?? { right: 0, total: 0 }
+  return { ...p, tones: { ...p.tones, [key]: { right: t.right + (right ? 1 : 0), total: t.total + 1 } } }
 }
+
+/** How often a tone was heard right, on all devices together. */
+export const toneCount = (p: Progress, tone: Tone): ToneCount =>
+  Object.entries(p.tones)
+    .filter(([key]) => key.split('@')[0] === tone)
+    .reduce((sum, [, t]) => ({ right: sum.right + t.right, total: sum.total + t.total }), { right: 0, total: 0 })
 
 // ---- Saved files
 

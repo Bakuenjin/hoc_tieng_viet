@@ -5,7 +5,7 @@ import { goodMoment, occupied } from '../src/lib/fresh'
 const quiet = { engaged: false, saves: true }
 
 test('a new version never cuts off an exercise', () => {
-  for (const hash of ['#/run/words/c1r1', '#/run/grammar/c1r1/mix', '#/run/test/c3', '#/run/refresh', '#/settings']) {
+  for (const hash of ['#/run/words/c1r1', '#/run/grammar/c1r1/mix', '#/run/test/c3', '#/run/refresh', '#/settings', '#/sync/enter']) {
     assert.ok(occupied(hash), hash)
     assert.ok(!goodMoment({ hash, ...quiet }), hash)
   }

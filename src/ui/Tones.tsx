@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toneExamples, WORDS } from '../content/index'
 import type { Voice } from '../content/types'
 import { play } from '../lib/audio'
+import { toneCount } from '../lib/progress'
 import { TONE_SETS } from '../lib/session'
 import { TONE_HOW, TONE_WORD } from '../lib/spots'
 import { update, useProgress } from '../lib/store'
@@ -89,7 +90,7 @@ export function TonesPage() {
 
 export function PairsPage() {
   const p = useProgress()
-  const heard = TONES.filter((t) => p.tones[t]?.total)
+  const heard = TONES.map((tone) => ({ tone, ...toneCount(p, tone) })).filter((t) => t.total)
   return (
     <>
       <Back href="#/tones">Tones</Back>
@@ -116,12 +117,12 @@ export function PairsPage() {
       {heard.length > 0 && (
         <Section title="What you hear">
           {heard.map((t) => (
-            <p key={t} className="between g1">
+            <p key={t.tone} className="between g1">
               <span className="text" lang="vi">
-                {TONE_WORD[t]}
+                {TONE_WORD[t.tone]}
               </span>
               <span className="text pencil">
-                {p.tones[t]!.right} of {p.tones[t]!.total} right
+                {t.right} of {t.total} right
               </span>
             </p>
           ))}

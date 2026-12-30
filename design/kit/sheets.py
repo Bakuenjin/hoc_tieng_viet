@@ -1,7 +1,7 @@
 """The rule sheets, in German, and the desktop view."""
 from heft import *
 import coverprint
-from screens import patch, tap, flowing, over, entry, pattern, exercise, corrected, grammar, start, step, EXS, P1, P2
+from screens import patch, tap, flowing, over, entry, pattern, exercise, corrected, grammar, start, step, code, CODE, EXS, P1, P2
 
 def side(active):
     out = ""
@@ -81,7 +81,9 @@ sheet("R4-Knoepfe", "Knöpfe und Felder", "Knöpfe sind ausgemalte oder umrandet
     + t(21, 2, 30, "Antworten", "head", tag="h2") + rule(22, 2, 29) + "".join(answer(23, x, 5, "chưa", s) + t(25, x, 5, n, "small", color="pencil") for x, s, n in [(2, "", "Offen"), (8, "on", "Gewählt"), (14, "ok", "Richtig"), (20, "no", "Falsch"), (26, "off", "Nicht gewählt")]) 
     + t(28, 2, 30, "Schreiben und ankreuzen", "head", tag="h2") + rule(29, 2, 29) + lines(30, 2, 12) + hand(30, 2, 12, "Con chưa") + t(32, 2, 13, "Schreiblinie mit feinen Hilfslinien", "small", color="pencil")
     + drawn(31, 17, 1, 1) + icon(31, 17, "right") + t(31, 19, 5, "English") + drawn(31, 24, 1, 1) + t(31, 26, 6, "Tone lines") + t(32, 17, 14, "Schalter sind Kästchen zum Abhaken", "small", color="pencil")
-    + t(21, 33, 15, "Verhalten", "head", tag="h2") + rule(22, 33, 15) + para(23, 33, 15, "Gelegte Wortzettel rasten in 120 ms auf der Linie ein. Geschrieben wird erst nach Check.", 2) + para(26, 33, 15, "Linien und Marker ziehen sich in 180 ms auf, von links nach rechts.", 2) + para(29, 33, 15, "Nichts blinkt, hüpft oder feiert. Mit reduzierter Bewegung erscheint alles sofort.", 3))
+    + t(21, 33, 15, "Verhalten", "head", tag="h2") + rule(22, 33, 15) + para(23, 33, 15, "Gelegte Wortzettel rasten in 120 ms auf der Linie ein. Geschrieben wird erst nach Check.", 2) + para(26, 33, 15, "Linien und Marker ziehen sich in 180 ms auf, von links nach rechts.", 2) + para(29, 33, 15, "Nichts blinkt, hüpft oder feiert. Mit reduzierter Bewegung erscheint alles sofort.", 3)
+    + t(35, 2, 46, "Code", "head", tag="h2") + rule(36, 2, 46) + code(37, CODE) + t(40, 2, 12, "Zeigen: eine Ziffer pro Kästchen", "small", color="pencil") + code(37, CODE[:8], True, 16) + t(40, 16, 14, "Eingeben: die nächste Ziffer kommt ins blaue", "small", color="pencil")
+    + para(37, 33, 15, "Vier Gruppen zu fünf, nur Ziffern. Eine Gruppe ist gestrichelt, bis sie voll ist. Blau steht für den Cursor und ist nur beim Schreiben da.", 5), 43)
 
 # 5 Icons
 NAMES = [("today","Heute"),("words","Wörter"),("grammar","Grammatik"),("tones","Töne"),("reading","Lesen"),("fix","Üben"),("listen","Hören"),("slow","Langsam"),("record","Aufnehmen"),("repeat","Nochmal"),("mix","Mischen"),("right","Richtig"),("wrong","Falsch"),("back","Zurück"),("next","Weiter"),("close","Schließen"),("search","Suchen"),("settings","Einstellen"),("clip","Gesperrt"),("family","Familie")]

@@ -1,6 +1,7 @@
-// Progress lives in this browser only (IndexedDB). No account, no server.
+// Progress lives in this browser (IndexedDB). It works without any server, lib/sync.ts can add one.
 import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
+import { merge, same, shared, stamp } from './merge'
 import { emptyProgress, readProgress, type Progress } from './progress'
 
 const KEY = 'progress'
@@ -18,22 +19,43 @@ async function load() {
   } catch {
     canSave = false
   }
+  if (!state.device) state = { ...state, device: Math.random().toString(36).slice(2, 8) }
   ready = true
   emit()
 }
 
-// Another tab saved something newer.
-channel?.addEventListener('message', () => void load())
-void load()
+/** Another tab saved something. Both may have changed at once, so nothing is simply replaced. */
+async function meet() {
+  const theirs = readProgress(await get(KEY).catch(() => null))
+  if (!theirs || !ready) return
+  state = { ...theirs, ...merge(shared(state), shared(theirs)) }
+  emit()
+  if (!same(shared(state), shared(theirs))) write()
+}
+
+channel?.addEventListener('message', () => void meet())
+/** Resolves when the saved progress is here. */
+export const loaded = load()
 
 let writing: Promise<unknown> = Promise.resolve()
 /** Resolves when everything so far is stored. */
 export const saved = () => writing
 export const saves = () => canSave
 
-export function update(change: (p: Progress) => Progress) {
+/** Every change by the learner goes through here and gets its time, so that two devices can be put together later. */
+export const update = (change: (p: Progress) => Progress) => take((p) => stamp(p, change(p), Date.now()))
+
+/** Starts over or loads a file. Everything older stops counting, also on the other devices. */
+export const replace = (p: Progress) => take((old) => ({ ...p, device: old.device, since: Math.max(Date.now(), old.since + 1) }))
+
+/** Takes over a state as it is, with the times it brings along. */
+export function take(change: (p: Progress) => Progress) {
   state = change(state)
   emit()
+  write()
+}
+
+function write() {
   writing = set(KEY, state)
     .then(() => channel?.postMessage('saved'))
     .catch(() => {
@@ -44,7 +66,7 @@ export function update(change: (p: Progress) => Progress) {
 
 export const current = () => state
 
-const subscribe = (l: () => void) => {
+export const subscribe = (l: () => void) => {
   listeners.add(l)
   return () => listeners.delete(l)
 }

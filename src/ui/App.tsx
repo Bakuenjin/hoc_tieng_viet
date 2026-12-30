@@ -19,6 +19,7 @@ import { FixRun, GrammarRun, MixedRun, RefreshRun, TestRun, ToneRun, WordRun } f
 import { StoryRun } from './run/story'
 import { TalkRun } from './run/talk'
 import { SettingsPage } from './Settings'
+import { EnterCodePage, SyncPage } from './Sync'
 import { PairsPage, TonesPage } from './Tones'
 import { PackPage, WordPage } from './Words'
 
@@ -68,6 +69,7 @@ function view(hash: string): View {
   if (a === 'family') return open('look', <FamilyPage />)
   if (a === 'fixes') return open('practise', <FixesPage />)
   if (a === 'settings') return open('settings', <SettingsPage />)
+  if (a === 'sync') return open('settings', b === 'enter' ? <EnterCodePage /> : <SyncPage />)
   if (a === 'proof') return open('settings', <ProofPage />)
 
   if (a === 'run') {

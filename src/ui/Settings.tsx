@@ -2,8 +2,10 @@ import { useRef, useState } from 'react'
 import { play } from '../lib/audio'
 import { emptyProgress, readProgress, type Progress, type Settings } from '../lib/progress'
 import { sound } from '../lib/sounds'
-import { current, update, useProgress } from '../lib/store'
-import { Button, Check, Dialog, LinkRow, Message, Section, Title } from './kit'
+import { current, replace, update, useProgress } from '../lib/store'
+import { syncNow, useSync } from '../lib/sync'
+import { Button, Check, Dialog, LinkRow, Message, Row, Section, Title } from './kit'
+import { syncLine } from './Sync'
 
 const SPEEDS = [
   { value: 0.7, label: 'Slow' },
@@ -69,6 +71,8 @@ export function SettingsPage() {
 
 function SettingsMore() {
   const file = useRef<HTMLInputElement>(null)
+  const sync = useSync()
+  const where = sync.code ? 'on all your devices' : 'on this device'
   const [message, setMessage] = useState('')
   const [ask, setAsk] = useState<'reset' | Progress | null>(null)
 
@@ -81,8 +85,11 @@ function SettingsMore() {
 
   return (
     <>
-      <Section title="Your progress" sub="Stored on this device only.">
+      <Section title="Your progress" sub={sync.code ? 'Stored on this device and on the server.' : 'Stored on this device only.'}>
         {message && <Message>{message}</Message>}
+        <ul>
+          <Row href="#/sync" name="Sync" state={syncLine(sync)} />
+        </ul>
         <div className="pair g1">
           <Button kind="second" w={6} onClick={saveFile}>
             Save a file
@@ -115,13 +122,13 @@ function SettingsMore() {
       {ask && (
         <Dialog
           title={ask === 'reset' ? 'Start over?' : 'Load this file?'}
-          text={ask === 'reset' ? 'This deletes all progress on this device. It cannot be undone.' : 'It replaces the progress on this device.'}
+          text={ask === 'reset' ? `This deletes all progress ${where}. It cannot be undone.` : `It replaces the progress ${where}.`}
           keep="Keep it"
           drop={ask === 'reset' ? 'Delete' : 'Replace'}
           onKeep={() => setAsk(null)}
           onDrop={() => {
-            const next = ask === 'reset' ? emptyProgress() : ask
-            update(() => next)
+            replace(ask === 'reset' ? emptyProgress() : ask)
+            void syncNow()
             setAsk(null)
             setMessage(ask === 'reset' ? 'Everything is new again.' : 'Progress loaded.')
           }}
