@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CHAPTERS, ROUNDS } from '../src/content/index'
 import { judge } from '../src/lib/answer'
+import { accentMistakes } from '../src/lib/correct'
 import { emptyProgress } from '../src/lib/progress'
 import { acceptedBy, accepts } from '../src/lib/session'
 import { study } from '../src/lib/study'
@@ -162,4 +163,19 @@ test('numbers may be typed as digits', () => {
   assert.equal(judge('Em dậy lúc 7h30', ['Em dậy lúc bảy giờ.']), 'wrong')
   assert.equal(judge('Cái này 200.000đ', ['Cái này hai trăm nghìn.']), 'right')
   assert.ok(!variants('Cam bốn mươi một cân.').includes('Cam bốn một cân.'))
+})
+
+test('an iPhone writes "khoẻ", and that is right in every word and sentence', () => {
+  const newer = (s: string) => s.replace(/([òóỏõọ])([ae])(?!\p{L})/giu, (_, o: string, v: string) => o.normalize('NFD')[0] + (v + o.normalize('NFD')[1]).normalize('NFC'))
+  const all = items.filter((i) => newer(i.vi) !== i.vi)
+  assert.ok(all.length > 50, `${all.length} sentences`)
+  for (const i of all) {
+    assert.equal(judge(newer(i.vi), acceptedBy(i)), 'right', newer(i.vi))
+    assert.deepEqual(accentMistakes(newer(i.vi), i.vi), [])
+    assert.ok(accepts(i, newer(i.vi), true), newer(i.vi))
+  }
+  assert.equal(judge('khoẻ', ['khỏe']), 'right')
+  // Another tone is still a mistake, and only the letter that carries it.
+  assert.equal(judge('khoè', ['khỏe']), 'accents')
+  assert.deepEqual(accentMistakes('Bà có khoè không ạ', 'Bà có khỏe không ạ?').map((m) => m.at), [2])
 })

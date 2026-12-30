@@ -3,7 +3,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSS
 import icons from '../../design/icons.json'
 import type { Voice } from '../content/types'
 import { onVoice, play } from '../lib/audio'
-import { tokens, type Tone } from '../lib/vi'
+import { nfc, tokens, type Tone } from '../lib/vi'
 import { marksCollide, sharedLetter } from '../lib/correct'
 import { place } from '../lib/place'
 import { redPen, type Marked } from '../lib/redpen'
@@ -399,8 +399,8 @@ export type HandWord = Marked
 function RedAccents({ given, right }: { given: string; right: string }) {
   const base = useRef<HTMLSpanElement>(null)
   const ready = useFonts()
-  const mine = [...given.normalize('NFC')]
-  const want = [...right.normalize('NFC')]
+  const mine = [...nfc(given)]
+  const want = [...nfc(right)]
   const shared = mine.map((c, i) => sharedLetter(c, want[i] ?? c))
   const text = shared.join('')
   const [left, setLeft] = useState<number[]>([])

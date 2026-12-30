@@ -2,11 +2,20 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ALL_WORDS } from '../src/content/index'
 import { accentOpen, judge, sentenceIsRight } from '../src/lib/answer'
-import { lookalikes, plain, tokens, toneOf, unglue, withTone } from '../src/lib/vi'
+import { lookalikes, nfc, plain, tokens, toneOf, unglue, withTone } from '../src/lib/vi'
 
 test('reads the tone from the spelling', () => {
   const cases = { con: 'ngang', bà: 'huyen', bố: 'sac', khỏe: 'hoi', cũng: 'nga', mẹ: 'nang', ạ: 'nang', người: 'huyen' }
   for (const [w, t] of Object.entries(cases)) assert.equal(toneOf(w), t, w)
+})
+
+test('the newer place of the tone mark is the same word', () => {
+  const pairs = { khoẻ: 'khỏe', Khoẻ: 'Khỏe', KHOẺ: 'KHỎE', hoà: 'hòa', hoá: 'hóa', khoá: 'khóa', hoả: 'hỏa', hoạ: 'họa', thuỷ: 'thủy', Thuý: 'Thúy', luỹ: 'lũy', 'xe cứu hoả': 'xe cứu hỏa' }
+  for (const [newer, older] of Object.entries(pairs)) for (const form of ['NFC', 'NFD']) assert.equal(nfc(newer.normalize(form)), older, newer)
+  // Here both ways of writing agree, so nothing may move.
+  for (const w of ['quý', 'quỳ', 'Quý', 'toán', 'hoàng', 'ngoài', 'khuya', 'huỳnh', 'khuỷu', 'quả', 'của', 'chào', 'tuần', 'khỏe']) assert.equal(nfc(w), w)
+  // Still the wrong tone, wherever it stands.
+  assert.notEqual(nfc('khoè'), 'khỏe')
 })
 
 test('puts the tone mark on the right letter', () => {

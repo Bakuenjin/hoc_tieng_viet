@@ -17,7 +17,15 @@ const TONE_MARKS = /[\u0300\u0301\u0309\u0303\u0323]/g
 const QUALITY = /[\u0302\u0306\u031b]/
 const VOWEL = /[aeiouy]/
 
-export const nfc = (s: string) => s.normalize('NFC')
+/** "khoẻ", "hoà", "thuỷ": the newer way to place the mark, and the only one an iPhone can type. In "quý" the u belongs to the q. */
+const NEWER = /o[àáảãạèéẻẽẹ](?!\p{L})|(?<!q)u[ỳýỷỹỵ](?!\p{L})/giu
+
+/** One form for every text: composed letters, and the mark where the course puts it, as in "khỏe", "hòa", "thủy". */
+export const nfc = (s: string) =>
+  s.normalize('NFC').replace(NEWER, ([first, second]) => {
+    const [letter, mark] = second.normalize('NFD')
+    return (first + mark).normalize('NFC') + letter
+  })
 
 /** Lower case, no punctuation, single spaces. */
 export function normalize(s: string): string {
