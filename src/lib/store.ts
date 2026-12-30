@@ -26,10 +26,15 @@ async function load() {
 channel?.addEventListener('message', () => void load())
 void load()
 
+let writing: Promise<unknown> = Promise.resolve()
+/** Resolves when everything so far is stored. */
+export const saved = () => writing
+export const saves = () => canSave
+
 export function update(change: (p: Progress) => Progress) {
   state = change(state)
   emit()
-  set(KEY, state)
+  writing = set(KEY, state)
     .then(() => channel?.postMessage('saved'))
     .catch(() => {
       canSave = false

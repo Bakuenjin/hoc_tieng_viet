@@ -36,6 +36,8 @@ export function stop() {
   finish = null
 }
 
+export const speaking = () => !!player && !player.paused && !player.ended
+
 export const SLOW = 0.65
 
 const spans = new Map<string, Promise<Span | null>>()

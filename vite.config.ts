@@ -6,9 +6,12 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // A new version waits until lib/fresh.ts lets it take over.
+      registerType: 'prompt',
+      injectRegister: false,
       // The app itself is stored at once. The recordings of a chapter follow when it is opened, see lib/offline.ts, and stay for good.
       workbox: {
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'],
         navigateFallbackDenylist: [/licenses\.txt$/],
         maximumFileSizeToCacheInBytes: 6_000_000,
