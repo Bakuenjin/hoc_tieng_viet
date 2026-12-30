@@ -1,46 +1,54 @@
 import type { Voice } from '../content/types'
-import { heardIn, type Span } from './heard'
+import { heardIn } from './heard'
 import { loadRecordings, recordingOf } from './recordings'
 import { busy } from './sounds'
+import { decode, emit, halt, sounding } from './speaker'
 import { current } from './store'
+import { stretch } from './stretch'
 import { normalize } from './vi'
 
-const cache = new Map<string, Promise<string>>()
-let player: HTMLAudioElement | null = null
-let finish: (() => void) | null = null
+const files = new Map<string, Promise<ArrayBuffer>>()
+/** Decoded, a recording is a hundred times as large. Only the last few stay that way. */
+const decoded = new Map<string, Promise<AudioBuffer>>()
+const KEPT = 12
 let turn = 0
 
 loadRecordings()
 
-// Blobs instead of plain URLs: Safari asks for byte ranges, which cached files cannot answer.
-async function load(text: string, voice: Voice): Promise<string | null> {
-  const file = await recordingOf(text, voice)
-  if (!file) return null
-  let url = cache.get(file)
-  if (!url) {
-    url = fetch(`${import.meta.env.BASE_URL}audio/${file}`)
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`audio ${r.status}`))))
-      .then((b) => URL.createObjectURL(b))
-    url.catch(() => cache.delete(file))
-    cache.set(file, url)
+function load(file: string): Promise<ArrayBuffer> {
+  let data = files.get(file)
+  if (!data) {
+    data = fetch(`${import.meta.env.BASE_URL}audio/${file}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`audio ${r.status}`))))
+    data.catch(() => files.delete(file))
+    files.set(file, data)
   }
-  return url
+  return data
 }
 
-export const preload = (text: string, voice: Voice) => void load(text, voice).catch(() => {})
+function open(file: string): Promise<AudioBuffer> {
+  // Decoding takes the data away, so it gets a copy.
+  const sound = decoded.get(file) ?? load(file).then((d) => decode(d.slice(0)))
+  decoded.delete(file)
+  decoded.set(file, sound)
+  sound.catch(() => decoded.delete(file))
+  if (decoded.size > KEPT) decoded.delete(decoded.keys().next().value!)
+  return sound
+}
+
+export const preload = (text: string, voice: Voice) =>
+  void recordingOf(text, voice)
+    .then((file) => (file ? load(file) : undefined))
+    .catch(() => {})
 
 export function stop() {
   turn++
-  player?.pause()
-  finish?.()
-  finish = null
+  halt()
 }
 
-export const speaking = () => !!player && !player.paused && !player.ended
+export const speaking = sounding
 
 export const SLOW = 0.65
 
-const spans = new Map<string, Promise<Span | null>>()
 const listeners = new Map<string, Set<(from: number, ms: number) => void>>()
 
 /** Tells when this word is about to be heard: in how many ms, and for how long. */
@@ -54,19 +62,6 @@ export function onVoice(text: string, f: (from: number, ms: number) => void): ()
   }
 }
 
-function spanOf(url: string): Promise<Span | null> {
-  let span = spans.get(url)
-  if (!span) {
-    span = fetch(url)
-      .then((r) => r.arrayBuffer())
-      .then((b) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(b))
-      .then((b) => heardIn(b.getChannelData(0), b.sampleRate))
-      .catch(() => null)
-    spans.set(url, span)
-  }
-  return span
-}
-
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Resolves when the recording is over or was stopped. */
@@ -74,31 +69,32 @@ export async function play(text: string, voice: Voice, slow = false): Promise<vo
   stop()
   const mine = turn
   try {
-    const url = await load(text, voice)
-    if (!url || mine !== turn) return
+    const file = await recordingOf(text, voice)
+    if (!file || mine !== turn) return
+    const sound = await open(file)
+    const samples = sound.getChannelData(0)
+    const rate = slow ? SLOW : current().settings.speed
+    const spoken = stretch(samples, rate, sound.sampleRate)
     const watching = listeners.get(normalize(text))
-    const span = watching ? await spanOf(url) : null
+    const span = watching && heardIn(samples, sound.sampleRate)
     // The pen first, then the voice. One tick, so that a page that was just opened has started to draw.
     await sleep(0)
     while (busy() && mine === turn) await sleep(busy())
     if (mine !== turn) return
-    player ??= new Audio()
-    player.src = url
-    player.preservesPitch = true
-    player.playbackRate = slow ? SLOW : current().settings.speed
-    const done = new Promise<void>((resolve) => {
-      finish = resolve
-      player!.onended = () => resolve()
-      player!.onerror = () => resolve()
-    })
-    await player.play()
-    if (span && mine === turn) {
-      const rate = player.playbackRate
-      const wait = Math.max(0, span.from - player.currentTime) / rate
-      watching?.forEach((f) => f(wait * 1000, ((span.to - span.from) / rate) * 1000))
-    }
-    await done
+    const heard = await emit(spoken, sound.sampleRate, () => mine === turn)
+    if (!heard) return
+    if (span) watching?.forEach((f) => f((span.from / rate) * 1000, ((span.to - span.from) / rate) * 1000))
+    await heard.over
   } catch {
-    // Autoplay can be blocked before the first tap. The button still works.
+    // Without a connection, a recording that was never heard is missing.
   }
+}
+
+/** What the learner said, as it was said. */
+export async function playTake(take: Blob): Promise<void> {
+  stop()
+  const mine = turn
+  const sound = await decode(await take.arrayBuffer())
+  const heard = await emit(sound.getChannelData(0), sound.sampleRate, () => mine === turn)
+  await heard?.over
 }

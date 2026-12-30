@@ -1,22 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { stop as stopPlaying } from '../lib/audio'
+import { playTake, stop as stopPlaying } from '../lib/audio'
 
 /** Records the learner. Nothing leaves the page, and everything is gone when it closes. */
 export function useRecorder() {
   const supported = !!navigator.mediaDevices?.getUserMedia && 'MediaRecorder' in window
   const [active, setActive] = useState<number | null>(null)
   const [seconds, setSeconds] = useState(0)
-  const [takes, setTakes] = useState<Record<number, string>>({})
+  const [takes, setTakes] = useState<Record<number, Blob>>({})
   const [blocked, setBlocked] = useState(false)
   const media = useRef<MediaRecorder | null>(null)
-  const mine = useRef<HTMLAudioElement | null>(null)
-  const urls = useRef<string[]>([])
 
   useEffect(
     () => () => {
       if (media.current?.state === 'recording') media.current.stop()
-      mine.current?.pause()
-      urls.current.forEach((u) => URL.revokeObjectURL(u))
+      stopPlaying()
     },
     [],
   )
@@ -33,7 +30,6 @@ export function useRecorder() {
       return
     }
     stopPlaying()
-    mine.current?.pause()
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const r = new MediaRecorder(stream)
@@ -41,9 +37,8 @@ export function useRecorder() {
       r.ondataavailable = (e) => parts.push(e.data)
       r.onstop = () => {
         stream.getTracks().forEach((t) => t.stop())
-        const url = URL.createObjectURL(new Blob(parts, { type: r.mimeType }))
-        urls.current.push(url)
-        setTakes((t) => ({ ...t, [i]: url }))
+        const take = new Blob(parts, { type: r.mimeType })
+        setTakes((t) => ({ ...t, [i]: take }))
         setActive(null)
       }
       media.current = r
@@ -54,11 +49,6 @@ export function useRecorder() {
       setBlocked(true)
     }
   }
-  const listen = (i: number) => {
-    stopPlaying()
-    mine.current?.pause()
-    mine.current = new Audio(takes[i])
-    void mine.current.play()
-  }
+  const listen = (i: number) => void playTake(takes[i]).catch(() => {})
   return { supported, active, seconds, takes, blocked, toggle, listen }
 }
