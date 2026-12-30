@@ -277,7 +277,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
         </>
       ) : typing ? (
         <>
-          <ViInput field={field} value={text} onChange={setText} label="Your sentence in Vietnamese" />
+          <ViInput field={field} value={text} onChange={setText} label="Your sentence in Vietnamese" rows={2} />
           <p className="small pencil">Accents don't count here. Try them anyway.{typesTelex() && ' Telex works: as is á.'}</p>
         </>
       ) : (

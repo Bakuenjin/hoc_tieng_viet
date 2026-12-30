@@ -8,6 +8,7 @@ import './tokens.css'
 import './styles.css'
 import { speaking } from './lib/audio'
 import { keepFresh } from './lib/fresh'
+import { watchKeyboard } from './lib/keyboard'
 import { saved, saves } from './lib/store'
 import { App } from './ui/App'
 
@@ -17,4 +18,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
+watchKeyboard()
 keepFresh({ saves, saved, speaking })

@@ -89,6 +89,19 @@ input { font: inherit; color: inherit; }
     var(--paper);
 }
 
+/* With the keyboard of a phone (lib/keyboard.ts), an exercise takes the part of the page above it. The tabs lie under it anyway. */
+:root[data-keys] { --nav: var(--keys); --rest: 0px; }
+[data-keys] .run.sheet { padding-bottom: var(--keys); }
+[data-keys] .run .col { min-height: calc(100dvh - var(--keys) - var(--k)); }
+/* The free box above the button lets the tail of a g through. */
+[data-keys] .run .foot { bottom: calc(var(--keys) - var(--pan, 0px)); padding-bottom: var(--gap); -webkit-mask: linear-gradient(transparent var(--k), #000 0); mask: linear-gradient(transparent var(--k), #000 0); }
+[data-keys]:not([data-keys=roomy]) .run .writing ~ .small { display: none; }
+[data-keys=tight] .run .ask, [data-keys=full] .run .ask { font-size: 1.125rem; line-height: var(--k); top: 0.078rem; }
+/* Directly above the button, the line under a link has to stay in its own box. */
+[data-keys=full] .run .foot .between + .g1 { margin-top: 0; }
+[data-keys=full] .run .foot .link { text-underline-offset: 2px; }
+@media (max-width: 799.98px) { [data-keys] .tabs { display: none; } }
+
 .tabs { position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: center; gap: 4px; height: var(--nav); padding: 0 6px; background: var(--cover); }
 .tabs a { flex: 1 1 0; max-width: 4.375rem; height: calc(3.125rem + var(--rest)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 0 0 10px 10px; background: var(--m, var(--grey)); color: var(--on-marker); font-size: 0.75rem; line-height: 1rem; }
 .tabs a[aria-current] { height: calc(3.75rem + var(--rest)); background: var(--paper); color: var(--text); font-weight: 600; }
@@ -392,6 +405,7 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
   .sheet { --after: calc(3 * var(--k)); flex: none; width: calc(26 * var(--k)); width: round(down, min(100%, 26 * var(--k)), var(--k)); min-height: calc(20 * var(--k)); min-height: round(down, calc(100dvh - 2 * var(--k)), var(--k)); padding-bottom: calc(2 * var(--k)); }
   .run .col { min-height: round(down, calc(100dvh - 5 * var(--k)), var(--k)); }
   .run .foot { bottom: 0; }
+  [data-keys] .run .col { min-height: calc(100dvh - var(--keys) - 2 * var(--k)); }
   .run .foot .button.main { width: calc(9 * var(--k)); }
   .labelplace { display: none; }
 }
