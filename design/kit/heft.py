@@ -7,7 +7,7 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOARDS = ROOT / "boards"        # to look at in a browser
 CANVAS = ROOT / ".canvas"       # source files for the shared design canvas
-FONTS = "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Playwrite+VN:wght@100..400&display=swap"
+FONTS = "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Playwrite+DE+Grund:wght@100..400&display=swap"
 
 def write(name, title, w, h, body, folder, lang="en"):
     """Saves a board twice: for the browser and for the canvas."""
@@ -63,7 +63,7 @@ def c(name): return C.get(name, name)
 
 LEX = "font-family:'Lexend','Verdana',sans-serif"
 # Half a box between two words: 12 px at 23 px, where the space of the font is 0.3em.
-HANDF = "font-family:'Playwrite VN','Lexend',cursive;font-weight:300;word-spacing:.2217em"
+HANDF = "font-family:'Playwrite DE Grund','Lexend',cursive;font-weight:300;word-spacing:.2217em"
 # size, rows, weight, shift down so that the baseline sits on the lower line
 STYLES = {
     "display": (68, 3, 600, LEX), "title": (34, 2, 600, LEX), "ask": (24, 2, 600, LEX), "head": (18, 1, 600, LEX), "text": (16, 1, 400, LEX), "small": (13, 1, 400, LEX),
@@ -71,7 +71,7 @@ STYLES = {
 }
 def sit(style):
     size, rows, _, fam = STYLES[style]; L = rows * K
-    base = L / 2 + (0.375 if fam is LEX else 0.487) * size
+    base = L / 2 + (0.375 if fam is LEX else 0.4545) * size
     # Print floats 4 px above the line so the grid never strikes through it. Handwriting sits on the line.
     return L - base - (4 if fam is LEX else 0)
 def page(cols, rows, inner, extra="", margin=True):

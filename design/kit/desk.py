@@ -64,7 +64,8 @@ LAN = lambda: f'Lan, {hl("a little older than you,", "pink")} asks how your son 
 SON = "My son is a good pupil."
 RIGHT = "Con trai em là học sinh giỏi."
 WHY = lambda: f'{vi("là")} is missing. What someone is, is said with {vi("là")}. {vi("có")} means to have.'
-TOOLS, AFTER = ("listen", "slow", "slips"), ("listen", "slow", "record")
+# The voice says the solution, so it only comes after the check.
+TOOLS, AFTER = ("slips",), ("listen", "slow", "record")
 ARC = lambda: f'<svg aria-hidden="true" width="90" height="22" viewBox="0 0 90 22" fill="none" stroke="{c("red")}" stroke-width="2.5" stroke-linecap="round" style="position:absolute;left:12px;top:{-K - sit("hand") + 2:.1f}px;overflow:visible"><path d="M78 22C72 4 30 2 8 10"/></svg>'
 
 task = lambda w=W: scene(LAN(), 2, min(w, 16)) + ask(SON, 1, w)
@@ -82,7 +83,7 @@ def hear():
 def slipped():
     words = [("là", 0, 0, -2), ("có", 62, 4, 1.4), ("học", 124, -2, -1), ("sinh", 196, 3, 2), ("giỏi", 0, 66, 1.5), ("chị", 76, 62, -2), ("tốt", 146, 67, 1), ("nghề", 212, 63, -1.5)]
     on = lambda r, ws: pale_on(r) + laid(r, L, W, ws, False)
-    return head() + task() + on(LINE, ["Con", "trai", "em"]) + pale_on(LINE + 3) + foot(("listen", "slow", "keys"), "Check", "right") + "".join(slip(x, L*K + 2 + dx, RESULT*K + 8 + dy, a) for x, dx, dy, a in words)
+    return head() + task() + on(LINE, ["Con", "trai", "em"]) + pale_on(LINE + 3) + foot(("keys",), "Check", "right") + "".join(slip(x, L*K + 2 + dx, RESULT*K + 8 + dy, a) for x, dx, dy, a in words)
 def pale_on(r): return at(r, L, 2, W, "", f"background:linear-gradient(to top,{c('ink')} 1.5px,transparent 1.5px)", "div", 'aria-hidden="true" ')
 def dunno(): return button(FOOT, L, 6, "I don’t know", kind="second")
 def accents():
@@ -133,7 +134,7 @@ def exercises():
             ("Kopf", "Schließen und Kästchen. Jede Aufgabe malt eins aus, eine falsche in Rot. Wiederholungen zählen nicht."),
             ("Aufgabe", "Beginnt in Reihe 4 und wächst nach unten. Situation in Textgröße, das Entscheidende markiert. Ein Kästchen darunter der Satz."),
             ("Antwort", "Zwei Linien, die erste immer in Reihe 11. Sie bleibt beim Prüfen stehen. Der Rotstift schreibt in die freie Reihe darüber."),
-            ("Leiste", "Links bis zu drei Hilfen in einem Kasten, rechts der Knopf, 5 breit. Aus Check wird am selben Platz Continue."),
+            ("Leiste", "Links die Hilfen, anhören erst nach dem Prüfen. Rechts der Knopf, 5 breit. Aus Check wird am selben Platz Continue."),
             ("Tastatur, danach das Ergebnis", "Beim Schreiben liegen hier Tastatur oder Wortzettel. Nach dem Prüfen die Lösung in Druckschrift und ein Grund."),
         ]))
         + t(22, 22, 26, "Nach der Antwort", "head", tag="h2") + rule(23, 22, 26)

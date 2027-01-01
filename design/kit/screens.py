@@ -23,7 +23,7 @@ def word(x):
         layer = lambda s, col, edge="": f'<span aria-hidden="true" style="position:absolute;left:0;top:0;color:{c(col)};{f"-webkit-text-stroke:{edge} {c(col)}" if edge else ""}">{s}</span>'
         right, base = more
         inner = layer(text, "pencil") + layer(right, "red", ".7px") + layer(base, "paper", "1.8px") + f'<span style="position:relative">{base}</span>'
-    if mark in ("ring", "accents"): inner += pen("M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12", "left:-7px;top:-3.2px", "0 0 100 60", "calc(100% + 14px)", "53.6px")
+    if mark in ("ring", "accents"): inner += pen("M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12", "left:-7px;top:1.6px", "0 0 100 60", "calc(100% + 14px)", "44px")
     return f'<span style="position:relative;display:inline-block;vertical-align:bottom;height:48px;{"width:72px;" if mark == "gap" else ""}color:{c(colr)}">{inner}</span>'
 def flowing(r, *words, col=2, w=13, color="ink"):
     """One line of handwriting. It starts on a box, and all words keep the same space."""

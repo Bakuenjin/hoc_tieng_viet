@@ -42,7 +42,7 @@ sheet("R1-Raster", "Raster und Ebenen", "Drei Ebenen. Jedes Element gehört zu g
 
 # 2 Schrift
 def spec(r, h, sample, name, info): return sample + t(r+h-1, 25, 9, name, weight=600) + t(r+h-1, 34, 14, info, color="pencil")
-sheet("R2-Schrift", "Schrift", "Zwei Schriften mit klarer Aufgabe. Lexend erklärt, Playwrite Việt Nam zeigt vor, wie man es schreibt.",
+sheet("R2-Schrift", "Schrift", "Zwei Schriften mit klarer Aufgabe. Lexend erklärt, Playwrite DE Grund ist die Handschrift, jeder Buchstabe für sich.",
     spec(6, 3, t(6, 2, 10, "6 of 7", "display", extra="white-space:nowrap;"), "Zahl", "3 hoch, 68 px")
     + spec(10, 2, t(10, 2, 20, "Not yet, already", "title"), "Titel", "2 hoch, 34 px: Großbuchstabe = 1 Kästchen")
     + spec(13, 2, t(13, 2, 20, "I haven't eaten yet.", "ask"), "Aufgabe", "2 hoch, 24 px")

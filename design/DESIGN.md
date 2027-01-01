@@ -63,15 +63,16 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | Abschnitt | Lexend 600, unterstrichen | 18 px | 1 |
 | Text | Lexend 400 | 16 px | 1 |
 | Klein | Lexend 400, Bleistift | 13 px | 1 |
-| Schreibschrift | Playwrite VN 300 | 23 px, kleine Buchstaben = ½ Kästchen | 2, in Kästen 3 |
-| Schreibschrift groß | Playwrite VN 300 | 46 px, kleine Buchstaben = 1 Kästchen | 4 |
+| Schreibschrift | Playwrite DE Grund 300 | 23 px, kleine Buchstaben = ½ Kästchen | 2, in Kästen 3 |
+| Schreibschrift groß | Playwrite DE Grund 300 | 46 px, kleine Buchstaben = 1 Kästchen | 4 |
 
 - Andere Größen gibt es auf der Seite nicht. Laschen haben 12 px, Zettel 15 px.
 - Lexend erklärt. Schreibschrift gibt es nur für Vietnamesisch, und nur wenn das Wort die Hauptsache ist. Lesetexte stehen in Lexend.
 - Im Fließtext steht Vietnamesisch in Lexend 600 und in Tinte.
 - Druckschrift schwebt 4 px über der Linie, Schreibschrift sitzt genau darauf.
 - Nur der Anfang einer Zeile sitzt auf einem Kästchen. Zwischen zwei geschriebenen Wörtern ist immer ½ Kästchen frei, auch beim Tippen.
-- Verschiebung nach unten bei Zeilenhöhe `L` und Größe `s`: Lexend `L/2 - 0.375s - 4px`, Playwrite `L/2 - 0.487s`.
+- Verschiebung nach unten bei Zeilenhöhe `L` und Größe `s`: Lexend `L/2 - 0.375s - 4px`, Playwrite `L/2 - 0.4545s`.
+- Die Schreibschrift ist **unverbunden**, jeder Buchstabe steht für sich. Die verbundene „Playwrite Việt Nam“ gab es bis 01.01.2027: Buchstaben mit Akzent hingen dort nicht mit den anderen zusammen, und das „r“ mit Schleife sah ungewohnt aus.
 
 ## 4. Farben (Blatt 3 und 10)
 
@@ -117,7 +118,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis steht klein auf der leeren Linie und geht beim ersten Buchstaben.
 - Der Cursor bleibt im Schreibfeld, egal welchen Knopf der Aufgabe man drückt.
 - **Code:** eine Ziffer pro Kästchen, in vier umrandeten Fünfergruppen, zwei nebeneinander. Steht gedruckt, als Abschnitt. Beim Eingeben ist eine Gruppe gestrichelt, bis sie voll ist, und das nächste Kästchen ist blau. Nur Ziffern, weil eine vietnamesische Tastatur Buchstaben wie „dd“ beim Tippen verändert.
-- Lange Sätze gehen in der nächsten Zeile weiter. Jede Zeile ist 2 hoch, dazwischen bleibt ein Kästchen frei. „g“ hängt 18 px nach unten, „Ổ“ ragt 39 px nach oben, so berühren sie sich nie.
+- Lange Sätze gehen in der nächsten Zeile weiter. Jede Zeile ist 2 hoch, dazwischen bleibt ein Kästchen frei. „g“ hängt 10 px nach unten, „Ổ“ ragt 31 px nach oben, so berühren sie sich nie. Nach dem Prüfen bricht der Satz genau dort um, wo er beim Schreiben umbrach.
 
 ## 7. Icons (Blatt 5)
 
@@ -165,7 +166,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | ab 20 | Tastatur, Wortzettel oder Akzente zur Auswahl. Danach das **Ergebnis** | Lösung in Druckschrift, kleine Bedeutung, ein Grund |
 
 - **Situation:** in Textgröße, nie klein. Markiert ist, was die Anrede entscheidet, zum Beispiel „a little older than you“. Die Stellen findet `src/lib/scene.ts`. Bei einer Anweisung ist markiert, was herauskommen soll.
-- **Ist der Ton die Aufgabe,** stehen Lautsprecher und Schnecke dort, wo sonst der Satz steht. Sonst stehen sie in der Leiste.
+- **Ist der Ton die Aufgabe,** stehen Lautsprecher und Schnecke dort, wo sonst der Satz steht. Sonst kommen sie erst nach dem Prüfen in die Leiste, denn vorgelesen wird die Lösung. Davor steht dort nur, womit man schreibt.
 - **Schreibschrift ist nur, was man selbst geschrieben hat.** Aufgabe und Lösung sind gedruckt.
 - **Ein Grund, ein Platz.** Sagt er nur, was der Rotstift getan hat, folgt die Regel dazu. Einen gelben Zettel gibt es hier nicht.
 
@@ -291,6 +292,8 @@ Fragen, die jedes Element besteht:
 | Sync: Code in Kästchen (Blatt 4), Tafeln „Sync“ bis „SyncDelete“ | gebaut | 30.12.2026 |
 | Sprachwahl in den Settings (Kästchen zum Ankreuzen, wie beim Papier), Deutsch für Oberfläche, Kapitel 1 und 2 | gebaut | 01.01.2027 |
 | Übungen mit Schreiblinie: feste Plätze, Hilfen neben dem Knopf, Situation markiert, Rotstift über der Zeile (Blatt 8), Tafeln „Type“ bis „Talk“ und „DesktopType“ | gebaut | 01.01.2027 |
+| Unverbundene Schreibschrift mit schlichtem „r“ (Blatt 2) | gebaut | 01.01.2027 |
+| Lösung wird erst nach dem Prüfen vorgelesen, zweiter Knopf mit Rahmen, Doppelstrich so lang wie das Ergebnis | gebaut | 01.01.2027 |
 | App-Icon: ê mit Nón lá auf dem bedruckten Umschlag (Blatt 14) | gebaut | 01.01.2027 |
 | Hauptknopf bleibt in Übungen zum Antippen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |

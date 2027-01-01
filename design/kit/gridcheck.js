@@ -1,6 +1,6 @@
 // Measures whether everything written really sits in the boxes. Open check.html to run it on all boards.
 window.gridcheck = async (names) => {
-  const M = { lex: [1.0, .25], hand: [1.743, .769] }, out = {}
+  const M = { lex: [1.0, .25], hand: [1.33, .421] }, out = {}
   for (const n of names) {
     const f = document.createElement('iframe'); f.style.cssText = 'position:absolute;left:0;top:0;width:1400px;height:1000px;border:0;visibility:hidden'
     f.src = `../boards/${n}.html`; document.body.append(f); await new Promise((r) => (f.onload = r)); const d = f.contentDocument; await d.fonts.ready; await new Promise(r => setTimeout(r, 150))

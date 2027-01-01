@@ -178,14 +178,6 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           })
         : own.map((text, i) => ({ text, mark: fix?.struck.includes(i) ? 'struck' : undefined }))
 
-  // A forgotten last word goes in front of the full stop or question mark, not behind it.
-  mine.forEach((w, i) => {
-    const stop = w.mark === 'added' && i > 0 && !mine[i + 1] ? mine[i - 1].text.match(/[.?!]+$/)?.[0] : undefined
-    if (!stop) return
-    mine[i - 1] = { ...mine[i - 1], text: mine[i - 1].text.slice(0, -stop.length) }
-    mine[i] = { ...w, text: w.text + stop }
-  })
-
   // The sentence as it is written, syllable by syllable, so its lines break where they broke while writing.
   const words = typing && !moved ? inPairs(mine).flatMap((w) => (w.mark === 'added' ? [w] : w.text.split(' ').map((text) => ({ ...w, text })))) : inPairs(mine)
   const hears = type === 'hear'
@@ -238,7 +230,8 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           )}
         </div>
       }
-      helpers={helpersOf(hears ? [] : echo.sound, result ? echo.record : [{ icon: typing ? 'slips' : 'keys', label: tr(typing ? 'Use word slips' : 'Type it'), onClick: switchInput }])}
+      // The voice says the solution, so it only comes after the check.
+      helpers={result ? helpersOf(hears ? [] : echo.sound, echo.record) : helpersOf([{ icon: typing ? 'slips' : 'keys', label: tr(typing ? 'Use word slips' : 'Type it'), onClick: switchInput }])}
       action={
         result ? (
           <Next onClick={next} />

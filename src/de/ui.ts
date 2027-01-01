@@ -365,7 +365,7 @@ export const UI = {
   'More': 'Mehr',
   'Check all sentences': 'Alle Sätze prüfen',
   'Start over': 'Von vorn anfangen',
-  'Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite Việt Nam (OFL). Snail: Lucide (ISC).': 'Stimmen: VieNeu-TTS v3 Turbo, vom Computer. Schriften: Lexend und Playwrite Việt Nam (OFL). Schnecke: Lucide (ISC).',
+  'Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite DE Grund (OFL). Snail: Lucide (ISC).': 'Stimmen: VieNeu-TTS v3 Turbo, vom Computer. Schriften: Lexend und Playwrite DE Grund (OFL). Schnecke: Lucide (ISC).',
   'All licences': 'Alle Lizenzen',
   'Start over?': 'Von vorn anfangen?',
   'Load this file?': 'Diese Datei laden?',

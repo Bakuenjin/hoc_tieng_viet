@@ -120,7 +120,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ========================================================================
 
-Typeface: Playwrite VN
+Typeface: Playwrite DE Grund
 
 Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite)
 

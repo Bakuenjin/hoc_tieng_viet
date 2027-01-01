@@ -135,7 +135,7 @@ function SettingsMore() {
           </LinkRow>
         </div>
       </Section>
-      <p className="small pencil g1">{tr('Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite Việt Nam (OFL). Snail: Lucide (ISC).')}</p>
+      <p className="small pencil g1">{tr('Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite DE Grund (OFL). Snail: Lucide (ISC).')}</p>
       <p className="small">
         <a className="link" href="licenses.txt" target="_blank" rel="noreferrer">
           {tr('All licences')}

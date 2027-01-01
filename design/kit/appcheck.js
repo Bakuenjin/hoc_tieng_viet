@@ -2,7 +2,7 @@
 // Glued-in things may lie freely, so whatever is inside them is left out.
 const GLUED = '.note, .slip, .slips, .patch, .label, .num, .tonebox, .handbox, .tabs, .message, dialog, .button, .staff, .icon, .person, .notebutton, .choice'
 const FITS = '.button, .check, .person, .tonebox, .notebutton'
-const ASCENT = { print: 1.0, hand: 1.743 }
+const ASCENT = { print: 1.0, hand: 1.33 }
 
 window.appcheck = async (route, width, height = 844) => {
   const f = document.createElement('iframe')
@@ -55,6 +55,19 @@ window.appcheck = async (route, width, height = 844) => {
       count++
       const v = [r.left - o.left, r.top - o.top, r.width, r.height].map(near)
       if (Math.max(...v) > 1.2) bad.push(`${route} @${width} [${b.textContent.trim().slice(0, 20)}]: box ${[r.left - o.left, r.top - o.top, r.width, r.height].map((x) => (x / 24).toFixed(2)).join(' ')}`)
+    }
+    // Whatever is drawn with the pen needs its line, and a line under a number has to be as long as the number.
+    for (const b of page.querySelectorAll('.button.second, .tools, .iconbutton button, .handbox, .choice, .tickbox, .tonebox')) {
+      if (!b.getBoundingClientRect().width) continue
+      count++
+      const line = w.getComputedStyle(b, '::before')
+      if (line.borderTopStyle === 'none' || parseFloat(line.borderTopWidth) < 1) bad.push(`${route} @${width} [${b.textContent.trim().slice(0, 20)}]: has no frame`)
+    }
+    for (const e of page.querySelectorAll('.score')) {
+      const words = d.createRange()
+      words.selectNodeContents(e)
+      const long = parseFloat(w.getComputedStyle(e, '::after').width)
+      if (long < words.getBoundingClientRect().width - 1) bad.push(`${route} @${width}: the line under "${e.textContent.trim()}" is ${Math.round(words.getBoundingClientRect().width - long)} px too short`)
     }
     // Words that have to fit into a drawn thing, in both languages.
     for (const b of [...page.querySelectorAll(FITS), ...d.querySelectorAll('.tabs > a:not(.cover-label), .tabs .more a')]) {
