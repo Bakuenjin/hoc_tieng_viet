@@ -4,7 +4,7 @@
   Then open design/kit/check.html on the dev server to measure the grid.
 """
 import json, re, shutil
-import coverprint, desk, heft as H, screens, sheets
+import appicon, coverprint, desk, heft as H, screens, sheets
 
 shutil.rmtree(H.BOARDS, ignore_errors=True)
 for old in H.CANVAS.glob("*.dc.html"): old.unlink()
@@ -47,6 +47,7 @@ def block(d, pad): return "".join(f"{pad}--{NAMES.get(k, k)}: {v};\n" for k, v i
 {block(H.DARK, "  ")}}}
 """, "utf-8")
 (H.ROOT.parent / "src" / "cover.svg").write_text(coverprint.tile(), "utf-8")
+(H.ROOT.parent / "public" / "icon.svg").write_text(appicon.icon(), "utf-8")
 (H.ROOT / "icons.json").write_text(json.dumps(H.ICONS, indent=1) + "\n", "utf-8")
 
 # Contrasts: text needs 4.5

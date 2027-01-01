@@ -5,10 +5,11 @@ Die App sieht aus wie ein vietnamesisches Schulheft und bedient sich wie eine mo
 | Was | Wo |
 |---|---|
 | Alle Tafeln zum Durchsehen | [boards/index.html](boards/index.html) im Browser öffnen |
-| Regelblätter 1 bis 12 | `boards/regeln/` |
+| Regelblätter 1 bis 14 | `boards/regeln/` |
 | Alle Screens | `boards/hell/` und `boards/dunkel/` |
 | Farben für die App | `src/tokens.css`, erzeugt aus dem Baukasten |
 | Icons | `icons.json`, erzeugt aus dem Baukasten |
+| App-Icon | `public/`, gezeichnet in `kit/appicon.py` |
 | Baukasten zum Zeichnen und Messen | `kit/` |
 | Leinwand zum Besprechen | [claude.ai](https://claude.ai/artifact/YG9RxmwbYTokX58cArSMes) |
 
@@ -33,6 +34,12 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Am Handy ist die Leiste unten bedruckt, halb so groß, damit ganze Motive neben und unter die Laschen passen. Die unterste Reihe steht auf dem Rand.
 - Wer im Gerät mehr Kontrast einstellt, bekommt den Umschlag ohne Druck.
 - Ein neues Motiv muss man in Vietnam sofort erkennen. Gezeichnet wird in `design/kit/coverprint.py`.
+
+**Das App-Icon (Blatt 14)** ist ein Stück vom Umschlag: ein weißes ê, dessen Dach ein gelber Nón lá ist.
+
+- Dahinter stehen die Motive vom Umschlag, um den Buchstaben herum gesetzt, damit er keins anschneidet. Der Druck ist heller als in der App, sonst sähe man ihn auf dem Homescreen nicht.
+- Quadratisch und ohne Transparenz, die Ecken schneidet jedes Gerät selbst. Für Android gibt es eine Fassung mit mehr Rand, weil dort auch ein Kreis ausgeschnitten wird.
+- Bei 60 und 29 px muss man das ê sofort erkennen.
 
 ## 2. Raster (Blatt 1)
 
@@ -284,7 +291,7 @@ Fragen, die jedes Element besteht:
 | Sync: Code in Kästchen (Blatt 4), Tafeln „Sync“ bis „SyncDelete“ | gebaut | 30.12.2026 |
 | Sprachwahl in den Settings (Kästchen zum Ankreuzen, wie beim Papier), Deutsch für Oberfläche, Kapitel 1 und 2 | gebaut | 01.01.2027 |
 | Übungen mit Schreiblinie: feste Plätze, Hilfen neben dem Knopf, Situation markiert, Rotstift über der Zeile (Blatt 8), Tafeln „Type“ bis „Talk“ und „DesktopType“ | gebaut | 01.01.2027 |
-| App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
+| App-Icon: ê mit Nón lá auf dem bedruckten Umschlag (Blatt 14) | gebaut | 01.01.2027 |
 | Hauptknopf bleibt in Übungen zum Antippen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
 
@@ -335,5 +342,7 @@ Das zeichnet alle Tafeln neu, schreibt `src/tokens.css` und `icons.json` und pr�
 Die echte App misst `http://localhost:5173/design/kit/app.html`: alle Seiten in fünf Breiten, mit dem Lernstand und der Sprache, die gerade im Browser gespeichert sind. Dort darf nichts gemeldet werden, weder auf Englisch noch auf Deutsch. Auch Wörter, die nicht in ihren Knopf oder ihre Lasche passen, werden gemeldet.
 
 Screens stehen in `kit/screens.py`, Übungen mit Schreiblinie in `kit/desk.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.
+
+Das App-Icon steht in `kit/appicon.py`, `build.py` schreibt daraus `public/icon.svg`. Die Bilder für Handys zeichnet danach `http://localhost:5173/design/kit/appicon.html`, dort anklicken und nach `public/` legen.
 
 Bewegung und Klang lassen sich auf einer eigenen Probeseite ausprobieren: `http://localhost:5173/design/kit/motion.html`. Die Geräusche entstehen in `src/lib/pens.ts` aus Rauschen und haben absichtlich keine Tonhöhe, damit sie den vietnamesischen Tönen nicht in die Quere kommen.

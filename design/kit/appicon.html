@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>App-Icon</title>
+<body style="font: 16px/24px system-ui; margin: 24px">
+<h1>App-Icon</h1>
+<p>Zeichnet die Bilder für Handys aus <code>public/icon.svg</code>. Anklicken speichert sie, sie gehören nach <code>public/</code>.</p>
+<p id="list" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: end"></p>
+<script type="module">
+const FILES = { 'apple-touch-icon.png': 180, 'icon-192.png': 192, 'icon-512.png': 512, 'icon-maskable-512.png': 512 }
+const svg = await (await fetch('/icon.svg')).text()
+window.made = {}
+for (const [name, size] of Object.entries(FILES)) {
+  // Android may cut a circle out of it, so there the sign is a little smaller.
+  const drawn = (name.includes('maskable') ? svg.replace('id="sign"', 'id="sign" transform="translate(35.8 35.8) scale(.86)"') : svg).replace('<svg ', `<svg width="${size}" height="${size}" `)
+  const img = new Image()
+  img.src = URL.createObjectURL(new Blob([drawn], { type: 'image/svg+xml' }))
+  await img.decode()
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size })
+  // Without transparency: an iPhone would fill it with black.
+  canvas.getContext('2d', { alpha: false }).drawImage(img, 0, 0, size, size)
+  made[name] = canvas.toDataURL('image/png')
+  const a = Object.assign(document.createElement('a'), { href: made[name], download: name })
+  a.append(Object.assign(new Image(), { src: made[name], alt: name }), document.createElement('br'), `${name}, ${size} px`)
+  document.querySelector('#list').append(a)
+}
+document.body.dataset.ready = ''
+</script>
+</body>
+</html>
