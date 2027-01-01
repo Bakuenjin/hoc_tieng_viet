@@ -78,6 +78,8 @@ input { font: inherit; color: inherit; }
 /* On small screens the button stays in reach while the page scrolls under it. */
 .run .foot {
   position: sticky; bottom: var(--nav); z-index: 2;
+  /* One free box under it, also while it sticks. At the end of the page, that box lies in the space that is free anyway. */
+  padding-bottom: var(--k); margin-bottom: calc(-1 * var(--k));
   /* Hides a hairline that some screens show at the edge of the layer. */
   box-shadow: 0 0 0 1px var(--paper);
   --line: calc(var(--before) - var(--k));
@@ -94,7 +96,7 @@ input { font: inherit; color: inherit; }
 [data-keys] .run.sheet { padding-bottom: var(--keys); }
 [data-keys] .run .col { min-height: calc(100dvh - var(--keys) - var(--k)); }
 /* The free box above the button lets the tail of a g through. */
-[data-keys] .run .foot { bottom: calc(var(--keys) - var(--pan, 0px)); padding-bottom: var(--gap); -webkit-mask: linear-gradient(transparent var(--k), #000 0); mask: linear-gradient(transparent var(--k), #000 0); }
+[data-keys] .run .foot { bottom: calc(var(--keys) - var(--pan, 0px)); margin-bottom: 0; padding-bottom: var(--gap); -webkit-mask: linear-gradient(transparent var(--k), #000 0); mask: linear-gradient(transparent var(--k), #000 0); }
 [data-keys]:not([data-keys=roomy]) .run .writing ~ .small { display: none; }
 [data-keys=tight] .run .ask, [data-keys=full] .run .ask { font-size: 1.125rem; line-height: var(--k); top: 0.078rem; }
 /* Directly above the button, the line under a link has to stay in its own box. */
