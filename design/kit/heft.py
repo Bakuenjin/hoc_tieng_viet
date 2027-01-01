@@ -111,6 +111,7 @@ ICONS = {
     "back": "M14.500 5L7.500 12L14.500 19", "next": "M9.500 5L16.500 12L9.500 19", "close": "M5.500 5.500L18.500 18.500M18.500 5.500L5.500 18.500",
     "right": "M4 13L9.500 18.500L20 5.500", "wrong": "M5.500 5.500L18.500 18.500M18 6L6 18",
     "clip": "M8 8V16.500A4 4 0 0 0 16 16.500V7A2.700 2.700 0 0 0 10.600 7V15.500A1.300 1.300 0 0 0 13.300 15.500V9",
+    "slips": "M5 4.500H14V10.500H3V4.500M12 13.500H21V19.500H10V13.500", "keys": "M5 6.500H21V17.500H3V6.500M7 10.500H7.01M10.300 10.500H10.310M13.700 10.500H13.710M17 10.500H17.010M8 14H16",
     "add": "M12 5V19M5 12H19", "stop": "M8 6H18V18H6V8", "family": "M12 4.500V9M6 20V15H18V20M12 9V15M9.500 4.500H14.500",
 }
 ICONS = {k: v.replace(".500", ".5").replace(".800", ".8").replace(".200", ".2").replace(".300", ".3").replace(".700", ".7").replace(".600", ".6") for k, v in ICONS.items()}
@@ -162,6 +163,14 @@ def staff(r, col, tone, h=2, w=2, color="ink"):
     H, Wd = h * K, w * K
     ls = "".join(f'<path d="M0 {i*H/4+.5:.1f}H{Wd}" stroke="{c("staff")}" stroke-width="1.5"/>' for i in range(1, 5))
     return at(r, col, h, w, f'<svg aria-hidden="true" width="{Wd}" height="{H}" viewBox="0 0 {Wd} {H}" fill="none" style="display:block">{ls}<path d="{CURVE[tone]}" transform="scale({Wd/96:.3f} {H/80:.3f})" stroke="{c(color)}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>', "")
+def above(text, hook=True, arc=""):
+    """Red pen: the right word stands in the free row above the line. Nothing that was written has to move for it."""
+    y = -K - sit("hand") + sit("head")
+    v = f'<svg aria-hidden="true" width="12" height="9" viewBox="0 0 12 9" fill="none" stroke="{c("red")}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:-12px;top:{-sit("hand") + 2:.1f}px;overflow:visible"><path d="M1 .5C3 3 5 6 6 8.500C7 6 9 3 11 .5"/></svg>' if hook else ""
+    return f'<span style="position:relative;display:inline-block;width:0;height:48px;vertical-align:bottom">{v}{arc}<span lang="vi" style="position:absolute;left:-6px;top:{y:.1f}px;transform:translateX(-50%);white-space:nowrap;{LEX};font-weight:600;font-size:18px;line-height:24px;color:{c("red")}">{text}</span></span>'
+def struck(text, over=""):
+    line = f'<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" fill="none" stroke="{c("red")}" stroke-width="2.5" stroke-linecap="round" style="position:absolute;left:-3px;top:18.4px;width:calc(100% + 6px);height:9.6px;overflow:visible"><path vector-effect="non-scaling-stroke" d="M0 6C30 1 60 9 100 3"/></svg>'
+    return f'<span style="position:relative;display:inline-block;height:48px;vertical-align:bottom;color:{c("pencil")}">{text}{line}{over}</span>'
 def lines(r, col, w, rows=2):
     """Writing line with the four fine school lines. Only where Vietnamese is written. Pale, so a dot below a letter stays readable on it."""
     H = rows * K; g = "".join(f'<path d="M0 {y+.5}H{w*K}" stroke="{c("grid")}"/>' for y in range(6, H, 6) if y % 24)

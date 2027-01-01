@@ -16,9 +16,8 @@ def word(x):
     """A written word: plain, or (text, mark). Accents carry two more: the right word and the letters without accent."""
     if isinstance(x, str): return x
     text, mark, *more = x
-    colr, inner = {"struck": "pencil", "added": "red"}.get(mark, "ink"), text
+    colr, inner = {"struck": "pencil"}.get(mark, "ink"), text
     if mark == "struck": inner += pen("M0 6C30 1 60 9 100 3", "left:-3px;top:18.4px", "0 0 100 10", "calc(100% + 6px)", "9.6px")
-    if mark == "added": inner += pen("M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5", "left:-12px;top:38.2px", "0 0 12 9", "12px", "9px")
     if mark == "gap": inner = f'<span aria-hidden="true" style="position:absolute;left:0;top:-36.8px;width:72px;height:73px;box-sizing:border-box;border:2px dashed {c("ink")};border-radius:3px"></span>'
     if mark == "accents":
         layer = lambda s, col, edge="": f'<span aria-hidden="true" style="position:absolute;left:0;top:0;color:{c(col)};{f"-webkit-text-stroke:{edge} {c(col)}" if edge else ""}">{s}</span>'
@@ -93,19 +92,7 @@ def grammar():
 screen("H-Grammar", "A grammar lesson", "today", lambda: grammar())
 
 def head(done, *wrong): return tap(1, 2, "close", "Close", "H-Grammar") + boxes(1, 5, 10, done, wrong=wrong)
-def ask(): return t(3, 2, 13, "You tell your mother", "small", color="pencil") + t(4, 2, 13, "I haven't eaten yet.", "ask", tag="h1")
-screen("H-Exercise", "Exercise: build a sentence", "today", lambda: head(4) + ask() + laid(8, 2, 13, ["Con", "chưa"])
-    + slip("ăn", 58, 284, -2) + slip("cơm", 132, 296, 1.5) + slip("rồi", 222, 280, -1) + slip("ạ", 304, 292, 2) + slip("cháu", 84, 366, 1) + slip("nấu", 190, 360, -2)
-    + tap(24, 2, "listen", "Listen", "H-Exercise") + t(24, 4, 6, link("Hear a hint", "H-Exercise")) + t(24, 10, 5, link("Type it", "H-Exercise"), extra="text-align:right;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
-
 SOLVED = "Con chưa ăn cơm ạ."
-def corrected(r, col=2):
-    return flowing(r, "Con", ("chưa", "added"), "ăn", ("chưa", "struck"), "cơm", col=col) + flowing(r + 2, "ạ.", col=col)
-screen("H-Fixed", "Exercise: corrected", "today", lambda: head(5, 2) + ask() + corrected(9)
-    + icon(14, 0, "wrong", "red") + t(14, 2, 13, f'{vi("chưa","red")} stands before the verb.', color="red") + icon(17, 0, "right") + flowing(16, SOLVED) + done(18, 2, 13)
-    + tap(20, 2, "listen", "Listen", "H-Fixed") + tap(20, 4, "slow", "Slowly", "H-Fixed") + tap(20, 6, "record", "Record yourself", "H-Fixed")
-    + glued(118, 542, 236, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', 1.5, "note", "", True)
-    + button(28, 2, 8, "Another like this", "H-Exercise", "repeat") + button(28, 11, 4, "Next", "H-Grammar", "", "second"))
 
 screen("H-Word", "One word", "search", lambda: tap(1, 2, "back", "Back", "H-Words") + t(1, 4, 9, "Yet and already", "small", color="pencil") + hand(3, 2, 6, "chưa", big=True) + staff(3, 9, "ngang", 4, 5)
     + t(7, 9, 5, "ngang: level", "small", color="pencil") + t(8, 2, 13, "not yet", "title", tag="h1") + t(11, 2, 13, "“yet?” at the end of a question")
@@ -188,29 +175,15 @@ def said(r, right, text=""):
     return icon(r, 0, "right" if right else "wrong", "ink" if right else "red") + t(r, 2, 13, text, color="text" if right else "red")
 screen("H-Meaning", "What does it mean?", "today", lambda: head(4) + t(3, 2, 13, "What does it mean?", "small", color="pencil") + hand(4, 2, 7, "chưa", big=True) + drawn(5, 12, 2, 2) + at(5, 12, 2, 2, svg("listen"), "display:grid;place-items:center;padding:0;border:0;background:none", "button", 'type="button" aria-label="Listen" data-ink="box" ')
     + choice(10, "to cook", "off") + choice(13, "not yet", "ok") + choice(16, "already", "no") + choice(19, "house, home", "off") + said(23, False, f'{vi("chưa", "red")} means not yet.') + button(28, 2, 13, "Continue", "H-Write"))
-screen("H-Write", "Write the word", "today", lambda: head(5) + t(3, 2, 13, "Write it in Vietnamese", "small", color="pencil") + t(4, 2, 13, "not yet", "title", tag="h1") + lines(8, 2, 13) + hand(8, 2, 8, "chua") + at(9, 5, 1, 1, "", f"width:2px;background:{c('ink')};margin:2px 0 0 4px;height:20px", "span")
-    + t(11, 2, 13, "Plain letters are enough. The accent comes next.", "small", color="pencil") + button(28, 2, 8, "Check", "H-Accent", "right") + t(29, 11, 5, link("I don't know", "H-Accent"), "small", extra="white-space:nowrap;"))
 def tonebox(r, col, word, tone, label="", state=""):
     colr = {"off": "staff", "no": "red"}.get(state, "ink")
     h = 7 if label else 5
     return drawn(r, col, h, 6, "", colr) + hand(r+1, col, 6, word, "pencil" if state == "off" else "ink", extra="text-align:center;") + staff(r+4, col+2, tone, 1, 2, "staff" if state == "off" else "ink") + (t(r+5, col, 6, label, "small", color="pencil", extra="text-align:center;") if label else "") + at(r, col, h, 6, "", "border:0;background:none", "button", f'type="button" aria-label="{word}" data-ink="box" ')
-screen("H-Accent", "Pick the accent", "today", lambda: head(5) + t(3, 2, 13, "Right letters. Which one is it?", "small", color="pencil") + t(4, 2, 13, "not yet", "title", tag="h1") + tonebox(8, 2, "chưa", "ngang") + tonebox(8, 9, "chùa", "huyen") + tonebox(14, 2, "chứa", "sac") + tonebox(14, 9, "chữa", "nga"))
 
 # ---------- Exercises
 
 screen("H-Gap", "Fill the gap", "today", lambda: head(3) + t(3, 2, 13, "I haven't eaten yet.", "ask", tag="h1") + flowing(7, "Con", ("", "gap"), "ăn cơm ạ.")
     + "".join(drawn(11, x, 3, 4) + hand(11, x, 4, w, extra="text-align:center;") + at(11, x, 3, 4, "", "border:0;background:none", "button", f'type="button" aria-label="{w}" data-ink="box" ') for x, w in [(2, "chưa"), (6, "rồi"), (10, "quá")]))
-screen("H-Change", "Turn it around", "today", lambda: head(4) + t(3, 2, 13, "Make it negative.", "ask", tag="h1") + flowing(5, "Đây là cậu Minh.") + laid(8, 2, 13, ["Đây", "không"])
-    + slip("phải", 58, 284, -2) + slip("là", 148, 296, 1.5) + slip("cậu", 214, 280, -1) + slip("Minh", 298, 292, 2) + slip("có", 84, 366, 1) + slip("cháu", 168, 360, -2)
-    + tap(26, 2, "listen", "Hear it", "H-Change") + t(26, 4, 6, link("Hear it", "H-Change")) + t(26, 10, 5, link("Type it", "H-Change"), extra="text-align:right;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
-screen("H-Type", "Type a long sentence", "today", lambda: head(4) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband. This is my older brother.", "ask", rows=4, tag="h1")
-    + writing(9, 2, 13, ["Đây không phải là", "chồng của cháu. Đây", "là anh trai của cháu ạ."]) + t(18, 2, 13, "Accents don't count here. Try them anyway.", "small", color="pencil")
-    + tap(26, 2, "listen", "Hear it", "H-Type") + t(26, 4, 6, link("Hear it", "H-Type")) + t(26, 9, 6, link("Use word slips", "H-Exercise"), extra="text-align:right;white-space:nowrap;") + button(28, 2, 13, "Check", "H-Fixed", "right"))
-screen("H-Accents", "Right words, wrong accents", "today", lambda: head(4) + t(3, 2, 13, "Is this chú Hùng?", "ask", tag="h1") + icon(7, 0, "right") + flowing(6, "Đây có phải", ("la", "accents", "là", "la"), "chú") + flowing(8, "Hùng không", ("à?", "accents", "ạ?", "a?")) + done(10, 2, 13)
-    + t(12, 2, 13, f'Look at the accents of {vi("là")} and {vi("ạ")}.') + tap(14, 2, "listen", "Listen", "H-Accents") + tap(14, 4, "slow", "Slowly", "H-Accents") + tap(14, 6, "record", "Record yourself", "H-Accents") + button(28, 2, 13, "Continue", "H-Who"))
-screen("H-Missing", "A forgotten and a wrong word", "today", lambda: head(5, 1, 3) + t(3, 2, 13, "To someone you call bác", "small", color="pencil") + t(4, 2, 13, "This is not my husband.", "ask", tag="h1") + flowing(7, "Đây không", ("phải", "added"), "là", ("vợ", "struck")) + flowing(9, ("chồng", "added"), "cháu.")
-    + icon(12, 0, "wrong", "red") + t(12, 2, 13, "Compare it with the right one.", color="red")
-    + icon(15, 0, "right") + flowing(14, "Đây không phải là") + flowing(16, "chồng cháu.") + done(18, 2, 13) + tap(20, 2, "listen", "Listen", "H-Missing") + tap(20, 4, "slow", "Slowly", "H-Missing") + button(28, 2, 13, "Continue", "H-Who"))
 screen("H-Spot", "Find the mistake: tap a word", "today", lambda: head(5) + t(3, 2, 13, "You greet your father.", "small", color="pencil") + t(4, 2, 13, "Tap the mistake", "ask", tag="h1") + t(6, 2, 13, "It should mean: Hello, Dad.") + laid(8, 2, 13, ["Cháu", "chào", "bố", "ạ."], False))
 screen("H-Mistake", "Find the mistake: solved", "today", lambda: head(6, 3) + t(3, 2, 13, "Tap the mistake", "ask", tag="h1") + t(5, 2, 13, "It should mean: I haven't eaten yet.") + flowing(7, "Con ăn", ("chưa", "ring"), "cơm ạ.")
     + said(10, True, f'{vi("chưa")} belongs before the verb.') + icon(13, 0, "right") + flowing(12, SOLVED) + done(14, 2, 13)
@@ -226,11 +199,6 @@ screen("H-Mean", "Listen: what does it mean?", "today", lambda: head(2) + t(3, 2
 screen("H-Reply", "Listen: what do you answer?", "today", lambda: head(4) + t(3, 2, 13, "What do you answer?", "ask", tag="h1") + heard(5, "Cháu có em trai không?", "Do you have a younger brother?")
     + choice(8, "Em trai cháu ăn cơm rồi ạ.", "no") + choice(11, "Cháu có ba em trai ạ.", "ok") + choice(14, "Cháu không phải là em trai ạ.", "off") + t(16, 2, 13, "I have three younger brothers.", "small", color="pencil")
     + said(18, False, f'The answer needs {vi("có", "red")}.') + echo(20, "H-Reply") + button(28, 2, 13, "Continue", "H-Digits"))
-screen("H-Digits", "Listen: which number is it?", "today", lambda: head(5, 4) + t(3, 2, 13, "Which number is it?", "ask", tag="h1") + flowing(5, ("52", "struck"))
-    + icon(8, 0, "right") + flowing(7, "25") + done(9, 2, 13) + heard(11, "Năm nay cháu hai mươi lăm tuổi ạ.", "I’m 25 this year.") + echo(14, "H-Digits") + button(28, 2, 13, "Continue", "H-Talk"))
-screen("H-Talk", "A conversation: your turn", "today", lambda: head(2) + say(3, "Mai", "Con gái em mấy tuổi rồi?") + t(6, 2, 13, "She is four.", "small", color="pencil") + t(7, 2, 13, "My daughter is four now.", "ask", tag="h1", rows=2) + laid(10, 2, 13, ["Con", "gái"])
-    + slip("em", 58, 332, -2) + slip("bốn", 132, 344, 1.5) + slip("tuổi", 222, 328, -1) + slip("rồi", 304, 340, 2) + slip("chị", 84, 414, 1) + slip("người", 190, 408, -2)
-    + tap(26, 2, "listen", "Hear it", "H-Talk") + t(26, 4, 6, link("Hear it", "H-Talk")) + t(26, 10, 5, link("Type it", "H-Talk"), extra="text-align:right;") + button(28, 2, 13, "Check", "H-Talked", "right"))
 screen("H-Talked", "A conversation: all of it", "today", lambda: head(10) + t(3, 2, 13, "At the playground", "small", color="pencil") + t(4, 2, 13, "5 of 6 lines right", "ask", tag="h1")
     + "".join(say(6 + 4*i, a, b) + t(8 + 4*i, 2, 13, d, "small", color="pencil") for i, (a, b, d) in enumerate([("Mai", "Chào em! Em có mấy con?", "Hello! How many children do you have?"), ("You", "Em có một con gái.", "I have one daughter."), ("Mai", "Con gái em mấy tuổi rồi?", "How old is your daughter?"), ("You", "Con gái em bốn tuổi rồi.", "My daughter is four now.")]))
     + button(28, 2, 7, "Done", "H-Start", "right") + button(28, 10, 5, "Listen", "H-Talked", "listen", "second"))

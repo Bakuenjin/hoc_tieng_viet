@@ -91,17 +91,35 @@ input { font: inherit; color: inherit; }
     var(--paper);
 }
 
-/* With the keyboard of a phone (lib/keyboard.ts), an exercise takes the part of the page above it. The tabs lie under it anyway. */
-:root[data-keys] { --nav: var(--keys); --rest: 0px; }
-[data-keys] .run.sheet { padding-bottom: var(--keys); }
-[data-keys] .run .col { min-height: calc(100dvh - var(--keys) - var(--k)); }
-/* The free box above the button lets the tail of a g through. */
-[data-keys] .run .foot { bottom: calc(var(--keys) - var(--pan, 0px)); margin-bottom: 0; padding-bottom: var(--gap); -webkit-mask: linear-gradient(transparent var(--k), #000 0); mask: linear-gradient(transparent var(--k), #000 0); }
-[data-keys]:not([data-keys=roomy]) .run .writing ~ .small { display: none; }
-[data-keys=tight] .run .ask, [data-keys=full] .run .ask { font-size: 1.125rem; line-height: var(--k); top: 0.078rem; }
-/* Directly above the button, the line under a link has to stay in its own box. */
-[data-keys=full] .run .foot .between + .g1 { margin-top: 0; }
-[data-keys=full] .run .foot .link { text-underline-offset: 2px; }
+/* ---- Exercises with a writing line (ui/run/desk.tsx). The rows are counted from the top of the page: the task starts in the fourth, the first line in the tenth, the bar in the seventeenth, the result in the twentieth. */
+.task { margin-top: var(--k); min-height: calc(6 * var(--k)); padding-bottom: var(--k); }
+.task .head { text-wrap: balance; }
+.task .text { text-wrap: pretty; }
+.answer { display: flow-root; min-height: calc(5 * var(--k)); }
+.bar { position: relative; display: flex; gap: var(--k); height: calc(2 * var(--k)); margin-top: calc(2 * var(--k)); }
+/* The button has its place, whatever stands to the left of it. */
+.helpers { flex: none; width: calc(6 * var(--k)); }
+.action { flex: 1 1 0; min-width: 0; }
+.below { margin-top: var(--k); }
+/* One free box is enough at the end of the page. */
+.desk { margin-bottom: calc(-1 * var(--k)); }
+/* The reason. The free box above it is not needed where it stands alone. */
+.below > * + .because { margin-top: var(--k); }
+.ink { color: var(--ink); }
+
+/* The keyboard of a phone (lib/keyboard.ts) lies over the part below the bar. On a small phone, the rows that are only there for the same places go first. Later the result keeps what was decided. */
+[data-fit]:not([data-fit=roomy]) .task { min-height: 0; }
+[data-fit]:not([data-fit=roomy]) .bar { margin-top: var(--k); }
+[data-fit=tight] .task .g1, [data-fit=full] .task .g1 { margin-top: 0; }
+[data-fit=full] .task { margin-top: 0; }
+[data-fit=full] .run .runhead { margin-top: calc(-1 * var(--k)); }
+/* Where even that is not enough, the button stays above the keyboard and the page rolls under it. */
+[data-keys][data-long] .run.sheet { padding-bottom: calc(var(--keys) + 4 * var(--k)); }
+[data-long]:not([data-keys]) .run.sheet { min-height: var(--hold); }
+[data-keys] .bar { position: sticky; bottom: calc(var(--keys) + var(--gap) - var(--pan, 0px)); z-index: 2; }
+[data-keys] .bar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / var(--k) var(--k), linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / var(--k) var(--k), var(--paper); }
+/* Every other page with a field gets room at its end, so that the last entry can be pulled up above the keyboard. */
+[data-keys] .sheet:not(.run) { --nav: var(--keys); }
 @media (max-width: 799.98px) { [data-keys] .tabs { display: none; } }
 
 .tabs { position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: center; gap: 4px; height: var(--nav); padding: 0 6px; background: var(--cover); }
@@ -125,7 +143,7 @@ input { font: inherit; color: inherit; }
 .pair > * + * { margin-top: 0; }
 
 /* A line drawn with the pen: it lies on the grid lines. */
-.button.second::before, .iconbutton button::before, .handbox::before, .choice::before, .tickbox::before, .boxes::before, .num::before, .person::before, .tonebox::before {
+.button.second::before, .tools::before, .iconbutton button::before, .handbox::before, .choice::before, .tickbox::before, .boxes::before, .num::before, .person::before, .tonebox::before {
   content: ''; position: absolute; inset: 0 -1px -1px 0; border: 2px solid var(--line, var(--ink)); border-radius: 3px; pointer-events: none;
 }
 
@@ -135,6 +153,12 @@ input { font: inherit; color: inherit; }
 .iconbutton button { position: relative; display: grid; place-items: center; width: calc(2 * var(--k)); height: calc(2 * var(--k)); color: var(--ink); }
 .iconbutton button:active { transform: translateY(2px); }
 .iconbutton .small { justify-self: start; white-space: nowrap; }
+
+/* Helpers side by side in one drawn box. */
+.tools { position: relative; display: flex; height: calc(2 * var(--k)); color: var(--ink); }
+.tools button { position: relative; display: grid; place-items: center; width: calc(2 * var(--k)); height: 100%; }
+.tools button + button::after { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.tools button:active .icon { transform: translateY(2px); }
 
 .tap { position: relative; display: block; width: var(--k); height: var(--k); color: var(--ink); }
 .tap::after { content: ''; position: absolute; inset: calc(var(--k) / -2); }
@@ -207,16 +231,21 @@ p.hand { position: relative; min-height: calc(2 * var(--k)); }
 .double::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% + 0.6875rem); height: 6px; }
 /* Two lines, drawn one after the other. */
 .double::after, .handbox.ok::after, .tonebox.ok .hand > span::after { background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 2px no-repeat; }
-/* A word on its way to where it belongs, and the line it leaves behind. */
-.w.ghost { position: absolute; left: 0; top: 0; color: var(--red); pointer-events: none; }
+/* The way a word took to where it belongs. */
 .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
 .pen { position: absolute; left: -3px; width: calc(100% + 6px); top: 1.95rem; height: 0.6rem; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
 .pen path { vector-effect: non-scaling-stroke; }
 .pen.ringed { left: -7px; width: calc(100% + 14px); top: 0.6rem; height: 3.35rem; }
 .w.struck { color: var(--pencil); }
-/* A forgotten word, written in with the red pen. The hook stands in the gap before it. */
-.w.added { color: var(--red); }
-.pen.hook { left: -12px; width: 12px; height: 9px; top: calc(2 * var(--k) + 3px); }
+/* ---- What was written stays on its lines: each two boxes high, with a free one above it. There the red pen writes what is missing or right, in print. */
+.hand.written { position: absolute; inset: 0 -0.05px auto 0; min-height: 0; height: calc((3 * var(--used, 1) - 1) * var(--k)); }
+.written > .w { margin-bottom: var(--k); }
+.written > .w > span, .written .accents { top: 0.8rem; }
+.over { position: absolute; left: 0; top: calc((3 * var(--row, 0) - 1) * var(--k)); height: var(--k); font: 600 1.125rem/var(--k) var(--print); word-spacing: normal; white-space: nowrap; color: var(--red); }
+/* A thin edge of paper, where the tail of a letter from the line above comes down. */
+.over > span { position: relative; display: inline-block; top: 0.078rem; text-shadow: 0 0 2px var(--paper), 1.5px 1.5px 0 var(--paper), -1.5px 1.5px 0 var(--paper), 1.5px -1.5px 0 var(--paper), -1.5px -1.5px 0 var(--paper); }
+.hook { display: none; position: absolute; left: calc(var(--hook, 0px) - 6px); top: calc(var(--k) + 2px); width: 12px; height: 9px; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.hooked .hook { display: block; }
 /* Four layers for one letter: the wrong accent in pencil, the right one in red, a thin edge of paper, and on top the letter itself. */
 .accent { position: absolute; top: 0; }
 .accent i { position: absolute; left: 0; top: 0; font-style: normal; }
@@ -296,7 +325,9 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .said:has(> .double) + * { margin-top: calc(2 * var(--k)); }
 .said:has(> .double) + .small { margin-top: var(--k); }
 .laid { display: flex; flex-wrap: wrap; column-gap: 7px; min-height: calc(2 * var(--k)); }
-.laid.online { background: linear-gradient(to top, var(--ink) 1.5px, transparent 1.5px) 0 0 / 100% calc(2 * var(--k)); }
+/* The free box below the last line belongs to the page, as it does below the lines for writing. */
+.laid.online { align-content: flex-start; min-height: calc(3 * var(--lines, 1) * var(--k)); margin-bottom: calc(-1 * var(--k)); background: linear-gradient(transparent calc(2 * var(--k) - 1.5px), var(--ink) 0 calc(2 * var(--k)), transparent 0) 0 0 / 100% calc(3 * var(--k)); }
+.laid.online .slip { margin-bottom: calc(var(--k) + 1px); }
 .laid .slip { position: relative; height: 2.5rem; min-height: 0; margin: calc(2 * var(--k) - 2.5rem - 1px) 0 1px; padding: 0 11px; }
 .laid .slip::after { content: ''; position: absolute; inset: -4px -3px; }
 /* Each slip keeps its own angle, wherever it moves in the line. */
@@ -309,6 +340,8 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 /* Numbers are written by hand, like everything the learner writes. */
 .writeline.numbers { font: 300 1.4375rem/4rem var(--hand); color: var(--ink); }
 .writing + .small { margin-top: var(--k); }
+.writing { position: relative; }
+.writing .hint { position: absolute; left: 0; top: calc(var(--k) + 0.195rem); pointer-events: none; }
 /* Several lines: each is two boxes high, with one free box between them. A g reaches 18 px down and an Ổ 39 px up, so they never touch. */
 .lines {
   height: calc((3 * var(--lines) - 1) * var(--k));
@@ -322,6 +355,7 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .toneboxes { display: grid; grid-template-columns: repeat(2, calc(6 * var(--k))); grid-template-columns: repeat(2, min(6 * var(--k), round(down, (100% - var(--k)) / 2, var(--k)))); gap: var(--k); }
 .tonebox { position: relative; display: block; padding-top: var(--k); text-align: center; height: calc(5 * var(--k)); }
 .tonebox.labelled { height: calc(7 * var(--k)); }
+.toneboxes.low .tonebox { padding-top: 0; height: calc(4 * var(--k)); }
 .tonebox .hand { display: block; height: calc(2 * var(--k)); }
 .tonebox .hand > span { position: relative; top: 0.8rem; }
 .tonebox .staff { margin: var(--k) auto 0; }
@@ -333,6 +367,8 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .tonebox.ok .hand > span::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; }
 
 .said { position: relative; }
+.said > .staff { position: absolute; right: 0; top: 0; }
+.answer .said > .sign { top: var(--k); }
 
 /* ---- Family tree */
 .tree { display: grid; grid-template-columns: repeat(2, calc(6 * var(--k))); grid-template-columns: repeat(2, min(6 * var(--k), round(down, (100% - var(--k)) / 2, var(--k)))); column-gap: var(--k); }
@@ -410,8 +446,8 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
   .sheet { --after: calc(3 * var(--k)); flex: none; width: calc(26 * var(--k)); width: round(down, min(100%, 26 * var(--k)), var(--k)); min-height: calc(20 * var(--k)); min-height: round(down, calc(100dvh - 2 * var(--k)), var(--k)); padding-bottom: calc(2 * var(--k)); }
   .run .col { min-height: round(down, calc(100dvh - 5 * var(--k)), var(--k)); }
   .run .foot { bottom: 0; }
-  [data-keys] .run .col { min-height: calc(100dvh - var(--keys) - 2 * var(--k)); }
   .run .foot .button.main { width: calc(9 * var(--k)); }
+  .action { flex: none; width: calc(9 * var(--k)); }
   .labelplace { display: none; }
 }
 

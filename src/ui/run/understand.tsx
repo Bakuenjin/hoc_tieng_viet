@@ -5,9 +5,11 @@ import { NO_AUTOFILL } from '../../lib/autofill'
 import { sameNumber } from '../../lib/digits'
 import { tr } from '../../lib/lang'
 import { sound } from '../../lib/sounds'
-import { Button, Hand, IconButton, Rich } from '../kit'
-import { Choices, Echo, Right, ticked, type Props } from './exercises'
+import { Button, IconButton, Rich, Sign, Tools } from '../kit'
+import { Desk, helpersOf, Solution, useEcho } from './desk'
+import { Choices, Echo, ticked, type Props } from './exercises'
 import { Frame, Next, Reason, useEnter } from './frame'
+import { Written } from './written'
 
 const Again = ({ onPlay }: { onPlay: (slow: boolean) => void }) => (
   <div className="buttons g1">
@@ -99,18 +101,35 @@ export function Digits({ exercise: { item }, close, done, total, onDone }: Props
   useEffect(() => field.current?.focus({ preventScroll: true }), [])
   const check = () => {
     if (!text.trim()) return
-    setGiven(text)
-    if (!sameNumber(text, item.digits!)) sound.wrong()
+    setGiven(text.trim())
     void play(item.vi, item.voice)
   }
   const next = () => onDone({ right, given: given ?? '' })
   useEnter(given === null ? check : next)
+  const echo = useEcho(item)
+  const why = item.gap && /\d/.test(item.gap.why) ? item.gap.why : undefined
   return (
-    <Frame
+    <Desk
       close={close}
       done={done}
       total={total}
-      foot={
+      typed
+      scene={<p className="text">{tr('Which number is it?')}</p>}
+      task={<Tools list={echo.sound} />}
+      answer={
+        given === null ? (
+          <div className="writing">
+            <input ref={field} className="writeline numbers" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label={tr('The number in digits')} {...NO_AUTOFILL} />
+          </div>
+        ) : (
+          <div className="said">
+            <Sign ok={right} fresh />
+            <Written words={right ? [{ text: given }] : [{ text: given, mark: 'struck' }, { text: item.digits!, mark: 'added' }]} lines={1} right={right} />
+          </div>
+        )
+      }
+      helpers={given === null ? undefined : helpersOf(echo.record)}
+      action={
         given === null ? (
           <Button onClick={check} disabled={!text.trim()} icon="right">
             {tr('Check')}
@@ -119,32 +138,19 @@ export function Digits({ exercise: { item }, close, done, total, onDone }: Props
           <Next onClick={next} />
         )
       }
-    >
-      <h1 className="ask g1">{tr('Which number is it?')}</h1>
-      {given === null ? (
-        <>
-          <Again onPlay={(slow) => void play(item.vi, item.voice, slow)} />
-          <div className="writing g1">
-            <input ref={field} className="writeline numbers" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label={tr('The number in digits')} {...NO_AUTOFILL} />
-          </div>
-        </>
-      ) : (
-        <>
-          {!right && (
-            <div className="g1">
-              <Hand words={[{ text: given, mark: 'struck' }]} fresh />
-            </div>
-          )}
-          <Right text={item.digits!} drawn={right ? 0 : undefined} />
-          <Heard vi={item.vi} en={item.en} />
-          {item.gap && item.digits && /\d/.test(item.gap.why) && (
-            <p className="text g1">
-              <Rich>{item.gap.why}</Rich>
-            </p>
-          )}
-          <Echo item={item} />
-        </>
-      )}
-    </Frame>
+      below={
+        given !== null && (
+          <>
+            <Solution text={item.vi} en={item.en} />
+            {why && (
+              <p className="text because">
+                <Rich>{why}</Rich>
+              </p>
+            )}
+            {echo.mine}
+          </>
+        )
+      }
+    />
   )
 }

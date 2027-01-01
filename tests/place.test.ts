@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { boxesFor, place, slotAt } from '../src/lib/place'
+import { above, boxesFor, place, slotAt } from '../src/lib/place'
 
 test('all words on a line keep the same space, and every line starts at the edge', () => {
   const widths = [40, 21, 33, 52, 28, 47, 60, 19]
@@ -37,4 +37,34 @@ test('a slip goes between the two it is held over, also in the second row', () =
   assert.equal(slotAt(line, 300, 0), 3)
   assert.equal(slotAt(line, 5, 1), 3)
   assert.equal(slotAt(line, 90, 1), 4)
+})
+
+const word = (left: number, width: number, row = 0) => ({ left, width, row })
+
+test('a missing word stands over its gap, the right one over the wrong one', () => {
+  const gap = above([{}, { mark: 'added' }, {}], [word(0, 60), word(0, 20), word(72, 50)], 288, 8)
+  assert.deepEqual(gap, [{ at: 1, left: 56, row: 0, hook: 66 }])
+  const instead = above([{}, { mark: 'struck' }, { mark: 'added' }], [word(0, 60), word(72, 40), word(0, 60)], 288, 8)
+  assert.equal(instead[0].left + 30, 92)
+})
+
+test('words above the line never touch and stay on the paper', () => {
+  const words = [{ mark: 'added' }, {}, { mark: 'added' }, {}, { mark: 'added' }]
+  const boxes = [word(0, 80), word(0, 20), word(0, 90), word(32, 30), word(0, 70)]
+  const out = above(words, boxes, 288, 8).sort((a, b) => a.left - b.left)
+  assert.ok(out[0].left >= 0)
+  out.slice(1).forEach((a, i) => assert.ok(a.left >= out[i].left + boxes[out[i].at].width + 8 - 1e-9))
+  assert.ok(out.at(-1)!.left + boxes[out.at(-1)!.at].width <= 288)
+})
+
+test('a word that starts a new line has its missing neighbour above that line', () => {
+  const [a] = above([{}, { mark: 'added' }, {}], [word(200, 60), word(0, 20), word(0, 50, 1)], 288, 8)
+  assert.deepEqual([a.row, a.left], [1, 0])
+})
+
+test('only within a line an arc leads from the wrong place to the right one', () => {
+  const words = [{}, { mark: 'added', moved: true }, {}, { mark: 'struck', moved: true }]
+  const [same] = above(words, [word(0, 60), word(0, 20), word(72, 60), word(144, 30)], 288, 8)
+  assert.deepEqual(same.arc, { from: 159, to: same.left + 28 })
+  assert.equal(above(words, [word(0, 60), word(0, 20), word(72, 60), word(0, 30, 1)], 288, 8)[0].arc, undefined)
 })

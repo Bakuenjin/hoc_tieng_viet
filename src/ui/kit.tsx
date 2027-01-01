@@ -4,6 +4,7 @@ import icons from '../../design/icons.json'
 import type { Voice } from '../content/types'
 import { onVoice, play } from '../lib/audio'
 import { tr } from '../lib/lang'
+import type { Span } from '../lib/scene'
 import { nfc, tokens, type Tone } from '../lib/vi'
 import { marksCollide, sharedLetter } from '../lib/correct'
 import { place } from '../lib/place'
@@ -40,6 +41,26 @@ export const Mark = ({ color, children, vi }: { color: 'yellow' | 'pink' | 'blue
     {children}
   </span>
 )
+
+/** A text in which a few places are marked, because they decide the sentence. */
+export const Weighed = ({ text, spans }: { text: string; spans: Span[] }) => {
+  let at = 0
+  return (
+    <>
+      {spans.map(([from, to]) => {
+        const before = text.slice(at, from)
+        at = to
+        return (
+          <Fragment key={from}>
+            {before}
+            <Mark color="pink">{text.slice(from, to)}</Mark>
+          </Fragment>
+        )
+      })}
+      {text.slice(at)}
+    </>
+  )
+}
 
 /** Whatever is inside, the next line starts on the grid again. */
 export function Snap({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
@@ -106,6 +127,23 @@ export const IconButton = ({ icon, label, caption, onClick }: { icon: IconName; 
       </span>
     )}
   </span>
+)
+
+export interface Tool {
+  icon: IconName
+  label: string
+  onClick: () => void
+}
+
+/** Up to three helpers in one drawn box. */
+export const Tools = ({ list }: { list: Tool[] }) => (
+  <div className="tools" style={{ width: k(2 * list.length) }}>
+    {list.map((t) => (
+      <button key={t.icon} type="button" aria-label={t.label} title={t.label} onClick={t.onClick}>
+        <Icon name={t.icon} />
+      </button>
+    ))}
+  </div>
 )
 
 /** One box, but a larger area to tap. */
@@ -397,7 +435,7 @@ export function wordsOf(sentence: string): { shown: string; token: string }[] {
 export type HandWord = Marked
 
 /** The letters stay as they were written. The right accent is set in red, the wrong one turns pale behind it. */
-function RedAccents({ given, right }: { given: string; right: string }) {
+export function RedAccents({ given, right }: { given: string; right: string }) {
   const base = useRef<HTMLSpanElement>(null)
   const ready = useFonts()
   const mine = [...nfc(given)]
@@ -436,6 +474,18 @@ function RedAccents({ given, right }: { given: string; right: string }) {
   )
 }
 
+/** What the red pen does to one written word. */
+export const PenMark = ({ mark }: { mark?: Marked['mark'] }) =>
+  mark === 'struck' ? (
+    <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+      <path pathLength={1} d="M0 6C30 1 60 9 100 3" />
+    </svg>
+  ) : mark === 'ring' ? (
+    <svg className="pen ringed" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+      <path pathLength={1} d="M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12" />
+    </svg>
+  ) : null
+
 /** Handwriting. Every line starts on a box, and all words keep the same space. `fresh`: the red pen corrects it now. */
 export function Hand({ words, double, pencil, fresh, late }: { words: HandWord[]; double?: 'still' | 'fresh'; pencil?: boolean; fresh?: boolean; /** The lines below wait so many ms. */ late?: number }) {
   useFonts()
@@ -446,7 +496,7 @@ export function Hand({ words, double, pencil, fresh, late }: { words: HandWord[]
   useLayoutEffect(() => {
     if (!fresh || drawn.current) return
     drawn.current = true
-    correctByHand(ref.current!, words, redPen(words).strokes)
+    correctByHand(ref.current!, redPen(words).strokes)
   }, [fresh, words])
   // The gap is three boxes wide, or two when that saves a line.
   const gap = words.findIndex((w) => w.mark === 'gap')
@@ -462,21 +512,7 @@ export function Hand({ words, double, pencil, fresh, late }: { words: HandWord[]
         const body = (
           <>
             {w.right ? <RedAccents given={w.text} right={w.right} /> : <span>{w.text}</span>}
-            {w.mark === 'struck' && (
-              <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength={1} d="M0 6C30 1 60 9 100 3" />
-              </svg>
-            )}
-            {w.mark === 'added' && (
-              <svg className="pen hook" viewBox="0 0 12 9" aria-hidden="true">
-                <path pathLength={1} d="M1 8.5C3 6 5 3 6 .5C7 3 9 6 11 8.5" />
-              </svg>
-            )}
-            {w.mark === 'ring' && (
-              <svg className="pen ringed" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength={1} d="M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12" />
-              </svg>
-            )}
+            <PenMark mark={w.mark} />
           </>
         )
         return (

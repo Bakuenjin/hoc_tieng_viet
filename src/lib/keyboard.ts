@@ -9,7 +9,7 @@ export function space({ page, seen, box }: { /** Height of the page, as styles.c
   return { keys: Math.max(0, page - seen), gap }
 }
 
-/** First the hint goes, then the task is written smaller, and last the free box between links and button goes. */
+/** First the rows that are only there so that every exercise has the same places, then the free box inside the task, and last the ones around the progress. */
 const LEVELS = ['roomy', 'close', 'tight', 'full']
 
 const root = globalThis.document?.documentElement
@@ -22,11 +22,11 @@ let width = 0
 /** How high the keyboard was the last time. With that, the next exercise is laid out before it comes up again. */
 let last = 0
 let expected = 0
-let laid: { field: Element; seen: number } | null = null
+let laid: { field: Element; seen: number; rows?: string } | null = null
 
 const box = () => 1.5 * parseFloat(getComputedStyle(root).fontSize)
 
-/** Lays the exercise out for the keyboard, or for the whole page once it is gone. */
+/** Makes room for the keyboard. What is decided then also stays after the check, so that nothing moves when the keyboard goes. */
 export function settle() {
   // Whoever enlarged the page by hand decides alone what to look at.
   if (!view || view.scale > 1.05) return
@@ -39,9 +39,15 @@ export function settle() {
   const field = active?.matches(FIELD) ? active : null
   const covered = tall - view.height > LEAST
   if (covered) last = tall - view.height
-  if (!field || !(covered || performance.now() < expected)) {
-    delete root.dataset.keys
+  if (!document.querySelector('.desk[data-typed]')) {
+    delete root.dataset.fit
+    delete root.dataset.long
     laid = null
+  }
+  if (!field || !(covered || performance.now() < expected)) {
+    // The page stays as long as it was, or it would jump back.
+    if ('keys' in root.dataset) root.style.setProperty('--hold', `${scrollY + innerHeight}px`)
+    delete root.dataset.keys
     return
   }
 
@@ -51,34 +57,34 @@ export function settle() {
   root.style.setProperty('--keys', `${keys}px`)
   root.style.setProperty('--gap', `${gap}px`)
   root.style.setProperty('--pan', `${view.offsetTop}px`)
-  root.dataset.keys ??= LEVELS[0]
-  const col = field.closest('.run .col')
-  const foot = col?.querySelector<HTMLElement>('.foot')
-  if (!col || !foot) return
+  root.dataset.keys = ''
+  const bar = field.closest('.desk')?.querySelector<HTMLElement>('.bar')
+  if (!bar) return
 
-  /** Where the page ends, with so many more boxes for the answer. */
-  const end = (more = 0) => {
-    const above = [...col.children].filter((e) => e !== foot && e.getClientRects().length).at(-1)!
-    return above.getBoundingClientRect().bottom + scrollY + more * k + foot.offsetHeight
-  }
-  // Decided once. While somebody writes, nothing changes its size.
-  if (laid?.field !== field || laid.seen !== seen) {
-    laid = { field, seen }
-    const { rows, lines } = (field.closest('.writing') as HTMLElement).dataset
-    const more = 3 * Math.max(0, Number(rows ?? 1) - Number(lines ?? 1))
+  /** Where the button would end if it did not stick above the keyboard. */
+  const air = () => parseFloat(getComputedStyle(bar).marginTop)
+  const end = () => bar.previousElementSibling!.getBoundingClientRect().bottom + scrollY + air() + bar.offsetHeight
+  const fits = () => end() <= seen - k / 2 + 1
+  // Decided once. While somebody writes, nothing changes its place.
+  // Only the lines that the answer gets from the start can still change, once the typeface is there.
+  const { rows } = field.closest<HTMLElement>('.writing')!.dataset
+  if (laid?.field !== field || laid.seen !== seen || laid.rows !== rows) {
+    laid = { field, seen, rows }
     for (const level of LEVELS) {
-      root.dataset.keys = level
-      if (end(more) <= seen + 1) break
+      root.dataset.fit = level
+      if (fits()) break
     }
   }
 
-  if (end() <= seen + 1) {
+  if (fits()) {
+    delete root.dataset.long
     if (scrollY || view.offsetTop) scrollTo(0, 0)
     return
   }
-  // Too long for this phone: at least the line that is written on stays in sight.
+  // Too long for this phone: the page can roll, and at least the line that is written on stays in sight.
+  root.dataset.long = ''
   const line = field.closest('.writing')!.getBoundingClientRect()
-  const below = line.bottom - (view.offsetTop + seen - foot.offsetHeight)
+  const below = line.bottom - (view.offsetTop + seen - gap - bar.offsetHeight - air())
   if (below > 0) scrollBy(0, Math.ceil(below / k) * k)
   else if (line.top < view.offsetTop) scrollBy(0, Math.floor((line.top - view.offsetTop) / k) * k)
 }

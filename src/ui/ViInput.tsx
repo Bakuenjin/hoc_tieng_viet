@@ -11,7 +11,7 @@ let hasOwnKeyboard = false
 export const typesTelex = () => isComputer() && !hasOwnKeyboard
 
 /** Lines to write Vietnamese on. A long sentence goes on in the next line. On a computer, plain keys become Vietnamese letters: aa is â, as is á. */
-export function ViInput({ field, value, onChange, label, rows = 1 }: { field: RefObject<HTMLTextAreaElement | null>; value: string; onChange: (v: string) => void; label: string; /** Lines that are kept free above a phone's keyboard. */ rows?: number }) {
+export function ViInput({ field, value, onChange, label, rows = 1, hint }: { field: RefObject<HTMLTextAreaElement | null>; value: string; onChange: (v: string) => void; label: string; /** Lines that are always there. */ rows?: number; /** Stands on the line until something is written. */ hint?: string }) {
   const caret = useRef<number | null>(null)
   const change = useRef(onChange)
   change.current = onChange
@@ -57,7 +57,8 @@ export function ViInput({ field, value, onChange, label, rows = 1 }: { field: Re
   }, [field, value])
 
   return (
-    <div className="writing lines g1" data-rows={rows} data-lines={lines} style={{ '--lines': lines } as CSSProperties}>
+    <div className="writing lines" data-rows={rows} style={{ '--lines': Math.max(rows, lines) } as CSSProperties}>
+      {hint && !value && <p className="small pencil hint">{hint}</p>}
       <textarea ref={field} rows={1} value={value} onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))} lang="vi" autoCapitalize="off" autoCorrect="off" {...NO_AUTOFILL} spellCheck={false} enterKeyHint="go" aria-label={label} />
     </div>
   )

@@ -1,5 +1,5 @@
 // Movements that depend on where things stand. Everything else moves in styles.css. All of it is a pen, paper or a hand.
-import type { Marked, Stroke } from '../lib/redpen'
+import type { Stroke } from '../lib/redpen'
 import { moves, sound } from '../lib/sounds'
 
 const OUT = 'cubic-bezier(.2,.7,.3,1)'
@@ -26,33 +26,11 @@ const draw = (path: Element | null, start: number, ms: number, easing = OUT) =>
 const HIDDEN = { clipPath: 'inset(-20% 100% -40% -10%)' }
 const WRITTEN = { clipPath: 'inset(-20% -10% -40% -10%)' }
 
-/** The red pen corrects a written sentence, stroke by stroke, and the other words make room for what it adds. */
-export function correctByHand(p: HTMLElement, words: Marked[], strokes: Stroke[]) {
+/** The red pen corrects a written sentence, stroke by stroke. What it adds stands above the line, so the other words stay where they are. */
+export function correctByHand(p: HTMLElement, strokes: Stroke[]) {
   if (!strokes.length) return
   if (!moves()) return void sound.wrong()
-  const nodes = [...p.querySelectorAll<HTMLElement>(':scope > .w')]
-  const adds = strokes.filter((s) => s.do === 'write' || s.do === 'travel')
-  const rects = () => nodes.map((n) => n.getBoundingClientRect())
-
-  // Where every word stands before, between and after the additions.
-  adds.forEach((s) => (nodes[s.at].style.display = 'none'))
-  const steps = [rects()]
-  adds.forEach((s) => {
-    nodes[s.at].style.display = ''
-    steps.push(rects())
-  })
-  const last = steps[steps.length - 1]
-  const room = adds.map((s, i) => Math.min(150, (adds[i + 1]?.start ?? Infinity) - s.start))
-  const end = adds.length ? adds[adds.length - 1].start + room[room.length - 1] : 0
-  nodes.forEach((n, i) => {
-    if (adds.some((s) => s.at === i)) return
-    const off = steps.map((r) => `translate(${r[i].left - last[i].left}px, ${r[i].top - last[i].top}px)`)
-    if (new Set(off).size === 1) return
-    const frames: Keyframe[] = [{ transform: off[0], offset: 0 }]
-    adds.forEach((s, k) => frames.push({ transform: off[k], offset: s.start / end, easing: INOUT }, { transform: off[k + 1], offset: Math.min(1, (s.start + room[k]) / end) }))
-    go(n, frames, 0, end, 'linear')
-  })
-
+  const nodes = [...p.querySelectorAll<HTMLElement>(':scope > .w, :scope > .over')]
   const ink = getComputedStyle(p).color
   for (const s of strokes) {
     const word = nodes[s.at]
@@ -70,9 +48,8 @@ export function correctByHand(p: HTMLElement, words: Marked[], strokes: Stroke[]
       sound.write(s.start + lead, s.ms - lead, s.letters)
     }
     if (s.do === 'travel') {
-      const k = adds.indexOf(s)
-      travel(p, words[s.at].text, steps[k][s.from], steps[k + 1][s.at], s.start, s.ms)
-      go(text, [{ opacity: 0 }, { opacity: 0 }], s.start, s.ms)
+      travel(text, nodes[s.from].getBoundingClientRect(), s.start, s.ms)
+      draw(p.querySelector('.arc path'), s.start, s.ms, INOUT)
       draw(word.querySelector('.hook path'), s.start + s.ms, 80)
       sound.stroke(s.start, s.ms, 0.95)
       sound.stroke(s.start + s.ms, 70, 0.7)
@@ -89,32 +66,17 @@ export function correctByHand(p: HTMLElement, words: Marked[], strokes: Stroke[]
   }
 }
 
-/** A copy of the word flies in an arc from the wrong place to the right one. */
-function travel(p: HTMLElement, text: string, from: DOMRect, to: DOMRect, start: number, ms: number) {
-  const o = p.getBoundingClientRect()
-  const [ax, ay, bx, by] = [from.left - o.left, from.top - o.top, to.left - o.left, to.top - o.top]
-  const high = Math.min(34, 14 + Math.abs(ax - bx) / 5)
-  const ghost = document.createElement('span')
-  ghost.className = 'w ghost'
-  ghost.setAttribute('aria-hidden', 'true')
-  ghost.append(Object.assign(document.createElement('span'), { textContent: text }))
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('class', 'trail')
-  svg.setAttribute('aria-hidden', 'true')
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  const mid = from.width / 2
-  path.setAttribute('pathLength', '1')
-  path.setAttribute('d', `M${ax + mid} ${ay + 14}Q${(ax + bx) / 2 + mid} ${Math.min(ay, by) + 14 - 2 * high} ${bx + mid} ${by + 14}`)
-  svg.append(path)
-  p.append(svg, ghost)
-  const frames = Array.from({ length: 13 }, (_, i) => {
+/** The red word flies in an arc from where the learner put it to where it belongs. */
+function travel(node: Element, from: DOMRect, start: number, ms: number) {
+  const to = node.getBoundingClientRect()
+  const [dx, dy] = [from.left + from.width / 2 - to.left - to.width / 2, from.top + from.height / 2 - to.top - to.height / 2]
+  const high = Math.min(20, 8 + Math.abs(dx) / 8)
+  const frames = Array.from({ length: 13 }, (_, i): Keyframe => {
     const t = i / 12
-    return { transform: `translate(${ax + (bx - ax) * t}px, ${ay + (by - ay) * t - 4 * high * t * (1 - t)}px) rotate(${-5 * Math.sin(Math.PI * t)}deg)` }
+    return { opacity: 1, transform: `translate(${dx * (1 - t)}px, ${dy * (1 - t) - 4 * high * t * (1 - t)}px) rotate(${-5 * Math.sin(Math.PI * t)}deg)` }
   })
-  if (start) ghost.animate([{ opacity: 0 }, { opacity: 0 }], { duration: start })
-  go(ghost, frames, start, ms, INOUT).onfinish = () => ghost.remove()
-  draw(path, start, ms, INOUT)
-  svg.animate([{ opacity: 1 }, { opacity: 0 }], { delay: start + ms, duration: 160, fill: 'forwards' }).onfinish = () => svg.remove()
+  if (start) node.animate([{ opacity: 0 }, { opacity: 0 }], { duration: start })
+  node.animate(frames, { delay: start, duration: ms, easing: INOUT })
 }
 
 /** Where a slip lies, and how crooked. */

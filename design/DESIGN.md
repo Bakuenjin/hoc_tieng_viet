@@ -42,7 +42,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Jede Seite ist ganze Kästchen hoch, unten wird nie eins angeschnitten. Was vom Fenster übrig bleibt, gehört dem Umschlag. Am Handy wachsen die Laschen um diesen Rest, 50 bis 73 px, die offene ist immer 10 px länger. Unter ihr bleiben 8 px, auf einem iPhone dazu der Platz für den Home-Strich.
 - Links sind 3 Kästchen Rand: eins bleibt frei, in Spalte 2 stehen Haken, Kreuze und Lautsprecher, dann kommt die rote Linie und noch ein freies Kästchen. Inhalt beginnt in Spalte 4. Rechts ist am Handy 1 Kästchen Rand, ab 800 px sind es auch 3. Was übrig bleibt, bleibt weiß.
 - Der Inhalt braucht mindestens 12 Kästchen. Auf Handys unter 384 px Breite sind es deshalb links nur 2 Kästchen Rand, und die Zeichen stehen ganz außen.
-- Die Handytafeln im Baukasten zeigen noch den schmalen Rand mit 13 Kästchen Inhalt.
+- Die Handytafeln im Baukasten zeigen noch den schmalen Rand mit 13 Kästchen Inhalt, außer den Übungen mit Schreiblinie.
 - 1 Kästchen Abstand nach einem Titel, 2 zwischen Abschnitten.
 - Text 1 hoch, Knöpfe und Felder 2 hoch, Icons 1 mal 1, Tippflächen mindestens 2 mal 2. Kleinere Icons bekommen eine unsichtbare größere Tippfläche.
 
@@ -79,13 +79,13 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 | Zeichen | Bedeutung |
 |---|---|
-| Marker | Darum geht es, einmal pro Abschnitt |
+| Marker | Darum geht es, einmal pro Abschnitt. In der Situation einer Übung bis zu zweimal: wer der andere ist und, wenn es zählt, wer man selbst ist |
 | Unterstrichen | Kann man antippen, nur in Druckschrift |
 | Wortzettel | Vietnamesisches Wort, das man antippen oder verschieben kann |
 | Linie über die ganze Breite | Überschrift |
 | Doppelt unterstrichen | Fertig und richtig. Ein halbes Kästchen unter der Zeile, damit die Punkte frei bleiben |
 | Rot durchgestrichen | Falsch, bleibt lesbar |
-| Rotes Wort mit Häkchen davor | Fehlt an dieser Stelle. Nach einem durchgestrichenen Wort steht so das richtige |
+| Rotes Wort über der Zeile | In Druckschrift, in der freien Reihe darüber. Mit Häkchen nach unten fehlt es an dieser Stelle, über einem durchgestrichenen Wort ist es das richtige |
 | Roter Akzent am Buchstaben | Nur der Akzent stimmt nicht. Der richtige steht rot an seinem Platz, der geschriebene wird blass. Bis zu 3 solche Wörter sind eingekreist |
 | Rote Wellenlinie | Unsicher, kommt bald wieder |
 | Rot eingekreist | Genau hier war der Fehler |
@@ -99,6 +99,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Neben:** 2 px umrandet. Bis zu zwei.
 - **Klein:** unterstrichener Text.
 - **Nur Icon:** 2 mal 2 umrandet, mit kleinem Wort darunter, wo Platz ist.
+- **Hilfen:** bis zu drei Icons in einem gemeinsamen Kasten, je 2 breit, mit einem Strich dazwischen. Ohne Wort, aber immer mit Vorlesenamen.
 - **Wortzettel:** lose und leicht schief. Auf der Linie rasten sie ein und bleiben Zettel, bis geprüft wird. Erst das Ergebnis steht in Schreibschrift.
 - Antippen schickt einen Wortzettel ans Ende der Reihe oder zurück. Gezogen kommt er genau dorthin, wo man ihn loslässt, auch innerhalb der Reihe. Unter der Linie losgelassen, geht er zurück. Beides geht immer, Ziehen ist nie nötig.
 - **Kästchen zum Ankreuzen:** Das Wort steht 8 px neben seinem Kästchen, zum nächsten Kästchen bleibt deutlich mehr. Mehrere nebeneinander sind je 4 breit.
@@ -106,7 +107,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Auf gelben Zetteln:** dunkle Druckfarbe mit gelber Schrift. Violett wirkt auf Gelb schmutzig.
 - Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: Linienfarbe mit Schrift in Bleistift.
 - Auswahl und Schalter sind Kästchen zum Abhaken.
-- Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis darunter hält ein Kästchen Abstand.
+- Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis steht klein auf der leeren Linie und geht beim ersten Buchstaben.
 - Der Cursor bleibt im Schreibfeld, egal welchen Knopf der Aufgabe man drückt.
 - **Code:** eine Ziffer pro Kästchen, in vier umrandeten Fünfergruppen, zwei nebeneinander. Steht gedruckt, als Abschnitt. Beim Eingeben ist eine Gruppe gestrichelt, bis sie voll ist, und das nächste Kästchen ist blau. Nur Ziffern, weil eine vietnamesische Tastatur Buchstaben wie „dd“ beim Tippen verändert.
 - Lange Sätze gehen in der nächsten Zeile weiter. Jede Zeile ist 2 hoch, dazwischen bleibt ein Kästchen frei. „g“ hängt 18 px nach unten, „Ổ“ ragt 39 px nach oben, so berühren sie sich nie.
@@ -120,6 +121,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - **Langsam** ist die Schnecke aus Lucide (ISC-Lizenz), unverändert und ohne Schallwelle. Sie ist das einzige übernommene Zeichen, der Lizenztext steht in `public/licenses.txt`.
 - **Gespräch** ist eine Sprechblase mit zwei Schriftzeilen.
 - **Wörter** ist ein Stapel Karteikarten mit dem Buchstaben ă.
+- **Wortzettel** sind zwei versetzte Zettel, **Tippen** ist eine Tastatur. Beide wechseln die Art zu schreiben.
 
 ## 8. Navigation (Blatt 5 und 11)
 
@@ -145,7 +147,22 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 ## 10. Übungen (Blatt 8)
 
-Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort, Urteil, Knopf. Eine Situation steht klein darüber, aber nur, wenn man sie zum Lösen braucht.
+**Wer schreibt, findet alles immer am selben Platz. Beim Prüfen kommt nur etwas dazu, nichts rückt, nichts wechselt die Größe.** Das gilt für Sätze, Wörter, Zahlen und Gespräche, mit Tastatur und mit Wortzetteln, am Handy und am Computer. Gebaut in `src/ui/run/desk.tsx`, gezeichnet in `kit/desk.py`.
+
+| Reihe | Was | Verhalten |
+|---|---|---|
+| 2 | Kopf mit Kreuz und Kästchen | |
+| ab 4 | **Aufgabe:** Situation oder Anweisung als Text, darunter der Satz in 18 px halbfett | Wächst von oben nach unten. Dazwischen ist genau ein Kästchen frei, ab zusammen 5 Reihen keins. Was übrig bleibt, liegt vor der Schreiblinie, nie in der Aufgabe |
+| 10 bis 14 | **Antwort:** zwei Linien, von Anfang an | Liegt fest. Drei Linien nur, wenn die Lösung sie braucht |
+| 17 und 18 | **Leiste:** links 6 breit die Hilfen, rechts der Knopf, am Handy den Rest breit, am Computer 9 | Liegt fest. Aus Check wird am selben Platz Continue |
+| ab 20 | Tastatur, Wortzettel oder Akzente zur Auswahl. Danach das **Ergebnis** | Lösung in Druckschrift, kleine Bedeutung, ein Grund |
+
+- **Situation:** in Textgröße, nie klein. Markiert ist, was die Anrede entscheidet, zum Beispiel „a little older than you“. Die Stellen findet `src/lib/scene.ts`. Bei einer Anweisung ist markiert, was herauskommen soll.
+- **Ist der Ton die Aufgabe,** stehen Lautsprecher und Schnecke dort, wo sonst der Satz steht. Sonst stehen sie in der Leiste.
+- **Schreibschrift ist nur, was man selbst geschrieben hat.** Aufgabe und Lösung sind gedruckt.
+- **Ein Grund, ein Platz.** Sagt er nur, was der Rotstift getan hat, folgt die Regel dazu. Einen gelben Zettel gibt es hier nicht.
+
+Übungen zum Antippen bleiben beim alten Aufbau: Kopf, Aufgabe groß (24 px), Antwort, Urteil, Knopf unten. Auch dort steht die Situation in Textgröße und markiert, aber nur, wenn man sie zum Lösen braucht.
 
 **Nur zeigen, was man zum Lösen braucht.** Nichts doppelt sagen und nie die halbe Lösung verraten. Die Übersetzung kommt nach der Antwort, unter den richtigen Satz.
 
@@ -159,15 +176,14 @@ Aufbau von oben nach unten: Kopf mit Kreuz und Kästchen, Aufgabe groß, Antwort
 | Gespräch | Der Satz des anderen zum Lesen und Hören, dann wie beim Satzbauen. Seine Übersetzung kommt erst nach der Antwort |
 | Wort schreiben | Bedeutung. Der Hinweis zu den Akzenten nur bei den ersten 5 Wörtern. Wer den Akzent gleich mittippt, bekommt die Auswahlkästen nicht zu sehen |
 
-- **Richtig:** Die Antwort wird doppelt unterstrichen, danach spricht die Stimme. Darunter steht der Grund, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
-- **Fehlende und falsche Wörter** korrigiert der Rotstift direkt im Satz. Bei mehr als 6 Änderungen, oder wenn mehr falsch als richtig ist, streicht er nur durch.
+- **Richtig:** Die Antwort wird doppelt unterstrichen, danach spricht die Stimme. Der Grund steht dabei, denn vielleicht war sie nur geraten. Weiter geht es mit Continue.
+- **Fehlende und falsche Wörter** schreibt der Rotstift über die Zeile, in die freie Reihe. So bleibt jedes eigene Wort stehen. Bei mehr als 6 Änderungen, oder wenn mehr falsch als richtig ist, streicht er nur durch.
 - Verglichen wird immer mit der richtigen Lösung, die dem eigenen Satz am nächsten ist. Was richtig geschrieben ist, wird nie durchgestrichen. Ein vergessenes letztes Wort steht vor dem Satzzeichen.
 - Der Grund nennt das Wort: „**phải** is missing“, nie „Something is missing“.
 - **Akzente** zählen in Sätzen nicht, nur beim Wörterschreiben. Wer sie versucht, darf nie schlechter dastehen als jemand, der sie weglässt. Stimmen die Wörter, ist der Satz richtig und doppelt unterstrichen, und der Rotstift korrigiert die Akzente darin. Der Hinweis dazu steht ohne Haken.
 - Falsche Akzente werden direkt im Satz gezeigt, nie nur mit Worten. Gehören beide Akzente über den Buchstaben, rückt der richtige 7 px höher.
-- Zwischen der eigenen Antwort und dem Grund bleibt ein Kästchen frei, damit kein „g“ in den Text hängt.
-- Das gilt überall, auch bei Wörtern und Tönen. Nichts springt von selbst weiter.
-- **Falsch:** Die eigene Antwort bleibt stehen und wird rot korrigiert. Ein Wort an der falschen Stelle wird durchgestrichen, wandert im Bogen an seinen Platz und steht dort rot. Darunter steht der richtige Satz, dazu ein Satz mit dem Grund. Weiter geht es erst mit Continue.
+- Nichts springt von selbst weiter, auch nicht bei Wörtern und Tönen.
+- **Falsch:** Die eigene Antwort bleibt stehen, das Kreuz steht daneben im Rand. Ein Wort an der falschen Stelle wird durchgestrichen und wandert im Bogen über den Platz, an den es gehört. Der Bogen bleibt stehen, wenn beide in derselben Zeile sind. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch. Er steht im Satz wie ein Wort, mit derselben Lücke davor und danach. Spart das eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
 - Kästchen zählen nur den ersten Versuch. Falsche sind rot und bleiben es, auch wenn die Aufgabe am Ende noch einmal kommt und stimmt. Das gilt für Übungen, Töne und Tests. Gibt es mehr Aufgaben als Kästchen, teilen sich zwei eins, und es wird rot, sobald eine davon falsch war. Beim Wörterlernen und bei Fragen zum Text zeigen die Kästchen, wie viel schon sitzt, dort gibt es kein Rot.
 - **Handschrift** ist, was der Lernende schreibt, auch Zahlen. Was andere sagen, steht gedruckt.
@@ -209,9 +225,9 @@ Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist g
 - **Zwei Sprachen:** Alles, was die App sagt, gibt es auf Englisch und Deutsch, und Deutsch ist meist länger. Jede Seite wird in beiden Sprachen gemessen. Ein kleines Wort unter einem Icon-Knopf beginnt mit dem Knopf und darf rechts darüber hinausragen, aber nie das nächste berühren.
 - Titel brechen um und brauchen dann 4 Reihen. Sätze brechen nur zwischen Wörtern um.
 - Zwei Knöpfe nebeneinander brauchen 12 Kästchen, sonst stehen sie untereinander.
-- **Knopf einer Übung:** Er bleibt beim Scrollen im Bild. Unter ihm ist dabei immer ein ganzes Kästchen frei, am Ende der Seite sind es zwei.
-- **Mit Tastatur am Handy:** Sie verdeckt die untere Hälfte der Seite. Eine Übung nutzt dann nur den Teil darüber, der Knopf steht direkt über der Tastatur, die Laschen sind weg. Unter dem Knopf bleibt ein halbes bis anderthalb Kästchen frei, darüber stimmt das Raster.
-- Reicht der Platz nicht für zwei Zeilen Antwort, fällt der Reihe nach etwas weg: der kleine Hinweis, dann steht die Aufgabe in der Größe eines Abschnitts (18 px, 1 hoch, nicht unterstrichen), zuletzt das freie Kästchen zwischen Links und Knopf. Entschieden wird das einmal, beim Schreiben ändert sich keine Größe mehr. Reicht auch das nicht, rollt die Seite, und die Zeile, in der man schreibt, bleibt zu sehen.
+- **Knopf einer Übung zum Antippen:** Er bleibt beim Scrollen im Bild. Unter ihm ist dabei immer ein ganzes Kästchen frei, am Ende der Seite sind es zwei.
+- **Mit Tastatur am Handy:** Sie verdeckt nur den Teil unter der Leiste, und dort steht danach das Ergebnis. Die Laschen sind so lange weg. Auf einem iPhone mit 793 px Höhe passt das bei 97 von 100 Aufgaben ohne jede Änderung.
+- Reicht der Platz nicht, fällt der Reihe nach etwas weg: die leeren Reihen vor der Schreiblinie und über der Leiste, dann das freie Kästchen in der Aufgabe, zuletzt die freien Reihen um den Kopf. Entschieden wird das einmal, und es bleibt auch nach dem Prüfen so. Schriftgrößen ändern sich nie. Reicht auch das nicht, rollt die Seite, der Knopf bleibt über der Tastatur, und die Zeile, in der man schreibt, bleibt zu sehen.
 - In Schreibfeldern soll das iPhone weder Kontaktdaten noch Wörter vorschlagen. Jedes Feld bekommt dafür `NO_AUTOFILL` aus `src/lib/autofill.ts`.
 - Alles zu Bewegung und Klang steht in Abschnitt 16.
 
@@ -267,8 +283,9 @@ Fragen, die jedes Element besteht:
 | Übungen mit offener Tastatur | gebaut | 30.12.2026 |
 | Sync: Code in Kästchen (Blatt 4), Tafeln „Sync“ bis „SyncDelete“ | gebaut | 30.12.2026 |
 | Sprachwahl in den Settings (Kästchen zum Ankreuzen, wie beim Papier), Deutsch für Oberfläche, Kapitel 1 und 2 | gebaut | 01.01.2027 |
+| Übungen mit Schreiblinie: feste Plätze, Hilfen neben dem Knopf, Situation markiert, Rotstift über der Zeile (Blatt 8), Tafeln „Type“ bis „Talk“ und „DesktopType“ | gebaut | 01.01.2027 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
-| Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
+| Hauptknopf bleibt in Übungen zum Antippen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
 
 ## 15. Lernen im Heft
@@ -291,7 +308,7 @@ Alles, was sich bewegt oder klingt, ist ein Stift, Papier oder die Hand der Lehr
 | Anlass | Was passiert | Dauer |
 |---|---|---|
 | Richtig | Haken, dann zwei schnelle Striche unter den Satz | 285 ms |
-| Falsch | Der Rotstift streicht durch, schreibt hinein, kreist ein, verschiebt. Die anderen Wörter machen Platz | meist unter 500, nie über 750 ms |
+| Falsch | Der Rotstift streicht durch, schreibt darüber, kreist ein, verschiebt. Die anderen Wörter bleiben stehen | meist unter 500, nie über 750 ms |
 | Wortzettel | Hebt sich, fliegt in einem Zug, landet. Die anderen rücken nach | 170 bis 280 ms, je nach Weg |
 | Wortzettel ziehen | Er liegt in der Hand, etwas größer und mit tieferem Schatten. Die anderen machen sofort Platz, wo er landen würde | folgt dem Finger |
 | Fortschritt | Das Kästchen wird mit dem Bleistift ausgemalt, sobald die nächste Aufgabe kommt | 260 ms |
@@ -317,6 +334,6 @@ Das zeichnet alle Tafeln neu, schreibt `src/tokens.css` und `icons.json` und pr�
 
 Die echte App misst `http://localhost:5173/design/kit/app.html`: alle Seiten in fünf Breiten, mit dem Lernstand und der Sprache, die gerade im Browser gespeichert sind. Dort darf nichts gemeldet werden, weder auf Englisch noch auf Deutsch. Auch Wörter, die nicht in ihren Knopf oder ihre Lasche passen, werden gemeldet.
 
-Screens stehen in `kit/screens.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.
+Screens stehen in `kit/screens.py`, Übungen mit Schreiblinie in `kit/desk.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.
 
 Bewegung und Klang lassen sich auf einer eigenen Probeseite ausprobieren: `http://localhost:5173/design/kit/motion.html`. Die Geräusche entstehen in `src/lib/pens.ts` aus Rauschen und haben absichtlich keine Tonhöhe, damit sie den vietnamesischen Tönen nicht in die Quere kommen.

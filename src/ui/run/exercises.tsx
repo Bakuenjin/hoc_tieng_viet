@@ -5,21 +5,24 @@ import { cap, SELVES } from '../../content/people'
 import type { Item, Line } from '../../content/types'
 import { judge, sentenceIsRight } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
-import { accentMistakes, accentReason, closest, correct, edits, reason, worthMarking } from '../../lib/correct'
+import { accentMistakes, accentReason, closest, correct, edits, explain, worthMarking } from '../../lib/correct'
 import { tr } from '../../lib/lang'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
 import { redPen } from '../../lib/redpen'
+import { decisive, point } from '../../lib/scene'
 import { sound } from '../../lib/sounds'
 import { current, update } from '../../lib/store'
 import { study, type Answer } from '../../lib/study'
 import { normalize, plain, syllables, tokens, unglue } from '../../lib/vi'
 import { FamilyTree } from '../Family'
-import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, LinkRow, Note, Rich, Sign, Tap, TextLink, wordsOf, type HandWord } from '../kit'
+import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, Rich, Sign, Tap, TextLink, Tools, Weighed, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
 import { typesTelex, ViInput } from '../ViInput'
+import { Desk, helpersOf, linesIn, Solution, useEcho, useLines } from './desk'
 import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
-import { Slips } from './slips'
+import { useSlips } from './slips'
 import { Digits, Mean, ReplyTo } from './understand'
+import { Written } from './written'
 
 export interface Props<T extends Exercise['type']> {
   exercise: Extract<Exercise, { type: T }>
@@ -48,7 +51,7 @@ export function Echo({ item }: { item: Item }) {
 }
 
 /** The right sentence, underlined twice. What it means only comes now, unless it was part of the task. `drawn`: the answer was right, so the lines are drawn now, after so many ms. */
-export const Right = ({ text, en, words, drawn }: { text: string; en?: string; /** The learner's own sentence, with its accents corrected. */ words?: HandWord[]; drawn?: number }) => {
+export const Right = ({ text, en, drawn }: { text: string; en?: string; drawn?: number }) => {
   const double = drawn === undefined ? 'still' : 'fresh'
   const heard = useRef(false)
   useLayoutEffect(() => {
@@ -60,7 +63,7 @@ export const Right = ({ text, en, words, drawn }: { text: string; en?: string; /
     <>
       <div className="said g1">
         <Sign ok fresh={double === 'fresh'} />
-        {words ? <Hand words={words} double={double} late={drawn} fresh /> : <HandSentence text={text} double={double} late={drawn} />}
+        <HandSentence text={text} double={double} late={drawn} />
       </div>
       {en && <p className="small pencil">{en}</p>}
     </>
@@ -69,13 +72,6 @@ export const Right = ({ text, en, words, drawn }: { text: string; en?: string; /
 
 /** A tick or a stroke, where the pen has nothing else to do. */
 export const ticked = (right: boolean) => (right ? sound.stroke(0, 150, 1) : sound.wrong())
-
-const Remember = ({ children }: { children: string }) => (
-  <Note turn={1.5}>
-    <b className="strong">{tr('Remember')}</b>
-    <Rich>{children}</Rich>
-  </Note>
-)
 
 export function ExerciseView(props: Props<Exercise['type']>) {
   const { exercise } = props
@@ -112,7 +108,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const [typing, setTyping] = useState(current().settings.typing)
   const [chosen, setChosen] = useState<number[]>([])
   const [text, setText] = useState('')
-  const [result, setResult] = useState<{ right: boolean; given: string; accents?: 'missing' | 'wrong' } | null>(null)
+  const [result, setResult] = useState<{ right: boolean; given: string; accents?: 'missing' | 'wrong'; /** So many lines were there when it was checked. They stay. */ lines: number } | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const given = typing ? text : chosen.map((i) => tiles[i]).join(' ')
 
@@ -129,11 +125,16 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const check = () => {
     if (result || !given.trim()) return
     const v = typing ? judge(given, accepted) : accepts(item, given, type === 'hear') ? 'right' : 'wrong'
-    setResult({ right: sentenceIsRight(v), given: typing ? unglue(given) : given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined })
+    setResult({ right: sentenceIsRight(v), given: typing ? unglue(given) : given, accents: v === 'plain' ? 'missing' : v === 'accents' ? 'wrong' : undefined, lines: linesIn(area.current!) })
     void play(item.vi, item.voice)
   }
   const next = () => onDone({ right: !!result?.right, given: result?.given ?? '' })
   useEnter(result ? next : check)
+
+  const area = useRef<HTMLDivElement>(null)
+  const lines = useLines(area, typing ? item.vi.split(' ') : tokens(item.vi).map(display), !typing)
+  const slips = useSlips({ tiles, chosen, lines, onChange: setChosen })
+  const echo = useEcho(item)
 
   const switchInput = () => {
     update((p) => ({ ...p, settings: { ...p.settings, typing: !typing } }))
@@ -149,10 +150,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
   const target = !result ? item.vi : ownWay ? cap(result.given.trim().replace(/[.?!]*$/, '')) + (item.vi.match(/[.?!]+$/)?.[0] ?? '') : (same ?? closest(result.given, accepted))
   const accents = result?.accents === 'wrong' ? accentMistakes(result.given, target) : []
   const fix = result && !result.right ? correct(result.given, target) : null
-  const why = !result ? '' : accents.length ? accentReason(accents) : reason(item, result.given, target, typing)
   // A transformation is about one rule, and the sentence names it. Nothing is said twice.
-  const rule = type === 'change' && item.gap ? item.gap.why : roundById(topicId)?.pattern.remember
-  const note = result && !(result.right && item.gap) && rule && !why.includes(rule) ? rule : undefined
+  const rule = item.gap?.why ?? roundById(topicId)?.pattern.remember
+  // One reason, in one place. Where the pen can only say what it did, the rule follows.
+  const why = !result ? '' : accents.length ? accentReason(accents) : explain(item, result.given, target, typing, rule)
   // Typed text stays as it was written, with its capitals and full stops.
   const typed = result?.given.trim().replace(/\s+/g, ' ') ?? ''
   const asWritten = typing && typed.split(' ').length === syllables(typed).length
@@ -185,107 +186,115 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
     mine[i] = { ...w, text: w.text + stop }
   })
 
+  // The sentence as it is written, syllable by syllable, so its lines break where they broke while writing.
+  const words = typing && !moved ? inPairs(mine).flatMap((w) => (w.mark === 'added' ? [w] : w.text.split(' ').map((text) => ({ ...w, text })))) : inPairs(mine)
+  const hears = type === 'hear'
+  const other = result?.right && normalize(target) !== normalize(item.vi)
+  const en = type === 'say' ? undefined : item.en
+  const lesson = result?.right ? (accents.length ? why : rule) : why
+
   return (
-    <Frame
+    <Desk
       close={close}
       done={done}
       total={total}
-      foot={
+      typed={typing}
+      scene={
+        <>
+          {they && (
+            <p className="text said">
+              <Listen text={they.vi} voice={they.voice} margin />
+              {they.who}:{' '}
+              <b className="vi" lang="vi">
+                {they.vi}
+              </b>
+            </p>
+          )}
+          <p className="text">{type === 'say' ? <Weighed text={item.ask} spans={decisive(item.ask)} /> : hears ? tr('Write what you hear') : <Weighed text={item.from!.task} spans={point(item.from!.task)} />}</p>
+        </>
+      }
+      task={
+        hears ? (
+          <Tools list={echo.sound} />
+        ) : type === 'say' ? (
+          <h1 className="head">{item.en}</h1>
+        ) : (
+          <h1 className="head ink" lang="vi">
+            {item.from!.vi}
+          </h1>
+        )
+      }
+      answer={
+        <div ref={area}>
+          {result ? (
+            <div className="said">
+              <Sign ok={result.right} fresh />
+              <Written words={words} lines={result.lines} right={result.right} />
+            </div>
+          ) : typing ? (
+            <ViInput field={field} value={text} onChange={setText} label={tr('Your sentence in Vietnamese')} rows={lines} hint={`${tr("Accents don't count here. Try them anyway.")}${typesTelex() ? ` ${tr('Telex works: as is á.')}` : ''}`} />
+          ) : (
+            slips.line
+          )}
+        </div>
+      }
+      helpers={helpersOf(hears ? [] : echo.sound, result ? echo.record : [{ icon: typing ? 'slips' : 'keys', label: tr(typing ? 'Use word slips' : 'Type it'), onClick: switchInput }])}
+      action={
         result ? (
           <Next onClick={next} />
         ) : (
-          <>
-            <div className="between">
-              {type === 'hear' ? <span /> : <LinkRow icon="listen" onClick={() => void play(item.vi, item.voice)}>{tr('Hear it')}</LinkRow>}
-              <TextLink onClick={switchInput}>{tr(typing ? 'Use word slips' : 'Type it')}</TextLink>
-            </div>
-            <div className="g1">
-              <Button onClick={check} disabled={!given.trim()} icon="right">
-                {tr('Check')}
-              </Button>
-            </div>
-          </>
+          <Button onClick={check} disabled={!given.trim()} icon="right">
+            {tr('Check')}
+          </Button>
         )
       }
-    >
-      {they && (
-        <div className="line">
-          <Listen text={they.vi} voice={they.voice} margin />
-          <p className="small pencil">{they.who}</p>
-          <p className="speech" lang="vi">
-            {they.vi}
-          </p>
-          {/* First one has to understand it. The translation comes with the answer. */}
-          {result && <p className="small pencil">{they.en}</p>}
-        </div>
-      )}
-      {type === 'say' && (
-        <>
-          <p className="small pencil g1">{item.ask}</p>
-          <h1 className="ask">{item.en}</h1>
-        </>
-      )}
-      {type === 'hear' && (
-        <>
-          <h1 className="ask g1">{tr('Write what you hear')}</h1>
-          {!result && (
-            <div className="buttons g1">
-              <IconButton icon="listen" label={tr('Play again')} caption={tr('Again')} onClick={() => void play(item.vi, item.voice)} />
-              <IconButton icon="slow" label={tr('Play slowly')} caption={tr('Slowly')} onClick={() => void play(item.vi, item.voice, true)} />
-            </div>
-          )}
-        </>
-      )}
-      {type === 'change' && (
-        <>
-          <h1 className="ask g1">{item.from!.task}</h1>
-          <HandSentence text={item.from!.vi} pencil={!!result} />
-        </>
-      )}
-
-      {result ? (
-        <>
-          {!result.right && (
-            <>
-              <div className="g1">
-                <Hand words={mine} fresh />
-              </div>
-              {/* One free box, so the tail of a g does not hang into the text. */}
-              <div className="g1">
-                <Reason>{why}</Reason>
-              </div>
-            </>
-          )}
-          <Right text={target} en={type === 'say' ? undefined : item.en} words={accents.length ? mine : undefined} drawn={result.right ? redPen(accents.length ? mine : []).total : undefined} />
-          {result.right && normalize(target) !== normalize(item.vi) && (
-            <p className="small pencil">
-              {tr(politer(result.given, item.vi) ? 'Even more polite' : 'Also right')}: <span lang="vi">{item.vi}</span>
-            </p>
-          )}
-          {result.accents === 'missing' && <p className="small pencil g1">{tr('Compare the accents.')}</p>}
-          {accents.length > 0 && (
-            <p className="text g1">
-              <Rich>{why}</Rich>
-            </p>
-          )}
-          {result.right && item.gap && (
-            <div className="g1">
-              <Reason ok>{item.gap.why}</Reason>
-            </div>
-          )}
-          <Echo item={item} />
-          {note && <Remember>{note}</Remember>}
-        </>
-      ) : typing ? (
-        <>
-          <ViInput field={field} value={text} onChange={setText} label={tr('Your sentence in Vietnamese')} rows={2} />
-          <p className="small pencil">{tr("Accents don't count here. Try them anyway.")}{typesTelex() && ` ${tr('Telex works: as is á.')}`}</p>
-        </>
-      ) : (
-        <Slips tiles={tiles} chosen={chosen} onChange={setChosen} />
-      )}
-    </Frame>
+      below={
+        result ? (
+          <>
+            {!result.right || result.accents === 'missing' ? <Solution text={target} en={en} /> : en && <p className="small pencil">{en}</p>}
+            {result.accents === 'missing' && <p className="small pencil">{tr('Compare the accents.')}</p>}
+            {other && (
+              <p className="small pencil">
+                {tr(politer(result.given, item.vi) ? 'Even more polite' : 'Also right')}: <span lang="vi">{item.vi}</span>
+              </p>
+            )}
+            {lesson && (
+              <p className="text because">
+                <Rich>{lesson}</Rich>
+              </p>
+            )}
+            {they && (
+              <p className="small pencil g1">
+                {they.who}: {they.en}
+              </p>
+            )}
+            {echo.mine}
+          </>
+        ) : typing ? undefined : (
+          slips.bank
+        )
+      }
+    />
   )
+}
+
+/** Words that take the place of others stand over them one by one. Any other words that are missing together are written together. */
+function inPairs(words: HandWord[]): HandWord[] {
+  const out: HandWord[] = []
+  for (let i = 0; i < words.length; ) {
+    const run = (mark: string, from: number) => {
+      let n = from
+      while (words[n]?.mark === mark && !words[n].moved) n++
+      return words.slice(from, n)
+    }
+    const struck = run('struck', i)
+    const added = run('added', i + struck.length)
+    if (!added.length) out.push(...(struck.length ? struck : [words[i]]))
+    else if (struck.length === added.length) struck.forEach((w, n) => out.push(w, added[n]))
+    else out.push(...struck, { ...added[0], text: added.map((w) => w.text).join(' ') })
+    i += Math.max(1, struck.length + added.length)
+  }
+  return out
 }
 
 function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<'gap'>) {
@@ -306,7 +315,7 @@ function Gap({ exercise: { item, options }, close, done, total, onDone }: Props<
   const words: HandWord[] = wordsOf(item.vi).map((w, i) => (i === at ? { text: '', mark: 'gap' } : { text: w.shown }))
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <h1 className="ask g1">{cue}</h1>
+      <h1 className="ask g1">{cue === item.ask ? <Weighed text={cue} spans={decisive(cue)} /> : cue}</h1>
       {given === null ? (
         <div className="g1">
           <Hand words={words} />
@@ -351,7 +360,11 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   const marked: HandWord[] = words.map((w, i) => ({ text: w.shown, mark: i === (right ? given : at) ? 'ring' : undefined }))
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      {cue && <p className="small pencil g1">{cue}</p>}
+      {cue && (
+        <p className="text g1">
+          <Weighed text={cue} spans={decisive(cue)} />
+        </p>
+      )}
       <h1 className={`ask ${cue ? '' : 'g1'}`}>{tr('Tap the mistake')}</h1>
       {/* Without its meaning, "I have three sisters" would be no mistake at all. */}
       <p className="text">{tr('It should mean: {0}', item.en)}</p>

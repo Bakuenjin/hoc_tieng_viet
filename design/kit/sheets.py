@@ -1,7 +1,7 @@
 """The rule sheets, in German, and the desktop view."""
 from heft import *
 import coverprint
-from screens import patch, tap, flowing, over, entry, pattern, exercise, corrected, grammar, start, step, code, CODE, EXS, P1, P2
+from screens import patch, tap, flowing, over, entry, pattern, exercise, grammar, start, step, code, CODE, EXS, P1, P2
 
 def side(active):
     out = ""
@@ -126,15 +126,7 @@ sheet("R7-Zeilen", "Zeilen und Listen", "Listen werden geschrieben. Eine Zeile i
 
 # 8 Übungen
 def num(r, col, n): return at(r, col, 1, 1, f'<span style="width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:{c("ink")};color:{c("on")};{LEX};font-size:12px;font-weight:600;margin:1px">{n}</span>')
-sheet("R8-Uebungen", "Übungen", "Jede Übung hat denselben Aufbau. Wer eine kennt, kennt alle.",
-    drawn(6, 2, 26, 17) + num(7, 20, 1) + num(9, 20, 2) + num(11, 20, 3) + num(15, 20, 4) + num(22, 20, 5) + num(29, 20, 6)
-    + shift(tap(1, 2, "close", "Close", "H-Start") + boxes(1, 5, 10, 3), 1, 6) + t(9, 3, 13, "You tell your mother", "small", color="pencil") + t(10, 3, 13, "I haven't eaten yet.", "ask") + flowing(14, "Con", ("", "gap"), "ăn cơm ạ.", col=3)
-    + "".join(drawn(18, x, 3, 4) + hand(18, x, 4, w, extra="text-align:center;") for x, w in [(3, "chưa"), (7, "rồi"), (11, "quá")]) + icon(22, 3, "wrong", "red") + t(22, 5, 13, f'{vi("rồi","red")} comes after the verb.', color="red") + button(28, 3, 13, "Continue")
-    + "".join(num(6 + 3*i, 23, i+1) + t(6 + 3*i, 25, 21, a, weight=600) + t(7 + 3*i, 25, 23, b, "small", color="pencil", rows=2) for i, (a, b) in enumerate([
-        ("Kopf", "Schließen und Kästchen. Jede Aufgabe malt eins aus, eine falsche in Rot. Wiederholungen zählen nicht."), ("Situation", "Klein, in Bleistift. Nur wenn man sie zum Lösen braucht."), ("Aufgabe", "2 hoch: was zu tun oder zu sagen ist. Nur das Nötige, nie die halbe Lösung."),
-        ("Antwort", "Schreiblinie, Kästen oder Wortzettel. Nur eine Art pro Aufgabe."), ("Urteil", "Zeichen im Rand plus ein Satz mit dem Grund. Nie nur „falsch“."), ("Knopf", "Unten, volle Breite. Erst Check, danach Continue.")]))
-    + t(25, 23, 25, "Nach der Antwort", "head", tag="h2") + rule(26, 23, 25)
-    + icon(27, 23, "right") + t(27, 25, 23, "Richtig: doppelt unterstrichen, Ton läuft, der Grund steht dabei.") + icon(29, 23, "wrong", "red") + t(29, 25, 23, "Falsch: Deine Antwort bleibt stehen und wird rot korrigiert. Darunter steht der richtige Satz. Weiter geht es erst mit Continue.", rows=3))
+# The sheet itself is in desk.py, because it is drawn with the page of an exercise.
 
 # 9 Zettel
 def rem(x, y, w, turn=1.2): return glued(x, y, w, f'<b style="font-weight:600">Remember</b><br><span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">chưa</span> before, <span lang="vi" style="font-weight:600;color:{LIGHT["ink"]}">rồi</span> after the verb.', turn, "note", "", True)
@@ -156,7 +148,7 @@ sheet("R10-Dunkel", "Dunkelmodus", "Schwarzes Papier und Gelstifte. Raster, Grö
     + t(21, 2, 46, "So sieht es aus", "head", tag="h2") + rule(22, 2, 46)
     + t(23, 2, 13, hl("Not yet, already", "pink"), "title") + para(25, 2, 13, "Der Marker deckt im Dunkeln die ganze Schrift ab.", 2) + button(28, 2, 6, "Practise", "", "fix") + button(28, 9, 6, "Explain", "", "", "second")
     + arearow(23, "Words", "56 known", "words", "yellow", "H-WordsIndex").replace("grid-area:24/3/", "grid-area:24/19/").replace("grid-area:24/6/", "grid-area:24/22/").replace("grid-area:25/6/", "grid-area:25/22/").replace("grid-area:24/15/", "grid-area:24/30/") + shift(pattern(26, P1, 2), 16) + t(30, 18, 13, "Tinte auf Marker ist das Violett vom hellen Heft.", rows=2)
-    + shift(corrected(23), 32) + t(27, 34, 14, "Rot ist heller, aber immer noch nur für Fehler.", rows=2) + slip("chưa", 34*K+8, 29*K+6, -2) + slip("rồi", 38*K, 29*K+10, 1.5) + t(32, 34, 14, "Wortzettel sind nachts dunkler Karton."))
+    + hand(24, 34, 14, "Con" + above("chưa") + " ăn " + struck("chưa") + " cơm ạ.") + t(27, 34, 14, "Rot ist heller, aber immer noch nur für Fehler.", rows=2) + slip("chưa", 34*K+8, 29*K+6, -2) + slip("rồi", 38*K, 29*K+10, 1.5) + t(32, 34, 14, "Wortzettel sind nachts dunkler Karton."))
 H.theme(LIGHT)
 
 # 11 Größen

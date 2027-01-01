@@ -4,7 +4,7 @@
   Then open design/kit/check.html on the dev server to measure the grid.
 """
 import json, re, shutil
-import coverprint, heft as H, screens, sheets
+import coverprint, desk, heft as H, screens, sheets
 
 shutil.rmtree(H.BOARDS, ignore_errors=True)
 for old in H.CANVAS.glob("*.dc.html"): old.unlink()
@@ -12,6 +12,9 @@ for theme, folder, prefix in ((H.LIGHT, "hell", "H-"), (H.DARK, "dunkel", "N-"))
     H.theme(theme)
     for name, (title, tab, draw) in screens.SCREENS.items():
         H.write(prefix + name[2:], title, 390, 844, H.phone(tab, draw()).replace('href="H-', f'href="{prefix}'), folder)
+    for name, (title, draw) in desk.DESK.items():
+        H.write(prefix + name[2:], title, 393, 793, draw().replace('href="H-', f'href="{prefix}'), folder)
+    H.write(prefix + "DesktopType", "Write a sentence on a computer", 1280, 864, desk.computer(desk.pc2()), folder)
     H.write(prefix + "Desktop", "On a computer", 1280, 864, sheets.desktop().replace('href="H-', f'href="{prefix}'), folder)
 H.theme(H.LIGHT)
 for name, (title, height, body) in sheets.SHEETS.items():
@@ -20,7 +23,7 @@ boards = sorted((str(p.relative_to(H.BOARDS).with_suffix("")) for p in H.BOARDS.
 (H.BOARDS / "list.json").write_text(json.dumps(boards), "utf-8")
 
 # Overview to click through
-def tiles(folder, w, h, s): return "".join(f'<a href="{b}.html"><iframe src="{b}.html" title="{b.split("/")[1]}" style="width:{w}px;height:{h}px;transform:scale({s});transform-origin:0 0;border:0;pointer-events:none" loading="lazy"></iframe><span>{b.split("/")[1]}</span></a>' for b in boards if b.startswith(folder) and not b.endswith("Desktop"))
+def tiles(folder, w, h, s): return "".join(f'<a href="{b}.html"><iframe src="{b}.html" title="{b.split("/")[1]}" style="width:{w}px;height:{h}px;transform:scale({s});transform-origin:0 0;border:0;pointer-events:none" loading="lazy"></iframe><span>{b.split("/")[1]}</span></a>' for b in boards if b.startswith(folder) and "Desktop" not in b)
 (H.BOARDS / "index.html").write_text(f"""<!doctype html><html lang="de"><meta charset="utf-8"><title>Das Schulheft</title>
 <style>body{{margin:32px;font:16px/24px Lexend,system-ui,sans-serif;color:#1E1742;background:#F3F2F8}}h2{{margin:40px 0 16px}}div{{display:flex;flex-wrap:wrap;gap:24px}}a{{display:block;overflow:hidden;color:inherit}}.s a{{width:600px;height:450px}}.p a{{width:195px;height:452px}}a span{{display:block}}.s iframe{{margin-bottom:-420px}}.p iframe{{margin-bottom:-422px}}</style>
 <h1>Das Schulheft</h1><p>Regeln in Worten: design/DESIGN.md</p><h2>Regelblätter</h2><div class="s">{tiles("regeln",1200,840,.5)}</div><h2>Hell</h2><div class="p">{tiles("hell",390,844,.5)}</div><h2>Dunkel</h2><div class="p">{tiles("dunkel",390,844,.5)}</div></html>""", "utf-8")
@@ -56,4 +59,4 @@ weak = []
 for mode, d in (("hell", H.LIGHT), ("dunkel", H.DARK)):
     pairs = [(k, "paper") for k in ("text", "ink", "pencil", "red")] + [("btnon", "btn")] + [(f, m) for f in ("flag", "flagink") for m in ("yellow", "pink", "blue", "green")] + [("flag", "grey"), ("flag", "note"), ("flagink", "note"), ("flagink", "label"), ("cardtext", "card"), ("cardink", "card"), ("yellow", "onnote")]
     weak += [f"{mode}: {a} auf {b} {contrast(d[a], d[b]):.1f}" for a, b in pairs if contrast(d[a], d[b]) < 4.5]
-print(len(screens.SCREENS) + 1, "Screens hell und dunkel,", len(sheets.SHEETS), "Regelblätter. Kontraste:", weak or "alle über 4,5")
+print(len(screens.SCREENS) + len(desk.DESK) + 2, "Screens hell und dunkel,", len(sheets.SHEETS), "Regelblätter. Kontraste:", weak or "alle über 4,5")

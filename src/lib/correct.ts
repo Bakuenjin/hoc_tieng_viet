@@ -106,7 +106,18 @@ function ruleFor(words: string[], at: number): string | undefined {
 }
 
 /** The most useful single reason. `target` is the accepted sentence the learner came closest to. */
-export function reason(item: Item, given: string, target = item.vi, typed = false): string {
+export const reason = (item: Item, given: string, target = item.vi, typed = false): string => because(item, given, target, typed)[0]
+
+/** The same, followed by the rule where that helps: it is about the word that went wrong, or the reason alone says next to nothing. */
+export function explain(item: Item, given: string, target: string, typed: boolean, rule?: string): string {
+  const [text, open] = because(item, given, target, typed)
+  return !open || !rule || text.includes(rule) ? text : `${text} ${rule}`
+}
+
+/** `open`: the rule of this sentence should follow. */
+function because(item: Item, given: string, target: string, typed: boolean): [text: string, open: boolean] {
+  /** The word that the rule is about. */
+  const about = item.gap && tokens(item.vi)[item.gap.at]
   const want = tokens(target)
   const have = tokens(given)
   const changes = edits(given, target, typed)
@@ -116,28 +127,28 @@ export function reason(item: Item, given: string, target = item.vi, typed = fals
   const known = target === item.vi && [item.wrong, ...(item.wrongs ?? [])].find((w) => w && tokens(w.vi).join(' ') === have.join(' '))
 
   // Exactly a mistake the course knows, or another word where it asks for one.
-  if (known) return known.why
-  if (swapped) return swapped.why
-  if (missing.length === 1 && !extra.length && missing[0] === want.length - 1 && want.at(-1) === 'ạ') return tr('**ạ** at the end makes it polite.')
+  if (known) return [known.why, false]
+  if (swapped) return [swapped.why, false]
+  if (missing.length === 1 && !extra.length && missing[0] === want.length - 1 && want.at(-1) === 'ạ') return [tr('**ạ** at the end makes it polite.'), false]
   const { move } = correct(given, target)
-  if (move) return tr('**{0}** belongs somewhere else.', have[move.from])
-  if ([...want].sort().join() === [...have].sort().join()) return tr('Right words, different order.')
+  if (move) return [tr('**{0}** belongs somewhere else.', have[move.from]), have[move.from] === about]
+  if ([...want].sort().join() === [...have].sort().join()) return [tr('Right words, different order.'), true]
 
   // Before other words "có" is often dropped, so it needs saying that it stays here.
-  if (missing.length === 1 && !extra.length && want[missing[0]] === 'có' && want[missing[0] + 1] === 'phải') return `${tr('**có** stays here.')} ${ruleFor(want, missing[0] + 1) ?? ''}`.trim()
+  if (missing.length === 1 && !extra.length && want[missing[0]] === 'có' && want[missing[0] + 1] === 'phải') return [`${tr('**có** stays here.')} ${ruleFor(want, missing[0] + 1) ?? ''}`.trim(), false]
   if (missing.length && !extra.length) {
-    if (missing.length > 3) return tr('Several words are missing.')
+    if (missing.length > 3) return [tr('Several words are missing.'), true]
     const rule = missing.length === 1 ? ruleFor(want, missing[0]) : undefined
-    return `${tr(missing.length > 1 ? '{0} are missing.' : '{0} is missing.', list(missing.map((i) => want[i])))}${rule ? ` ${rule}` : ''}`
+    return [`${tr(missing.length > 1 ? '{0} are missing.' : '{0} is missing.', list(missing.map((i) => want[i])))}${rule ? ` ${rule}` : ''}`, !rule && missing.some((i) => want[i] === about)]
   }
-  if (extra.length && !missing.length) return extra.length > 3 ? tr('Some words do not belong here.') : tr(extra.length > 1 ? '{0} do not belong here.' : '{0} does not belong here.', list(extra.map((i) => have[i])))
+  if (extra.length && !missing.length) return [extra.length > 3 ? tr('Some words do not belong here.') : tr(extra.length > 1 ? '{0} do not belong here.' : '{0} does not belong here.', list(extra.map((i) => have[i]))), extra.length > 3]
   // Each wrong word has its right one directly behind it.
   const pairs = changes.flatMap((e, i) => {
     const after = changes[i + 1]
     return e.kind === 'extra' && after?.kind === 'missing' ? [tr('**{0}**, not **{1}**', want[after.to], have[e.at])] : []
   })
-  if (pairs.length <= 2 && pairs.length === extra.length && pairs.length === missing.length) return tr('It is {0}.', pairs.join(tr(', and ')))
-  return tr('Compare it with the right one.')
+  if (pairs.length <= 2 && pairs.length === extra.length && pairs.length === missing.length) return [tr('It is {0}.', pairs.join(tr(', and '))), missing.some((i) => want[i] === about)]
+  return [tr('Compare it with the right one.'), true]
 }
 
 export interface AccentMistake {

@@ -28,7 +28,7 @@ export function Frame({ close, done, total, children, foot }: { close: string; d
     if (before.run === run && filled > before.filled) sound.colour()
     Object.assign(before, { run, filled })
   }, [run, filled, total])
-  // Once the answer is checked, the field is gone and the page is whole again.
+  // The next exercise may have no writing line, and then the whole page is free again.
   useLayoutEffect(settle)
   // Whatever is tapped in an exercise, the cursor stays in the writing field.
   useEffect(() => {

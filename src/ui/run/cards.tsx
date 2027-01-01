@@ -9,13 +9,14 @@ import { small, tr } from '../../lib/lang'
 import { isSecure, markSeen, recall, secureWords } from '../../lib/progress'
 import { afterAnswer, meaningOptions, spellingOptions, type WordCard } from '../../lib/session'
 import { TONE_HOW, TONE_WORD } from '../../lib/spots'
-import { sound } from '../../lib/sounds'
 import { current, keepData, update } from '../../lib/store'
 import { plain, syllables, toneOf } from '../../lib/vi'
-import { Button, Hand, Icon, IconButton, Listen, Rich, Sign, Staff, TextLink } from '../kit'
+import { Button, Icon, IconButton, Rich, Sign, Staff, type HandWord } from '../kit'
 import { typesTelex, ViInput } from '../ViInput'
 import { ticked } from './exercises'
+import { Desk, helpersOf, Solution, useEcho } from './desk'
 import { Frame, Next, Reason, useDigits, useEnter } from './frame'
+import { Written } from './written'
 
 const other = (v: Voice): Voice => (v === 'm' ? 'f' : 'm')
 
@@ -156,19 +157,17 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
   const voice = wordVoice(word)
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<'type' | 'accent' | 'done'>('type')
-  const [result, setResult] = useState({ right: false, given: '', boxes: false })
+  const [result, setResult] = useState({ right: false, given: '' })
+  const echo = useEcho({ vi: word.vi, voice })
   const field = useRef<HTMLTextAreaElement>(null)
   const options = useMemo(() => spellingOptions(word.vi), [word])
   const newHere = secureWords(current()).length < HINT_UNTIL
 
   useEffect(() => field.current?.focus({ preventScroll: true }), [])
 
-  const finish = (right: boolean, given: string, boxes = false) => {
-    setResult({ right, given, boxes })
+  const finish = (right: boolean, given: string) => {
+    setResult({ right, given })
     setPhase('done')
-    if (right) (boxes ? sound.right() : ticked(true))
-    // With only the accent wrong, the red pen is heard instead.
-    else if (boxes || (given && plain(given) !== plain(word.vi))) sound.wrong()
     void play(word.vi, voice)
   }
   const check = () => {
@@ -176,102 +175,83 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
     if (accentOpen(text, word.vi)) setPhase('accent')
     else finish(judge(text, [word.vi]) === 'right', text.trim())
   }
-  const choose = (i: number) => finish(options[i] === word.vi, options[i], true)
+  const choose = (i: number) => finish(options[i] === word.vi, options[i])
   useDigits(options.length, choose, phase === 'accent')
   const next = () => onAnswer(result.right)
   // Right letters, wrong accent: the red pen shows where.
   const accents = plain(result.given) === plain(word.vi) ? accentMistakes(result.given, word.vi) : []
-  // Only whoever was asked for the accent sees the boxes again.
-  const picked = phase === 'done' && result.boxes
   useEnter(phase === 'type' ? check : phase === 'done' ? next : undefined)
 
+  const tones = syllables(word.vi).map(toneOf)
+  const words: HandWord[] = phase === 'accent' ? [{ text }] : accents.length ? syllables(result.given).map((t, at) => ({ text: t, right: accents.find((m) => m.at === at)?.right })) : result.given.split(' ').map((t) => ({ text: t, mark: result.right ? undefined : 'struck' }))
+
   return (
-    <Frame
+    <Desk
       close={close}
       done={done}
       total={total}
-      foot={
+      typed
+      scene={<p className="text">{tr('Write it in Vietnamese')}</p>}
+      task={<h1 className="head">{word.en}</h1>}
+      answer={
+        <>
+          {phase === 'type' ? (
+            <ViInput field={field} value={text} onChange={setText} label={tr('Your answer in Vietnamese')} />
+          ) : (
+            <div className="said">
+              {phase === 'done' && result.given && <Sign ok={result.right} fresh />}
+              <Written key={phase} words={result.given || phase === 'accent' ? words : []} lines={1} right={phase === 'done' && result.right} />
+            </div>
+          )}
+          {phase === 'type' && newHere && <p className="small pencil g1">{tr('Plain letters are enough. The accent comes next.')}{typesTelex() && ` ${tr('Telex works too.')}`}</p>}
+          {phase === 'accent' && <p className="text g1">{tr('Right letters. Which one is it?')}</p>}
+        </>
+      }
+      helpers={
+        phase === 'done' ? (
+          helpersOf(echo.sound, echo.record)
+        ) : (
+          <Button kind="second" onClick={() => finish(false, '')}>
+            {tr("I don't know")}
+          </Button>
+        )
+      }
+      action={
         phase === 'done' ? (
           <Next onClick={next} />
-        ) : phase === 'type' ? (
-          <div className="pair">
-            <Button onClick={check} disabled={!text.trim()} icon="right" w={7}>
-              {tr('Check')}
-            </Button>
-            <span className="g1">
-              <TextLink small onClick={() => finish(false, '')}>
-                {tr("I don't know")}
-              </TextLink>
-            </span>
+        ) : (
+          <Button onClick={check} disabled={phase === 'accent' || !text.trim()} icon="right">
+            {tr('Check')}
+          </Button>
+        )
+      }
+      below={
+        phase === 'accent' ? (
+          <div className="toneboxes low">
+            {options.map((o, i) => (
+              <button key={o} type="button" className="tonebox" onClick={() => choose(i)}>
+                <span className="hand" lang="vi">
+                  <span>{o}</span>
+                </span>
+                <span className="staffs">
+                  {syllables(o).map((s, k) => (
+                    <Staff key={k} tone={toneOf(s)} />
+                  ))}
+                </span>
+              </button>
+            ))}
           </div>
+        ) : phase === 'done' ? (
+          <>
+            <Solution text={display(word.vi)}>{tones.length === 1 && <Staff tone={tones[0]} w={4} h={2} word={word.vi} waits />}</Solution>
+            <p className="text because">
+              <Rich>{toneLine(word.vi)}</Rich>
+            </p>
+            <WordNote word={word} />
+            {echo.mine}
+          </>
         ) : undefined
       }
-    >
-      <p className="small pencil g1">{tr(phase === 'accent' ? 'Right letters. Which one is it?' : 'Write it in Vietnamese')}</p>
-      <h1 className="title">{word.en}</h1>
-      {phase === 'type' && (
-        <>
-          <ViInput field={field} value={text} onChange={setText} label={tr('Your answer in Vietnamese')} />
-          {newHere && <p className="small pencil">{tr('Plain letters are enough. The accent comes next.')}{typesTelex() && ` ${tr('Telex works too.')}`}</p>}
-        </>
-      )}
-      {(phase === 'accent' || picked) && (
-        <div className="toneboxes g1">
-          {options.map((o, i) => (
-            <button key={o} type="button" className={`tonebox ${phase === 'accent' ? '' : o === word.vi ? 'ok' : o === result.given ? 'no' : 'off'}`} onClick={() => choose(i)} disabled={phase === 'done'}>
-              <span className="hand" lang="vi">
-                <span>{o}</span>
-              </span>
-              <span className="staffs">
-                {syllables(o).map((s, k) => (
-                  <Staff key={k} tone={toneOf(s)} word={phase === 'done' && o === word.vi && !o.includes(' ') ? o : undefined} />
-                ))}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      {phase === 'done' && !picked && (
-        <>
-          {result.given &&
-            !result.right &&
-            (accents.length ? (
-              <div className="said g1">
-                <Sign ok={false} />
-                <Hand words={result.given.split(' ').map((text, at) => ({ text, right: accents.find((m) => m.at === at)?.right }))} fresh />
-              </div>
-            ) : (
-              <p className="text red said g1">
-                <Sign ok={false} />
-                {tr('You wrote “{0}”.', result.given)}
-              </p>
-            ))}
-          <div className="said g1">
-            <Sign ok fresh={result.right} />
-            <p className="hand-big" lang="vi">
-              <span>{display(word.vi)}</span>
-            </p>
-          </div>
-        </>
-      )}
-      {phase === 'done' && (
-        <>
-          <div className="g1">
-            {picked ? (
-              <Reason ok={result.right}>{toneLine(word.vi)}</Reason>
-            ) : (
-              <p className="text">
-                <Rich>{toneLine(word.vi)}</Rich>
-              </p>
-            )}
-            <WordNote word={word} />
-          </div>
-          <div className="taps g1">
-            <Listen text={word.vi} voice={voice} />
-            <Listen text={word.vi} voice={voice} slow />
-          </div>
-        </>
-      )}
-    </Frame>
+    />
   )
 }

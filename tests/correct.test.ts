@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CHAPTERS, ROUNDS } from '../src/content/index'
+import type { Item } from '../src/content/types'
 import { judge } from '../src/lib/answer'
 import { acceptedBy } from '../src/lib/session'
-import { accentMistakes, accentReason, closest, correct, edits, reason, sharedLetter } from '../src/lib/correct'
+import { accentMistakes, accentReason, closest, correct, edits, explain, reason, sharedLetter } from '../src/lib/correct'
 import { tokens } from '../src/lib/vi'
 
 test('one word in the wrong place gets an arrow', () => {
@@ -137,4 +138,18 @@ test('with one word forgotten, nothing the learner wrote is crossed out', () => 
       })
     }
   }
+})
+
+test('the rule follows where it is about the word that went wrong, and never twice', () => {
+  const rule = '**chưa** stands before the verb.'
+  const item: Item = { vi: 'Con chưa ăn cơm ạ.', en: '', ask: '', voice: 'm', gap: { at: 1, options: [], why: rule } }
+  const said = (given: string, of = item) => explain(of, given, of.vi, false, rule)
+  assert.ok(said('con ăn chưa cơm ạ').endsWith(rule) && said('con ăn chưa cơm ạ').length > rule.length)
+  // The moved word is another one, so this rule would only confuse.
+  assert.ok(!said('chưa ăn cơm con ạ').includes(rule))
+  assert.ok(!said('con chưa ăn phở ạ').includes(rule))
+  // Nothing useful was said so far.
+  assert.ok(said('em rồi uống bia nhé').endsWith(rule))
+  const known: Item = { ...item, wrong: { vi: 'Con ăn chưa cơm ạ.', at: 2, why: rule } }
+  assert.equal(said('con ăn chưa cơm ạ', known), rule)
 })

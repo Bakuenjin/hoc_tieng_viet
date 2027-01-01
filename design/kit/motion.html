@@ -27,6 +27,7 @@
   .stroke2 i { position: absolute; left: 0; right: 0; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; }
   .stroke2 i + i { top: 4px; }
   .ghost { position: absolute; z-index: 2; color: var(--red); pointer-events: none; }
+  .pen.hook { left: -12px; width: 12px; height: 9px; top: calc(2 * var(--k) + 3px); }
   .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
   .w > .txt { display: inline-block; }
 
@@ -149,7 +150,7 @@ const scenes = [
     } },
   },
   {
-    name: 'Falsch', text: 'Der Rotstift korrigiert vor deinen Augen. Die Bewegung zeigt, was der Fehler war.',
+    name: 'Falsch', text: 'Der Rotstift korrigiert vor deinen Augen. Die Bewegung zeigt, was der Fehler war. In der App schreibt er seit dem 01.01.2027 über die Zeile, hier noch hinein.',
     html: () => line(['Đây', 'là', 'vợ', 'cháu', 'ạ.']), keep: 3,
     acts: {
       'Falsches Wort': async (st) => {
