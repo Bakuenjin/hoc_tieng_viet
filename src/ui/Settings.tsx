@@ -7,6 +7,7 @@ import { current, replace, saved, update, useProgress } from '../lib/store'
 import { syncNow, useSync } from '../lib/sync'
 import { Button, Check, Dialog, LinkRow, Message, Row, Section, Title } from './kit'
 import { syncLine } from './Sync'
+import { typesTelex } from './ViInput'
 
 const SPEEDS = [
   { value: 0.7, label: 'Slow' },
@@ -62,6 +63,13 @@ export function SettingsPage() {
               {tr(s.label)}
             </Check>
           ))}
+        </div>
+      </Section>
+      <Section title={tr('Accents')} sub={tr('Plain keys become Vietnamese letters: as\u00a0is\u00a0á, aa\u00a0is\u00a0â, dd\u00a0is\u00a0đ.')}>
+        <div className="checks g1">
+          <Check on={typesTelex()} onClick={() => set({ telex: !typesTelex() })}>
+            {tr('Type with Telex')}
+          </Check>
         </div>
       </Section>
       <Section title={tr('Sounds')}>

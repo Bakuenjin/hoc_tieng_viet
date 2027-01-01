@@ -72,5 +72,12 @@ export function telex(text: string, caret: number, key: string): { text: string;
   return { text: head + text.slice(caret), caret: head.length }
 }
 
+/** The same, when the key is in the text already. Android keyboards hand over the whole word each time, and only afterwards it can be changed. */
+export function telexAfter(before: string, now: string, caret: number): { text: string; caret: number } | null {
+  const at = caret - 1
+  const oneMore = at >= 0 && now.length === before.length + 1 && now.slice(0, at) === before.slice(0, at) && now.slice(caret) === before.slice(at)
+  return oneMore ? telex(before, at, now[at]) : null
+}
+
 /** Letters that only come from a Vietnamese keyboard. Whoever has one needs no help from us. */
 export const fromVietnameseKeyboard = (s: string) => /[ăđơư\u1EA0-\u1EF9]/i.test(s)

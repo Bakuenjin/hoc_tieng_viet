@@ -12,7 +12,7 @@ import { TONE_HOW, TONE_WORD } from '../../lib/spots'
 import { current, keepData, update } from '../../lib/store'
 import { plain, syllables, toneOf } from '../../lib/vi'
 import { Button, Icon, IconButton, Rich, Sign, Staff, type HandWord } from '../kit'
-import { typesTelex, ViInput } from '../ViInput'
+import { hintsTelex, ViInput } from '../ViInput'
 import { ticked } from './exercises'
 import { Desk, helpersOf, Solution, useEcho } from './desk'
 import { Frame, Next, Reason, useDigits, useEnter } from './frame'
@@ -203,7 +203,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
               <Written key={phase} words={result.given || phase === 'accent' ? words : []} lines={1} right={phase === 'done' && result.right} />
             </div>
           )}
-          {phase === 'type' && newHere && <p className="small pencil g1">{tr('Plain letters are enough. The accent comes next.')}{typesTelex() && ` ${tr('Telex works too.')}`}</p>}
+          {phase === 'type' && newHere && <p className="small pencil g1">{tr('Plain letters are enough. The accent comes next.')}{hintsTelex() && ` ${tr('Telex works too.')}`}</p>}
           {phase === 'accent' && <p className="text g1">{tr('Right letters. Which one is it?')}</p>}
         </>
       }

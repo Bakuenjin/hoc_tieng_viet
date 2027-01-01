@@ -17,7 +17,7 @@ import { normalize, plain, syllables, tokens, unglue } from '../../lib/vi'
 import { FamilyTree } from '../Family'
 import { Button, Hand, HandBox, HandSentence, Icon, IconButton, Listen, Laid, Rich, Sign, Tap, TextLink, Tools, Weighed, wordsOf, type HandWord } from '../kit'
 import { useRecorder } from '../recorder'
-import { typesTelex, ViInput } from '../ViInput'
+import { hintsTelex, ViInput } from '../ViInput'
 import { Desk, helpersOf, linesIn, Solution, useEcho, useLines } from './desk'
 import { Frame, Next, Reason, useDigits, useEnter, type Done } from './frame'
 import { useSlips } from './slips'
@@ -224,7 +224,7 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
               <Written words={words} lines={result.lines} right={result.right} />
             </div>
           ) : typing ? (
-            <ViInput field={field} value={text} onChange={setText} label={tr('Your sentence in Vietnamese')} rows={lines} hint={`${tr("Accents don't count here. Try them anyway.")}${typesTelex() ? ` ${tr('Telex works: as is á.')}` : ''}`} />
+            <ViInput field={field} value={text} onChange={setText} label={tr('Your sentence in Vietnamese')} rows={lines} hint={`${tr("Accents don't count here. Try them anyway.")}${hintsTelex() ? ` ${tr('Telex works: as is á.')}` : ''}`} />
           ) : (
             slips.line
           )}

@@ -231,12 +231,14 @@ screen("H-Result", "Test result", "today", lambda: t(1, 2, 13, "Test: Meeting th
 def check(r, col, w, text, on, name=""):
     return drawn(r, col, 1, 1) + (icon(r, col, "right") if on else "") + t(r, col+1, w-1, text, extra="padding-left:8px;white-space:nowrap;") + at(r, col, 1, w, "", "border:0;background:none;z-index:1", "button", f'type="button" role="checkbox" aria-checked="{"true" if on else "false"}" aria-label="{name}{text}" data-ink="box" ')
 screen("H-Settings", "Settings", "settings", lambda: t(1, 2, 13, "Settings", "title", tag="h1")
-    + t(5, 2, 13, "Speech", "head", tag="h2") + rule(6, 2, 13) + check(7, 2, 4, "Slow", False, "Speech: ") + check(7, 6, 4, "Calm", True, "Speech: ") + check(7, 10, 4, "Natural", False, "Speech: ")
-    + t(10, 2, 13, "Sounds", "head", tag="h2") + rule(11, 2, 13) + check(12, 2, 8, "Pen and paper", True)
-    + t(15, 2, 13, "Paper", "head", tag="h2") + rule(16, 2, 13) + check(17, 2, 4, "Auto", True, "Paper: ") + check(17, 6, 4, "White", False, "Paper: ") + check(17, 10, 4, "Dark", False, "Paper: ")
-    + t(20, 2, 13, "Your progress", "head", tag="h2") + rule(21, 2, 13) + t(21, 2, 13, "Stored on this device only.", "small", color="pencil")
-    + at(23, 2, 2, 13, "", "z-index:1", "a", 'href="H-Sync.dc.html" aria-label="Sync: Off" data-ink="box" ') + t(23, 2, 11, "Sync", "head") + t(24, 2, 11, "Off", "small", color="pencil") + icon(23, 14, "next")
-    + button(26, 2, 6, "Save a file", "", "", "second") + button(26, 9, 6, "Load a file", "", "", "second"))
+    + t(5, 2, 13, "Language", "head", tag="h2") + rule(6, 2, 13) + check(7, 2, 5, "English", True, "Language: ") + check(7, 7, 5, "Deutsch", False, "Language: ")
+    + t(10, 2, 13, "Speech", "head", tag="h2") + rule(11, 2, 13) + check(12, 2, 4, "Slow", False, "Speech: ") + check(12, 6, 4, "Calm", True, "Speech: ") + check(12, 10, 4, "Natural", False, "Speech: ")
+    + t(15, 2, 13, "Accents", "head", tag="h2") + rule(16, 2, 13) + t(16, 2, 13, "Plain keys become Vietnamese letters: as&nbsp;is&nbsp;á, aa&nbsp;is&nbsp;â, dd&nbsp;is&nbsp;đ.", "small", rows=2, color="pencil") + check(19, 2, 8, "Type with Telex", False)
+    + t(22, 2, 13, "Sounds", "head", tag="h2") + rule(23, 2, 13) + check(24, 2, 8, "Pen and paper", True)
+    + t(27, 2, 13, "Paper", "head", tag="h2") + rule(28, 2, 13) + check(29, 2, 4, "Auto", True, "Paper: ") + check(29, 6, 4, "White", False, "Paper: ") + check(29, 10, 4, "Dark", False, "Paper: "))
+screen("H-SettingsMore", "Settings, further down", "settings", lambda: t(1, 2, 13, "Your progress", "head", tag="h2") + rule(2, 2, 13) + t(2, 2, 13, "Stored on this device only.", "small", color="pencil")
+    + at(4, 2, 2, 13, "", "z-index:1", "a", 'href="H-Sync.dc.html" aria-label="Sync: Off" data-ink="box" ') + t(4, 2, 11, "Sync", "head") + t(5, 2, 11, "Off", "small", color="pencil") + icon(4, 14, "next")
+    + button(7, 2, 6, "Save a file", "", "", "second") + button(7, 9, 6, "Load a file", "", "", "second"))
 
 def code(r, digits, writing=False, col=2):
     """The sync code: four groups of five, one digit per box. A group that is not full yet is dashed, the next box is blue."""

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ALL_WORDS, CHAPTERS, ROUNDS } from '../src/content/index'
 import { TONE_SETS } from '../src/lib/session'
-import { fromVietnameseKeyboard, telex } from '../src/lib/telex'
+import { fromVietnameseKeyboard, telex, telexAfter } from '../src/lib/telex'
 import { normalize, plain, syllables, toneOf, withoutTone, type Tone } from '../src/lib/vi'
 
 const type = (keys: string, text = '') => [...keys].reduce((t, k) => telex(t, t.length, k)?.text ?? t + k, text)
@@ -53,6 +53,15 @@ test('works in the middle of a text and leaves the inside of a word alone', () =
   assert.equal(telex('chao', 2, 's'), null)
   assert.equal(telex('me', 2, ' '), null)
   assert.equal(telex('me', 2, '1'), null)
+})
+
+test('a phone that hands over whole words gets the same letters', () => {
+  assert.deepEqual(telexAfter('con chao', 'con chaof', 9), { text: 'con chào', caret: 8 })
+  assert.deepEqual(telexAfter('con chao me', 'con chaof me', 9), { text: 'con chào me', caret: 8 })
+  // Nothing to change, something removed, a whole word at once.
+  assert.equal(telexAfter('con cha', 'con chao', 8), null)
+  assert.equal(telexAfter('chaos', 'chao', 4), null)
+  assert.equal(telexAfter('con', 'con chaof', 9), null)
 })
 
 test('a real Vietnamese keyboard is recognised, a German or French one is not', () => {

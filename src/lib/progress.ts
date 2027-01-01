@@ -50,6 +50,8 @@ export interface Settings {
   sounds: boolean
   /** The language the course explains in. */
   lang: Lang
+  /** Plain keys become Vietnamese letters. Not chosen yet: on for computers, off for phones. */
+  telex?: boolean
 }
 
 export interface Progress {

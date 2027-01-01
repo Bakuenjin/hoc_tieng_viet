@@ -67,7 +67,7 @@ test('no English is left in the German', () => {
 })
 
 test('texts of the interface keep their places for numbers and names, and all of them are used', () => {
-  const code = ['src/ui', 'src/ui/run', 'src/lib', 'src/content'].flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(`${d}/${f}`, 'utf8'))).join('\n')
+  const code = ['src/ui', 'src/ui/run', 'src/lib', 'src/content'].flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(`${d}/${f}`, 'utf8'))).join('\n').replaceAll('\\u00a0', '\u00a0')
   for (const [en, de] of Object.entries(UI)) {
     assert.equal(slots(de), slots(en), en)
     assert.ok(code.includes(`'${en}'`) || code.includes(`"${en}"`), `nothing says "${en}" any more`)

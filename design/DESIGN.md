@@ -116,6 +116,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Ecken 4 px. Gedrückt: Umschlagfarbe und 2 px tiefer. Tastatur: zweiter Rahmen in Tinte. Gesperrt: Linienfarbe mit Schrift in Bleistift.
 - Auswahl und Schalter sind Kästchen zum Abhaken.
 - Geschrieben wird auf einer blassen Linie mit feinen Hilfslinien. Ein Hinweis steht klein auf der leeren Linie und geht beim ersten Buchstaben.
+- **Telex** ist ein Kästchen in den Settings unter „Accents“. Am Handy ist es aus, am Computer an, bis man selbst wählt. Nur wer noch nicht gewählt hat, bekommt am Computer den Hinweis auf der Linie.
 - Der Cursor bleibt im Schreibfeld, egal welchen Knopf der Aufgabe man drückt.
 - **Code:** eine Ziffer pro Kästchen, in vier umrandeten Fünfergruppen, zwei nebeneinander. Steht gedruckt, als Abschnitt. Beim Eingeben ist eine Gruppe gestrichelt, bis sie voll ist, und das nächste Kästchen ist blau. Nur Ziffern, weil eine vietnamesische Tastatur Buchstaben wie „dd“ beim Tippen verändert.
 - Lange Sätze gehen in der nächsten Zeile weiter. Jede Zeile ist 2 hoch, dazwischen bleibt ein Kästchen frei. „g“ hängt 10 px nach unten, „Ổ“ ragt 31 px nach oben, so berühren sie sich nie. Nach dem Prüfen bricht der Satz genau dort um, wo er beim Schreiben umbrach.
@@ -294,6 +295,7 @@ Fragen, die jedes Element besteht:
 | Übungen mit Schreiblinie: feste Plätze, Hilfen neben dem Knopf, Situation markiert, Rotstift über der Zeile (Blatt 8), Tafeln „Type“ bis „Talk“ und „DesktopType“ | gebaut | 01.01.2027 |
 | Unverbundene Schreibschrift mit schlichtem „r“ (Blatt 2) | gebaut | 01.01.2027 |
 | Lösung wird erst nach dem Prüfen vorgelesen, zweiter Knopf mit Rahmen, Doppelstrich so lang wie das Ergebnis | gebaut | 01.01.2027 |
+| Schalter für Telex in den Settings, Tafeln „Settings“ und „SettingsMore“ | gebaut | 01.01.2027 |
 | App-Icon: ê mit Nón lá auf dem bedruckten Umschlag (Blatt 14) | gebaut | 01.01.2027 |
 | Hauptknopf bleibt in Übungen zum Antippen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
