@@ -209,6 +209,7 @@ Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist g
 - **Knopf einer Übung:** Er bleibt beim Scrollen im Bild. Unter ihm ist dabei immer ein ganzes Kästchen frei, am Ende der Seite sind es zwei.
 - **Mit Tastatur am Handy:** Sie verdeckt die untere Hälfte der Seite. Eine Übung nutzt dann nur den Teil darüber, der Knopf steht direkt über der Tastatur, die Laschen sind weg. Unter dem Knopf bleibt ein halbes bis anderthalb Kästchen frei, darüber stimmt das Raster.
 - Reicht der Platz nicht für zwei Zeilen Antwort, fällt der Reihe nach etwas weg: der kleine Hinweis, dann steht die Aufgabe in der Größe eines Abschnitts (18 px, 1 hoch, nicht unterstrichen), zuletzt das freie Kästchen zwischen Links und Knopf. Entschieden wird das einmal, beim Schreiben ändert sich keine Größe mehr. Reicht auch das nicht, rollt die Seite, und die Zeile, in der man schreibt, bleibt zu sehen.
+- In Schreibfeldern soll das iPhone weder Kontaktdaten noch Wörter vorschlagen. Jedes Feld bekommt dafür `NO_AUTOFILL` aus `src/lib/autofill.ts`.
 - Alles zu Bewegung und Klang steht in Abschnitt 16.
 
 ## 14. Neue Elemente (Blatt 12)

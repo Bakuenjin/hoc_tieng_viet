@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ALL_WORDS, CHAPTERS, ROUNDS } from '../content/index'
+import { NO_AUTOFILL } from '../lib/autofill'
 import { finished, finishedRounds, grammarOpen, learned, openRounds, stepsOf, textOpen } from '../lib/path'
 import { mood, secureWords } from '../lib/progress'
 import { useProgress } from '../lib/store'
@@ -22,7 +23,7 @@ export function LookUp() {
     <>
       <h1 className="title">Look up</h1>
       <div className="writing g1">
-        <input className="writeline" type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search your words" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+        <input className="writeline" type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search your words" autoCapitalize="off" autoCorrect="off" {...NO_AUTOFILL} spellCheck={false} />
       </div>
       <p className="small pencil">Your words, in English or Vietnamese</p>
       {q ? (

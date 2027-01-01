@@ -1,6 +1,7 @@
 // Exercises that start with listening: what does it mean, what fits as an answer, which number was it.
 import { useEffect, useRef, useState } from 'react'
 import { play } from '../../lib/audio'
+import { NO_AUTOFILL } from '../../lib/autofill'
 import { sameNumber } from '../../lib/digits'
 import { sound } from '../../lib/sounds'
 import { Button, Hand, IconButton, Rich } from '../kit'
@@ -123,7 +124,7 @@ export function Digits({ exercise: { item }, close, done, total, onDone }: Props
         <>
           <Again onPlay={(slow) => void play(item.vi, item.voice, slow)} />
           <div className="writing g1">
-            <input ref={field} className="writeline numbers" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label="The number in digits" autoComplete="off" />
+            <input ref={field} className="writeline numbers" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label="The number in digits" {...NO_AUTOFILL} />
           </div>
         </>
       ) : (

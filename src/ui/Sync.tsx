@@ -1,5 +1,6 @@
 // The same progress on several devices. Without an account, only with a code.
 import { useState } from 'react'
+import { NO_AUTOFILL } from '../lib/autofill'
 import { CODE_LENGTH, digitsOf, groupsOf } from '../lib/exchange'
 import { connect, erase, makeCode, stopSync, useSync, type SyncState } from '../lib/sync'
 import { Back, Button, Dialog, LinkRow, Message, Section, Sign, Title } from './kit'
@@ -31,7 +32,7 @@ function Code({ digits, onChange }: { digits: string; onChange?: (digits: string
             if (selectionStart === selectionEnd && selectionEnd !== value.length) e.currentTarget.setSelectionRange(value.length, value.length)
           }}
           inputMode="numeric"
-          autoComplete="off"
+          {...NO_AUTOFILL}
           enterKeyHint="go"
           autoFocus
           aria-label={`The code, ${CODE_LENGTH} digits`}

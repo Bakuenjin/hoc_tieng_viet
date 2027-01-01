@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { NO_AUTOFILL } from '../lib/autofill'
 import { fromVietnameseKeyboard, telex } from '../lib/telex'
 
 /** Phones and tablets have their own Vietnamese keyboard, one switch away. Laptops usually do not. */
@@ -57,7 +58,7 @@ export function ViInput({ field, value, onChange, label, rows = 1 }: { field: Re
 
   return (
     <div className="writing lines g1" data-rows={rows} data-lines={lines} style={{ '--lines': lines } as CSSProperties}>
-      <textarea ref={field} rows={1} value={value} onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))} lang="vi" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" aria-label={label} />
+      <textarea ref={field} rows={1} value={value} onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))} lang="vi" autoCapitalize="off" autoCorrect="off" {...NO_AUTOFILL} spellCheck={false} enterKeyHint="go" aria-label={label} />
     </div>
   )
 }

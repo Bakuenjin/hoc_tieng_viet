@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CHAPTERS } from '../content/index'
 import type { Chapter, Voice } from '../content/types'
+import { NO_AUTOFILL } from '../lib/autofill'
 import { TONE_SETS } from '../lib/session'
 import { update, useProgress } from '../lib/store'
 import { Back, Button, Listen, Section, Tap, Title } from './kit'
@@ -88,7 +89,7 @@ export function ProofPage() {
                   <p className="small pencil">{l.en}</p>
                   {flag && (
                     <div className="writing">
-                      <input className="writeline" value={flag.note} onChange={(e) => update((q) => ({ ...q, flags: { ...q.flags, [key]: { ...flag, note: e.target.value } } }))} aria-label={`What would be better than ${l.vi}`} />
+                      <input className="writeline" value={flag.note} onChange={(e) => update((q) => ({ ...q, flags: { ...q.flags, [key]: { ...flag, note: e.target.value } } }))} aria-label={`What would be better than ${l.vi}`} {...NO_AUTOFILL} />
                     </div>
                   )}
                 </div>
