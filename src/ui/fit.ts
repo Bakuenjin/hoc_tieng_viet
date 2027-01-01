@@ -5,6 +5,7 @@ export const STYLES = {
   hand: { font: "300 {}px 'Playwrite VN'", rem: 1.4375, spacing: 0.2217 },
   handL: { font: "300 {}px 'Playwrite VN'", rem: 2.875, spacing: 0.2217 },
   head: { font: '600 {}px Lexend', rem: 1.125, spacing: 0 },
+  text: { font: '400 {}px Lexend', rem: 1, spacing: 0 },
   small: { font: '400 {}px Lexend', rem: 0.8125, spacing: 0 },
 } as const
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { display, ROUNDS, wordVoice } from '../content/index'
 import type { Round, Voice, Word } from '../content/types'
 import { play } from '../lib/audio'
+import { readable, small, tr } from '../lib/lang'
 import { learned } from '../lib/path'
 import { isHeld, isSecure, topic, type Progress } from '../lib/progress'
 import { roundOf, TONE_SETS } from '../lib/session'
@@ -48,7 +49,7 @@ export function PackPage({ round }: { round: Round }) {
   const done = topic(p, round.id).passed && all
   return (
     <>
-      <Back href={done ? '#/look/words' : '#/'}>{done ? 'My words' : 'Your path'}</Back>
+      <Back href={done ? '#/look/words' : '#/'}>{tr(done ? 'My words' : 'Your path')}</Back>
       <Title>{round.title}</Title>
       <ul className="g1">
         {round.words.map((w) => (
@@ -58,11 +59,11 @@ export function PackPage({ round }: { round: Round }) {
       <div className="g1">
         {all && !done ? (
           <Button href={`#/grammar/${round.id}`} icon="grammar">
-            Now the grammar
+            {tr('Now the grammar')}
           </Button>
         ) : (
           <Button href={`#/run/words/${round.id}`} icon={all ? 'repeat' : 'words'} kind={all ? 'second' : 'main'}>
-            {all ? 'Write them again' : seen ? `Learn the other ${round.words.length - have}` : `Learn ${round.words.length} words`}
+            {all ? tr('Write them again') : seen ? tr('Learn the other {0}', round.words.length - have) : tr('Learn {0} words', round.words.length)}
           </Button>
         )}
       </div>
@@ -79,7 +80,8 @@ export function PackPage({ round }: { round: Round }) {
 
 /** Two short sentences with the word, the simplest first. */
 function sentencesWith(vi: string) {
-  return ROUNDS.flatMap((r) => r.pattern.items)
+  return ROUNDS.filter((r) => readable(r.id))
+    .flatMap((r) => r.pattern.items)
     .filter((i) => tokens(i.vi).includes(vi))
     .sort((a, b) => a.vi.length - b.vi.length)
     .filter((_, i, all) => i === 0 || i === Math.floor(all.length / 3))
@@ -109,7 +111,7 @@ export function WordPage({ word }: { word: Word }) {
       </div>
       {tones.length === 1 && (
         <p className="small pencil">
-          <span lang="vi">{TONE_WORD[tones[0]]}</span>: {TONE_HOW[tones[0]].toLowerCase()}
+          <span lang="vi">{TONE_WORD[tones[0]]}</span>: {small(tr(TONE_HOW[tones[0]]))}
         </p>
       )}
       <h1 className="title">{word.en}</h1>
@@ -121,22 +123,22 @@ export function WordPage({ word }: { word: Word }) {
       <div className="buttons g1">
         <IconButton
           icon="listen"
-          label="Listen, a different voice each time"
-          caption="Listen"
+          label={tr('Listen, a different voice each time')}
+          caption={tr('Listen')}
           onClick={() => {
             void play(word.vi, voice)
             setVoice(voice === 'm' ? 'f' : 'm')
           }}
         />
-        <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(word.vi, wordVoice(word), true)} />
-        {recorder.supported && <IconButton icon={recorder.active === 0 ? 'stop' : 'record'} label={recorder.active === 0 ? 'Stop recording' : 'Record yourself'} caption={recorder.active === 0 ? 'Stop' : 'Record'} onClick={() => void recorder.toggle(0)} />}
+        <IconButton icon="slow" label={tr('Play slowly')} caption={tr('Slowly')} onClick={() => void play(word.vi, wordVoice(word), true)} />
+        {recorder.supported && <IconButton icon={recorder.active === 0 ? 'stop' : 'record'} label={tr(recorder.active === 0 ? 'Stop recording' : 'Record yourself')} caption={tr(recorder.active === 0 ? 'Stop' : 'Record')} onClick={() => void recorder.toggle(0)} />}
       </div>
       {recorder.takes[0] && (
         <p className="g1">
-          <TextLink onClick={() => recorder.listen(0)}>Play mine</TextLink>
+          <TextLink onClick={() => recorder.listen(0)}>{tr('Play mine')}</TextLink>
         </p>
       )}
-      <Section title="In a sentence">
+      <Section title={tr('In a sentence')}>
         {examples.map((s) => (
           <div key={s.vi} className="said g1">
             <Listen text={s.vi} voice={s.voice} margin />
@@ -147,7 +149,7 @@ export function WordPage({ word }: { word: Word }) {
       </Section>
       {close && close.length > 0 && (
         <Note turn={-1.2}>
-          <b className="strong">Sounds close</b>
+          <b className="strong">{tr('Sounds close')}</b>
           {close.map((w, i) => (
             <span key={w.vi}>
               {i > 0 && ', '}
@@ -159,7 +161,7 @@ export function WordPage({ word }: { word: Word }) {
           ))}
         </Note>
       )}
-      <p className="small pencil g1">{isHeld(p, word.vi) ? 'You still knew this on another day.' : isSecure(p, word.vi) ? 'Learned. It comes back for a check.' : 'Not learned yet.'}</p>
+      <p className="small pencil g1">{tr(isHeld(p, word.vi) ? 'You still knew this on another day.' : isSecure(p, word.vi) ? 'Learned. It comes back for a check.' : 'Not learned yet.')}</p>
     </>
   )
 }

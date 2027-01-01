@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import { play } from '../lib/audio'
+import { tr, type Lang, type Text } from '../lib/lang'
 import { emptyProgress, readProgress, type Progress, type Settings } from '../lib/progress'
 import { sound } from '../lib/sounds'
-import { current, replace, update, useProgress } from '../lib/store'
+import { current, replace, saved, update, useProgress } from '../lib/store'
 import { syncNow, useSync } from '../lib/sync'
 import { Button, Check, Dialog, LinkRow, Message, Row, Section, Title } from './kit'
 import { syncLine } from './Sync'
@@ -11,11 +12,16 @@ const SPEEDS = [
   { value: 0.7, label: 'Slow' },
   { value: 0.85, label: 'Calm' },
   { value: 1, label: 'Natural' },
-]
-const PAPERS: { value: Settings['theme']; label: string }[] = [
+] as const
+const PAPERS: { value: Settings['theme']; label: Text }[] = [
   { value: 'auto', label: 'Auto' },
   { value: 'light', label: 'White' },
   { value: 'dark', label: 'Dark' },
+]
+/** Each one by its own name, so that nobody has to know the other. */
+const LANGUAGES: { value: Lang; label: string }[] = [
+  { value: 'en', label: 'English' },
+  { value: 'de', label: 'Deutsch' },
 ]
 
 function saveFile() {
@@ -30,19 +36,35 @@ function saveFile() {
 export function SettingsPage() {
   const { settings } = useProgress()
   const set = (change: Partial<Settings>) => update((q) => ({ ...q, settings: { ...q.settings, ...change } }))
+  const choose = async (lang: Lang) => {
+    if (lang === settings.lang) return
+    set({ lang })
+    // The course is read in one language from the start.
+    await saved()
+    location.reload()
+  }
   return (
     <>
-      <Title>Settings</Title>
-      <Section title="Speech">
-        <div className="checks g1" role="radiogroup" aria-label="Speech">
-          {SPEEDS.map((s) => (
-            <Check key={s.value} radio w={4} on={settings.speed === s.value} onClick={() => (set({ speed: s.value }), void play('Con chào bố mẹ ạ.', 'm'))}>
-              {s.label}
+      <Title>{tr('Settings')}</Title>
+      <Section title={tr('Language')} sub={settings.lang === 'de' ? tr('Chapters 1 and 2 are in German. The ones after that are still in English.') : undefined}>
+        <div className="checks g1" role="radiogroup" aria-label={tr('Language')}>
+          {LANGUAGES.map((s) => (
+            <Check key={s.value} radio w={5} on={settings.lang === s.value} onClick={() => void choose(s.value)}>
+              <span lang={s.value}>{s.label}</span>
             </Check>
           ))}
         </div>
       </Section>
-      <Section title="Sounds">
+      <Section title={tr('Speech')}>
+        <div className="checks g1" role="radiogroup" aria-label={tr('Speech')}>
+          {SPEEDS.map((s) => (
+            <Check key={s.value} radio w={4} on={settings.speed === s.value} onClick={() => (set({ speed: s.value }), void play('Con chào bố mẹ ạ.', 'm'))}>
+              {tr(s.label)}
+            </Check>
+          ))}
+        </div>
+      </Section>
+      <Section title={tr('Sounds')}>
         <div className="checks g1">
           <Check
             on={settings.sounds}
@@ -51,15 +73,15 @@ export function SettingsPage() {
               sound.right()
             }}
           >
-            Pen and paper
+            {tr('Pen and paper')}
           </Check>
         </div>
       </Section>
-      <Section title="Paper">
-        <div className="checks g1" role="radiogroup" aria-label="Paper">
+      <Section title={tr('Paper')}>
+        <div className="checks g1" role="radiogroup" aria-label={tr('Paper')}>
           {PAPERS.map((s) => (
             <Check key={s.value} radio w={4} on={settings.theme === s.value} onClick={() => set({ theme: s.value })}>
-              {s.label}
+              {tr(s.label)}
             </Check>
           ))}
         </div>
@@ -72,7 +94,7 @@ export function SettingsPage() {
 function SettingsMore() {
   const file = useRef<HTMLInputElement>(null)
   const sync = useSync()
-  const where = sync.code ? 'on all your devices' : 'on this device'
+  const all = !!sync.code
   const [message, setMessage] = useState('')
   const [ask, setAsk] = useState<'reset' | Progress | null>(null)
 
@@ -80,57 +102,63 @@ function SettingsMore() {
     if (!f) return
     const data = await f.text().then(JSON.parse).then(readProgress, () => null)
     if (data) setAsk(data)
-    else setMessage('This is not a progress file from this app.')
+    else setMessage(tr('This is not a progress file from this app.'))
   }
 
   return (
     <>
-      <Section title="Your progress" sub={sync.code ? 'Stored on this device and on the server.' : 'Stored on this device only.'}>
+      <Section title={tr('Your progress')} sub={tr(all ? 'Stored on this device and on the server.' : 'Stored on this device only.')}>
         {message && <Message>{message}</Message>}
         <ul>
-          <Row href="#/sync" name="Sync" state={syncLine(sync)} />
+          <Row href="#/sync" name={tr('Sync')} state={syncLine(sync)} />
         </ul>
         <div className="pair g1">
           <Button kind="second" w={6} onClick={saveFile}>
-            Save a file
+            {tr('Save a file')}
           </Button>
           <Button kind="second" w={6} onClick={() => file.current?.click()}>
-            Load a file
+            {tr('Load a file')}
           </Button>
         </div>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => (void read(e.target.files?.[0]), (e.target.value = ''))} />
-        <p className="text g1">On an iPhone, add this app to the home screen. Safari clears websites that stay closed for a week, but not apps on the home screen.</p>
+        <p className="text g1">{tr('On an iPhone, add this app to the home screen. Safari clears websites that stay closed for a week, but not apps on the home screen.')}</p>
       </Section>
-      <Section title="More">
+      <Section title={tr('More')}>
         <div className="g1">
           <LinkRow icon="fix" href="#/proof">
-            Check all sentences
+            {tr('Check all sentences')}
           </LinkRow>
         </div>
         <div className="g1">
           <LinkRow icon="repeat" onClick={() => setAsk('reset')}>
-            Start over
+            {tr('Start over')}
           </LinkRow>
         </div>
       </Section>
-      <p className="small pencil g1">Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite Việt Nam (OFL). Snail: Lucide (ISC).</p>
+      <p className="small pencil g1">{tr('Voices: VieNeu-TTS v3 Turbo, computer-made. Typefaces: Lexend and Playwrite Việt Nam (OFL). Snail: Lucide (ISC).')}</p>
       <p className="small">
         <a className="link" href="licenses.txt" target="_blank" rel="noreferrer">
-          All licences
+          {tr('All licences')}
         </a>
       </p>
       {ask && (
         <Dialog
-          title={ask === 'reset' ? 'Start over?' : 'Load this file?'}
-          text={ask === 'reset' ? `This deletes all progress ${where}. It cannot be undone.` : `It replaces the progress ${where}.`}
-          keep="Keep it"
-          drop={ask === 'reset' ? 'Delete' : 'Replace'}
+          title={tr(ask === 'reset' ? 'Start over?' : 'Load this file?')}
+          text={
+            ask === 'reset'
+              ? tr(all ? 'This deletes all progress on all your devices. It cannot be undone.' : 'This deletes all progress on this device. It cannot be undone.')
+              : tr(all ? 'It replaces the progress on all your devices.' : 'It replaces the progress on this device.')
+          }
+          keep={tr('Keep it')}
+          drop={tr(ask === 'reset' ? 'Delete' : 'Replace')}
           onKeep={() => setAsk(null)}
           onDrop={() => {
-            replace(ask === 'reset' ? emptyProgress() : ask)
+            const next = ask === 'reset' ? emptyProgress() : ask
+            // The language belongs to whoever sits here, not to the file.
+            replace({ ...next, settings: { ...next.settings, lang: current().settings.lang } })
             void syncNow()
             setAsk(null)
-            setMessage(ask === 'reset' ? 'Everything is new again.' : 'Progress loaded.')
+            setMessage(tr(ask === 'reset' ? 'Everything is new again.' : 'Progress loaded.'))
           }}
         />
       )}

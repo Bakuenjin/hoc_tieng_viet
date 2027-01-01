@@ -1,4 +1,5 @@
 import { explainSpot, openSpots, TONE_WORD, tonesOf } from '../lib/spots'
+import { tr } from '../lib/lang'
 import { useProgress } from '../lib/store'
 import { Back, Button, Hand, LinkRow, Staff, Title, wordsOf } from './kit'
 
@@ -6,13 +7,13 @@ export function FixesPage() {
   const spots = openSpots(useProgress())
   return (
     <>
-      <Back href="#/practise">Practise</Back>
-      <Title sub={spots.length ? 'Three good days, and a line is gone.' : 'Nothing goes wrong again and again right now. Mistakes that repeat show up here.'}>Corrections</Title>
+      <Back href="#/practise">{tr('Practise')}</Back>
+      <Title sub={tr(spots.length ? 'Three good days, and a line is gone.' : 'Nothing goes wrong again and again right now. Mistakes that repeat show up here.')}>{tr('Corrections')}</Title>
       {spots.length > 0 && (
         <>
           <div className="columns ruled g1">
-            <span className="small strong">You wrote</span>
-            <span className="small strong">Correct</span>
+            <span className="small strong">{tr('You wrote')}</span>
+            <span className="small strong">{tr('Correct')}</span>
           </div>
           {spots.map(({ key, spot }) => {
             const tones = key.startsWith('tone:')
@@ -31,13 +32,13 @@ export function FixesPage() {
                   </div>
                 ) : (
                   <div className="columns">
-                    <Hand pencil words={wordsOf(spot.bad).map((w) => ({ text: w.shown, mark: 'struck' }))} />
+                    <Hand pencil words={wordsOf(key === 'polite:ạ' ? tr('(no ạ)') : spot.bad).map((w) => ({ text: w.shown, mark: 'struck' }))} />
                     <Hand words={wordsOf(spot.good).map((w) => ({ text: w.shown }))} />
                   </div>
                 )}
                 <p className="small pencil">{explainSpot(key, spot)}</p>
                 <LinkRow icon={tones ? 'listen' : 'repeat'} href={`#/run/fix/${encodeURIComponent(key)}`}>
-                  {tones ? 'Listen to 6 words' : 'Practise 5 sentences'}
+                  {tr(tones ? 'Listen to 6 words' : 'Practise 5 sentences')}
                 </LinkRow>
               </section>
             )
@@ -45,7 +46,7 @@ export function FixesPage() {
           {spots.length > 1 && (
             <div className="g2">
               <Button href="#/run/fix/all" icon="fix">
-                Work through all {spots.length}
+                {tr('Work through all {0}', spots.length)}
               </Button>
             </div>
           )}

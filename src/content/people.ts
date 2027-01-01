@@ -1,4 +1,5 @@
 import { PEOPLE, PLACES } from './syllabus'
+import type { Text } from '../lib/lang'
 import type { Voice } from './types'
 
 /** The people a learner talks to, and what the learner calls themself with each of them. */
@@ -59,7 +60,7 @@ export const NAMES = [...PEOPLE, ...PLACES.map((p) => p.toLowerCase())]
 export interface TreeNode {
   vi: string
   self: string
-  label: string
+  label: Text
   row: 0 | 1 | 2
   side: 'father' | 'mother' | 'own'
 }
@@ -67,11 +68,11 @@ export interface TreeNode {
 export const TREE: TreeNode[] = [
   { vi: 'ông', self: 'cháu', label: 'grandfather', row: 0, side: 'own' },
   { vi: 'bà', self: 'cháu', label: 'grandmother', row: 0, side: 'own' },
-  { vi: 'bác', self: 'cháu', label: 'older brother or sister', row: 1, side: 'father' },
+  { vi: 'bác', self: 'cháu', label: 'older sibling', row: 1, side: 'father' },
   { vi: 'bố', self: 'con', label: 'father', row: 1, side: 'father' },
   { vi: 'chú', self: 'cháu', label: 'younger brother', row: 1, side: 'father' },
   { vi: 'cô', self: 'cháu', label: 'younger sister', row: 1, side: 'father' },
-  { vi: 'bác', self: 'cháu', label: 'older brother or sister', row: 1, side: 'mother' },
+  { vi: 'bác', self: 'cháu', label: 'older sibling', row: 1, side: 'mother' },
   { vi: 'mẹ', self: 'con', label: 'mother', row: 1, side: 'mother' },
   { vi: 'cậu', self: 'cháu', label: 'younger brother', row: 1, side: 'mother' },
   { vi: 'dì', self: 'cháu', label: 'younger sister', row: 1, side: 'mother' },

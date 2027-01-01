@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CHAPTERS } from '../content/index'
 import type { Chapter } from '../content/types'
+import { tr } from '../lib/lang'
 import { about, aboutChapter, chapterDone, chapterState, currentChapter, currentStep, grammarOpen, learned, nameOf, stateOf, stepsOf, todo, wordsDone, type Step, type StepState } from '../lib/path'
 import { dueWords, topic } from '../lib/progress'
 import { keepChapter } from '../lib/offline'
@@ -29,12 +30,12 @@ export function Learn({ chapter }: { chapter?: Chapter }) {
           <Label />
         </div>
       )}
-      <Back href="#/chapters">All chapters</Back>
+      <Back href="#/chapters">{tr('All chapters')}</Back>
       <h1 className="ask">{c.title}</h1>
       {due >= DUE && c === currentChapter(p) && (
         <div className="g1">
           <LinkRow icon="repeat" href="#/run/refresh">
-            {due} words to refresh
+            {tr('{0} words to refresh', due)}
           </LinkRow>
         </div>
       )}
@@ -45,10 +46,10 @@ export function Learn({ chapter }: { chapter?: Chapter }) {
       </ol>
       {CHAPTERS.every((x) => chapterDone(p, x)) && c === currentChapter(p) && (
         <>
-          <p className="text g1">That is all there is so far. A little practice keeps it fresh.</p>
+          <p className="text g1">{tr('That is all there is so far. A little practice keeps it fresh.')}</p>
           <div className="g1">
             <Button href="#/practise" icon="repeat" w={8}>
-              Practise
+              {tr('Practise')}
             </Button>
           </div>
         </>
@@ -73,7 +74,7 @@ export function Chapters() {
   }, [])
   return (
     <>
-      <Title>All chapters</Title>
+      <Title>{tr('All chapters')}</Title>
       <ol className="path g1" ref={list}>
         {CHAPTERS.map((c, i) => {
           const state = chapterState(p, c)
@@ -185,10 +186,10 @@ function StepRow({ step, open, onToggle }: { step: Step; open: boolean; onToggle
       )}
       {state === 'later' && open && now && (
         <Note clip turn={-0.8}>
-          <h2>Not open yet</h2>
-          <p>First comes “{nameOf(now)}”. If you know all of this chapter already, take its test and move on.</p>
+          <h2>{tr('Not open yet')}</h2>
+          <p>{tr('First comes “{0}”. If you know all of this chapter already, take its test and move on.', nameOf(now))}</p>
           <a className="notebutton" href={`#/run/test/${step.chapter.id}`}>
-            Take the test
+            {tr('Take the test')}
           </a>
         </Note>
       )}
@@ -205,7 +206,7 @@ function Halves({ step }: { step: Step & { kind: 'lesson' } }) {
   return (
     <div className="stepbody g1">
       <LinkRow icon={wordsDone(p, round) ? 'right' : 'words'} href={`#/words/${round.id}`}>
-        {have && have < all ? `${have} of ${all} words` : `${all} words`}
+        {have && have < all ? tr('{0} of {1} words', have, all) : tr('{0} words', all)}
       </LinkRow>
       <div className="g1">
         {grammarOpen(p, round) ? (

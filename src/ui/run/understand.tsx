@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { play } from '../../lib/audio'
 import { NO_AUTOFILL } from '../../lib/autofill'
 import { sameNumber } from '../../lib/digits'
+import { tr } from '../../lib/lang'
 import { sound } from '../../lib/sounds'
 import { Button, Hand, IconButton, Rich } from '../kit'
 import { Choices, Echo, Right, ticked, type Props } from './exercises'
@@ -10,8 +11,8 @@ import { Frame, Next, Reason, useEnter } from './frame'
 
 const Again = ({ onPlay }: { onPlay: (slow: boolean) => void }) => (
   <div className="buttons g1">
-    <IconButton icon="listen" label="Play again" caption="Again" onClick={() => onPlay(false)} />
-    <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => onPlay(true)} />
+    <IconButton icon="listen" label={tr('Play again')} caption={tr('Again')} onClick={() => onPlay(false)} />
+    <IconButton icon="slow" label={tr('Play slowly')} caption={tr('Slowly')} onClick={() => onPlay(true)} />
   </div>
 )
 
@@ -33,7 +34,7 @@ export function Mean({ exercise: { item, options }, close, done, total, onDone }
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <h1 className="ask g1">What does it mean?</h1>
+      <h1 className="ask g1">{tr('What does it mean?')}</h1>
       {given === null ? <Again onPlay={(slow) => void play(item.vi, item.voice, slow)} /> : <Heard vi={item.vi} />}
       <Choices
         options={options}
@@ -59,7 +60,7 @@ export function ReplyTo({ exercise: { item, options }, close, done, total, onDon
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <h1 className="ask g1">What do you answer?</h1>
+      <h1 className="ask g1">{tr('What do you answer?')}</h1>
       {given === null ? (
         <Again onPlay={(slow) => void play(to.vi, to.voice, slow)} />
       ) : (
@@ -112,19 +113,19 @@ export function Digits({ exercise: { item }, close, done, total, onDone }: Props
       foot={
         given === null ? (
           <Button onClick={check} disabled={!text.trim()} icon="right">
-            Check
+            {tr('Check')}
           </Button>
         ) : (
           <Next onClick={next} />
         )
       }
     >
-      <h1 className="ask g1">Which number is it?</h1>
+      <h1 className="ask g1">{tr('Which number is it?')}</h1>
       {given === null ? (
         <>
           <Again onPlay={(slow) => void play(item.vi, item.voice, slow)} />
           <div className="writing g1">
-            <input ref={field} className="writeline numbers" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label="The number in digits" {...NO_AUTOFILL} />
+            <input ref={field} className="writeline numbers" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label={tr('The number in digits')} {...NO_AUTOFILL} />
           </div>
         </>
       ) : (

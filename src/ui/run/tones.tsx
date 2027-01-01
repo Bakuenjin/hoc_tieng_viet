@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { play, preload } from '../../lib/audio'
+import { tr } from '../../lib/lang'
 import type { ToneQuestion } from '../../lib/session'
 import { TONE_WORD } from '../../lib/spots'
 import { sound } from '../../lib/sounds'
@@ -51,14 +52,14 @@ function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: 
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <h1 className="ask g1">Which word do you hear?</h1>
+      <h1 className="ask g1">{tr('Which word do you hear?')}</h1>
       <div className="buttons g1">
-        <IconButton icon="listen" label="Play again" caption="Again" onClick={() => void play(q.answer.vi, q.voice)} />
-        <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(q.answer.vi, q.voice, true)} />
+        <IconButton icon="listen" label={tr('Play again')} caption={tr('Again')} onClick={() => void play(q.answer.vi, q.voice)} />
+        <IconButton icon="slow" label={tr('Play slowly')} caption={tr('Slowly')} onClick={() => void play(q.answer.vi, q.voice, true)} />
       </div>
       <div className="toneboxes g1">
         {q.set.map((w) => (
-          <button key={w.vi} type="button" className={`tonebox labelled ${given === null ? '' : w === q.answer ? 'ok' : w.vi === given ? 'no' : 'off'}`} onClick={() => choose(w.vi)} aria-label={given === null ? w.vi : `Play ${w.vi}`}>
+          <button key={w.vi} type="button" className={`tonebox labelled ${given === null ? '' : w === q.answer ? 'ok' : w.vi === given ? 'no' : 'off'}`} onClick={() => choose(w.vi)} aria-label={given === null ? w.vi : tr('Play {0}', w.vi)}>
             <span className="hand" lang="vi">
               <span>{w.vi}</span>
             </span>
@@ -71,7 +72,7 @@ function Listening({ q, close, done, total, onDone }: { q: ToneQuestion; close: 
       </div>
       {given !== null && (
         <div className="g1">
-          <Reason ok={right}>{`That was **${TONE_WORD[toneOf(q.answer.vi)]}**${right ? '' : `, not **${TONE_WORD[toneOf(given)]}**`}. Tap the boxes to compare.`}</Reason>
+          <Reason ok={right}>{tr(right ? 'That was **{0}**. Tap the boxes to compare.' : 'That was **{0}**, not **{1}**. Tap the boxes to compare.', TONE_WORD[toneOf(q.answer.vi)], TONE_WORD[toneOf(given)])}</Reason>
         </div>
       )}
     </Frame>

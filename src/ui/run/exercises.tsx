@@ -6,6 +6,7 @@ import type { Item, Line } from '../../content/types'
 import { judge, sentenceIsRight } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
 import { accentMistakes, accentReason, closest, correct, edits, reason, worthMarking } from '../../lib/correct'
+import { tr } from '../../lib/lang'
 import { acceptedBy, accepts, gapCue, spotCue, type Exercise } from '../../lib/session'
 import { redPen } from '../../lib/redpen'
 import { sound } from '../../lib/sounds'
@@ -40,8 +41,8 @@ export function Echo({ item }: { item: Item }) {
     <div className="taps g1">
       <Listen text={item.vi} voice={item.voice} />
       <Listen text={item.vi} voice={item.voice} slow />
-      {r.supported && <Tap icon={r.active === 0 ? 'stop' : 'record'} label={r.active === 0 ? 'Stop recording' : 'Record yourself'} onClick={() => void r.toggle(0)} />}
-      {r.takes[0] && <TextLink onClick={() => r.listen(0)}>Play mine</TextLink>}
+      {r.supported && <Tap icon={r.active === 0 ? 'stop' : 'record'} label={tr(r.active === 0 ? 'Stop recording' : 'Record yourself')} onClick={() => void r.toggle(0)} />}
+      {r.takes[0] && <TextLink onClick={() => r.listen(0)}>{tr('Play mine')}</TextLink>}
     </div>
   )
 }
@@ -71,7 +72,7 @@ export const ticked = (right: boolean) => (right ? sound.stroke(0, 150, 1) : sou
 
 const Remember = ({ children }: { children: string }) => (
   <Note turn={1.5}>
-    <b className="strong">Remember</b>
+    <b className="strong">{tr('Remember')}</b>
     <Rich>{children}</Rich>
   </Note>
 )
@@ -195,12 +196,12 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
         ) : (
           <>
             <div className="between">
-              {type === 'hear' ? <span /> : <LinkRow icon="listen" onClick={() => void play(item.vi, item.voice)}>Hear it</LinkRow>}
-              <TextLink onClick={switchInput}>{typing ? 'Use word slips' : 'Type it'}</TextLink>
+              {type === 'hear' ? <span /> : <LinkRow icon="listen" onClick={() => void play(item.vi, item.voice)}>{tr('Hear it')}</LinkRow>}
+              <TextLink onClick={switchInput}>{tr(typing ? 'Use word slips' : 'Type it')}</TextLink>
             </div>
             <div className="g1">
               <Button onClick={check} disabled={!given.trim()} icon="right">
-                Check
+                {tr('Check')}
               </Button>
             </div>
           </>
@@ -226,11 +227,11 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
       )}
       {type === 'hear' && (
         <>
-          <h1 className="ask g1">Write what you hear</h1>
+          <h1 className="ask g1">{tr('Write what you hear')}</h1>
           {!result && (
             <div className="buttons g1">
-              <IconButton icon="listen" label="Play again" caption="Again" onClick={() => void play(item.vi, item.voice)} />
-              <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(item.vi, item.voice, true)} />
+              <IconButton icon="listen" label={tr('Play again')} caption={tr('Again')} onClick={() => void play(item.vi, item.voice)} />
+              <IconButton icon="slow" label={tr('Play slowly')} caption={tr('Slowly')} onClick={() => void play(item.vi, item.voice, true)} />
             </div>
           )}
         </>
@@ -258,10 +259,10 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
           <Right text={target} en={type === 'say' ? undefined : item.en} words={accents.length ? mine : undefined} drawn={result.right ? redPen(accents.length ? mine : []).total : undefined} />
           {result.right && normalize(target) !== normalize(item.vi) && (
             <p className="small pencil">
-              {politer(result.given, item.vi) ? 'Even more polite' : 'Also right'}: <span lang="vi">{item.vi}</span>
+              {tr(politer(result.given, item.vi) ? 'Even more polite' : 'Also right')}: <span lang="vi">{item.vi}</span>
             </p>
           )}
-          {result.accents === 'missing' && <p className="small pencil g1">Compare the accents.</p>}
+          {result.accents === 'missing' && <p className="small pencil g1">{tr('Compare the accents.')}</p>}
           {accents.length > 0 && (
             <p className="text g1">
               <Rich>{why}</Rich>
@@ -277,8 +278,8 @@ function Build({ exercise: { type, item, tiles, topicId }, close, done, total, o
         </>
       ) : typing ? (
         <>
-          <ViInput field={field} value={text} onChange={setText} label="Your sentence in Vietnamese" rows={2} />
-          <p className="small pencil">Accents don't count here. Try them anyway.{typesTelex() && ' Telex works: as is á.'}</p>
+          <ViInput field={field} value={text} onChange={setText} label={tr('Your sentence in Vietnamese')} rows={2} />
+          <p className="small pencil">{tr("Accents don't count here. Try them anyway.")}{typesTelex() && ` ${tr('Telex works: as is á.')}`}</p>
         </>
       ) : (
         <Slips tiles={tiles} chosen={chosen} onChange={setChosen} />
@@ -351,9 +352,9 @@ function Spot({ exercise: { item }, close, done, total, onDone }: Props<'spot'>)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
       {cue && <p className="small pencil g1">{cue}</p>}
-      <h1 className={`ask ${cue ? '' : 'g1'}`}>Tap the mistake</h1>
+      <h1 className={`ask ${cue ? '' : 'g1'}`}>{tr('Tap the mistake')}</h1>
       {/* Without its meaning, "I have three sisters" would be no mistake at all. */}
-      <p className="text">It should mean: {item.en}</p>
+      <p className="text">{tr('It should mean: {0}', item.en)}</p>
       <div className="g1">
         {given === null ? <Laid words={words.map((w, i) => ({ text: w.shown, label: w.token, onTap: () => choose(i) }))} /> : <Hand words={marked} fresh />}
       </div>
@@ -388,7 +389,7 @@ export function Choices({ options, answer, onAnswer, given, vi }: { options: str
       {given === null && (
         <div className="foot">
           <Button icon="right" disabled={!on} onClick={() => on && onAnswer(on)}>
-            Check
+            {tr('Check')}
           </Button>
         </div>
       )}
@@ -404,11 +405,11 @@ function Who({ exercise: { item, options }, close, done, total, onDone }: Props<
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <h1 className="ask g1">Who is talking to whom?</h1>
+      <h1 className="ask g1">{tr('Who is talking to whom?')}</h1>
       {given === null ? (
         <div className="buttons g1">
-          <IconButton icon="listen" label="Play again" caption="Again" onClick={() => void play(item.vi, item.voice)} />
-          <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(item.vi, item.voice, true)} />
+          <IconButton icon="listen" label={tr('Play again')} caption={tr('Again')} onClick={() => void play(item.vi, item.voice)} />
+          <IconButton icon="slow" label={tr('Play slowly')} caption={tr('Slowly')} onClick={() => void play(item.vi, item.voice, true)} />
         </div>
       ) : (
         <Right text={item.vi} en={item.en} drawn={right ? 0 : undefined} />
@@ -443,7 +444,7 @@ function Family({ exercise: { node, ask, options }, close, done, total, onDone }
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <h1 className="ask g1">{ask === 'them' ? 'What do you call this person?' : 'What do you call yourself with this person?'}</h1>
+      <h1 className="ask g1">{tr(ask === 'them' ? 'What do you call this person?' : 'What do you call yourself with this person?')}</h1>
       <FamilyTree focus={node} />
       <div className="frame">
         {options.map((o) => (
@@ -452,7 +453,7 @@ function Family({ exercise: { node, ask, options }, close, done, total, onDone }
       </div>
       {given !== null && (
         <div className="g1">
-          <Reason ok={right}>{`This is **${node.vi}**, and you are **${node.self}**.`}</Reason>
+          <Reason ok={right}>{tr('This is **{0}**, and you are **{1}**.', node.vi, node.self)}</Reason>
         </div>
       )}
     </Frame>

@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { CHAPTERS, roundById, WORDS } from '../content/index'
 import type { Round } from '../content/types'
 import { stop } from '../lib/audio'
+import { tr, type Text } from '../lib/lang'
 import { grammarOpen, textOpen, wordsOpen } from '../lib/path'
 import { topic, type Drill } from '../lib/progress'
 import { drillsOf } from '../lib/session'
@@ -25,7 +26,7 @@ import { PackPage, WordPage } from './Words'
 
 type Tab = 'learn' | 'practise' | 'look' | 'settings'
 
-const TABS: { id: Tab; label: string; href: string; icon: IconName; color: string }[] = [
+const TABS: { id: Tab; label: Text; href: string; icon: IconName; color: string }[] = [
   { id: 'learn', label: 'Learn', href: '#/', icon: 'today', color: 'm-yellow' },
   { id: 'practise', label: 'Practise', href: '#/practise', icon: 'repeat', color: 'm-blue' },
   { id: 'look', label: 'Look up', href: '#/look', icon: 'search', color: 'm-green' },
@@ -90,10 +91,10 @@ function view(hash: string): View {
 /** Reached by an address, not by the path. */
 const Shut = () => (
   <>
-    <Title sub="This comes later on your path.">Not open yet</Title>
+    <Title sub={tr('This comes later on your path.')}>{tr('Not open yet')}</Title>
     <div className="g1">
       <Button href="#/" w={8}>
-        To your path
+        {tr('To your path')}
       </Button>
     </div>
   </>
@@ -101,10 +102,10 @@ const Shut = () => (
 
 const Lost = () => (
   <>
-    <Title sub="Nothing is written here.">Empty page</Title>
+    <Title sub={tr('Nothing is written here.')}>{tr('Empty page')}</Title>
     <div className="g1">
       <Button href="#/" w={8}>
-        To your path
+        {tr('To your path')}
       </Button>
     </div>
   </>
@@ -135,27 +136,27 @@ export function App() {
   const v = view(hash)
   return (
     <div className="app">
-      <nav className="tabs" aria-label="Main">
+      <nav className="tabs" aria-label={tr('Main')}>
         <a href="#/" className="cover-label" aria-label="Tiếng Việt">
           <Label />
         </a>
         {TABS.map((t) => (
           <a key={t.id} className={t.color} href={t.href} aria-current={t.id === v.tab ? 'page' : undefined}>
             <Icon name={t.icon} />
-            {t.label}
+            {tr(t.label)}
           </a>
         ))}
         <span className="more">
           <a href="#/settings" aria-current={v.tab === 'settings' ? 'page' : undefined}>
             <Icon name="settings" />
-            Settings
+            {tr('Settings')}
           </a>
         </span>
       </nav>
       <div className="pages">
         <main key={hash} className={`sheet ${v.run ? 'run' : ''}`}>
           <div className="col">
-            {!canSave && <Message>This browser does not let the app save. A normal window, not a private one, usually fixes it.</Message>}
+            {!canSave && <Message>{tr('This browser does not let the app save. A normal window, not a private one, usually fixes it.')}</Message>}
             {v.page}
           </div>
         </main>

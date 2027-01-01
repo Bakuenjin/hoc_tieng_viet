@@ -2,6 +2,7 @@
 import { ALL_WORDS, CHAPTERS, roundById, ROUNDS, vocabularyUpTo } from '../content/index'
 import { cap, NAMES, SELVES, TREE, type TreeNode } from '../content/people'
 import type { Chapter, Gap, Item, Mistake, Round, Voice, Word } from '../content/types'
+import type { Text } from './lang'
 import type { Drill } from './progress'
 import { pick, seeded, shuffle, type Rng } from './random'
 import { sentencesFor, tonesOf, type Spot } from './spots'
@@ -19,7 +20,7 @@ export type Exercise = { topicId: string } & (
   | { type: 'family'; node: TreeNode; ask: 'them' | 'self'; options: string[] }
 )
 
-export const DRILL_NAMES: Record<Drill, string> = {
+export const DRILL_NAMES: Record<Drill, Text> = {
   mean: 'Understand it',
   gap: 'Fill the gap',
   change: 'Turn it around',
@@ -131,8 +132,10 @@ export const drillsOf = (r: Round): Drill[] =>
     .slice(0, MOST_PARTS)
     .sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
 
-/** The words that carry the meaning of an English sentence. */
-const gist = (en: string) => new Set(en.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(' ').filter((w) => w && !['so', 'very', 'please', 'the', 'a', 'an', 'already', 'now', 'then', 'really'].includes(w)))
+/** They say little about which sentence it is, in English and in German. */
+const EMPTY = 'so very please the a an already now then really sehr bitte der die das den dem ein eine einen einem schon jetzt dann wirklich denn mal'.split(' ')
+/** The words that carry the meaning of a sentence. */
+const gist = (en: string) => new Set(en.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ' ').split(' ').filter((w) => w && !EMPTY.includes(w)))
 const within = (a: Set<string>, b: Set<string>) => [...a].every((w) => b.has(w))
 
 /** Meanings of other sentences of the lesson: close enough to have to listen, and surely different. */

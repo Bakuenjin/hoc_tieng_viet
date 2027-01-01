@@ -5,6 +5,7 @@ import type { Voice, Word } from '../../content/types'
 import { accentOpen, judge } from '../../lib/answer'
 import { play, preload } from '../../lib/audio'
 import { accentMistakes, toneLine } from '../../lib/correct'
+import { small, tr } from '../../lib/lang'
 import { isSecure, markSeen, recall, secureWords } from '../../lib/progress'
 import { afterAnswer, meaningOptions, spellingOptions, type WordCard } from '../../lib/session'
 import { TONE_HOW, TONE_WORD } from '../../lib/spots'
@@ -68,7 +69,7 @@ const Big = ({ word }: { word: string }) => {
       </div>
       {tones.length === 1 && (
         <p className="small pencil">
-          <span lang="vi">{TONE_WORD[tones[0]]}</span>: {TONE_HOW[tones[0]].toLowerCase()}
+          <span lang="vi">{TONE_WORD[tones[0]]}</span>: {small(tr(TONE_HOW[tones[0]]))}
         </p>
       )}
     </>
@@ -88,8 +89,8 @@ function Meet({ word, close, done, total, onAnswer }: CardProps) {
   const next = () => onAnswer(true)
   useEnter(next)
   return (
-    <Frame close={close} done={done} total={total} foot={<Button onClick={next}>Got it</Button>}>
-      <p className="small pencil g1">New word</p>
+    <Frame close={close} done={done} total={total} foot={<Button onClick={next}>{tr('Got it')}</Button>}>
+      <p className="small pencil g1">{tr('New word')}</p>
       <Big word={display(word.vi)} />
       <h1 className="title g1">{word.en}</h1>
       {word.note && (
@@ -98,9 +99,9 @@ function Meet({ word, close, done, total, onAnswer }: CardProps) {
         </p>
       )}
       <div className="buttons g1">
-        <IconButton icon="listen" label="Play, male voice" caption="Him" onClick={() => void play(word.vi, 'm')} />
-        <IconButton icon="listen" label="Play, female voice" caption="Her" onClick={() => void play(word.vi, 'f')} />
-        <IconButton icon="slow" label="Play slowly" caption="Slowly" onClick={() => void play(word.vi, voice, true)} />
+        <IconButton icon="listen" label={tr('Play, male voice')} caption={tr('Him')} onClick={() => void play(word.vi, 'm')} />
+        <IconButton icon="listen" label={tr('Play, female voice')} caption={tr('Her')} onClick={() => void play(word.vi, 'f')} />
+        <IconButton icon="slow" label={tr('Play slowly')} caption={tr('Slowly')} onClick={() => void play(word.vi, voice, true)} />
       </div>
     </Frame>
   )
@@ -122,13 +123,13 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
   useEnter(given === null ? undefined : next)
   return (
     <Frame close={close} done={done} total={total} foot={given === null ? undefined : <Next onClick={next} />}>
-      <p className="small pencil g1">What does it mean?</p>
+      <p className="small pencil g1">{tr('What does it mean?')}</p>
       <div className="hero">
         <p className="hand-big" lang="vi">
           <span>{display(word.vi)}</span>
         </p>
         <span className="g1">
-          <IconButton icon="listen" label="Listen" onClick={() => void play(word.vi, voice)} />
+          <IconButton icon="listen" label={tr('Listen')} onClick={() => void play(word.vi, voice)} />
         </span>
       </div>
       {options.map((o, i) => (
@@ -139,7 +140,7 @@ function Know({ word, close, done, total, onAnswer }: CardProps) {
       ))}
       {given !== null && (
         <div className="g1">
-          <Reason ok={right}>{`**${display(word.vi)}** means ${word.en}.`}</Reason>
+          <Reason ok={right}>{tr('**{0}** means {1}.', display(word.vi), word.en)}</Reason>
           <WordNote word={word} />
         </div>
       )}
@@ -195,23 +196,23 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
         ) : phase === 'type' ? (
           <div className="pair">
             <Button onClick={check} disabled={!text.trim()} icon="right" w={7}>
-              Check
+              {tr('Check')}
             </Button>
             <span className="g1">
               <TextLink small onClick={() => finish(false, '')}>
-                I don't know
+                {tr("I don't know")}
               </TextLink>
             </span>
           </div>
         ) : undefined
       }
     >
-      <p className="small pencil g1">{phase === 'accent' ? 'Right letters. Which one is it?' : 'Write it in Vietnamese'}</p>
+      <p className="small pencil g1">{tr(phase === 'accent' ? 'Right letters. Which one is it?' : 'Write it in Vietnamese')}</p>
       <h1 className="title">{word.en}</h1>
       {phase === 'type' && (
         <>
-          <ViInput field={field} value={text} onChange={setText} label="Your answer in Vietnamese" />
-          {newHere && <p className="small pencil">Plain letters are enough. The accent comes next.{typesTelex() && ' Telex works too.'}</p>}
+          <ViInput field={field} value={text} onChange={setText} label={tr('Your answer in Vietnamese')} />
+          {newHere && <p className="small pencil">{tr('Plain letters are enough. The accent comes next.')}{typesTelex() && ` ${tr('Telex works too.')}`}</p>}
         </>
       )}
       {(phase === 'accent' || picked) && (
@@ -242,7 +243,7 @@ function Write({ word, close, done, total, onAnswer }: CardProps) {
             ) : (
               <p className="text red said g1">
                 <Sign ok={false} />
-                You wrote “{result.given}”.
+                {tr('You wrote “{0}”.', result.given)}
               </p>
             ))}
           <div className="said g1">

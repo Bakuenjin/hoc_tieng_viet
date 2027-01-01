@@ -1,6 +1,7 @@
 // Finds out what goes wrong again and again.
 import { roundById, ROUNDS } from '../content/index'
 import type { Item } from '../content/types'
+import { tr, type Text } from './lang'
 import { dayKey, type Progress } from './progress'
 import { tokens, toneOf, type Tone } from './vi'
 
@@ -120,7 +121,7 @@ export function sentencesFor(key: string, spot: Spot): { item: Item; topicId: st
 
 export const TONE_WORD: Record<Tone, string> = { ngang: 'ngang', huyen: 'huyền', sac: 'sắc', hoi: 'hỏi', nga: 'ngã', nang: 'nặng' }
 
-export const TONE_HOW: Record<Tone, string> = {
+export const TONE_HOW: Record<Tone, Text> = {
   ngang: 'Level, fairly high',
   huyen: 'Low, gently falling',
   sac: 'Rising',
@@ -131,13 +132,13 @@ export const TONE_HOW: Record<Tone, string> = {
 
 /** What the line says about the mistake. */
 export function explainSpot(key: string, s: Spot): string {
-  const n = `${wrongCount(s)} of the last ${s.last.length}`
+  const [wrong, all] = [wrongCount(s), s.last.length]
   const [kind, rest] = key.split(':')
-  if (kind === 'self') return `What you call yourself, ${n}`
-  if (kind === 'order') return `Word order in "${roundById(rest)?.pattern.title}", ${n}`
-  if (kind === 'polite') return `The polite ending, ${n}`
-  if (kind === 'tone') return `You hear one for the other, ${n}`
-  return `One word for the other, ${n}`
+  if (kind === 'self') return tr('What you call yourself, {0} of the last {1}', wrong, all)
+  if (kind === 'order') return tr('Word order in “{0}”, {1} of the last {2}', roundById(rest)?.pattern.title ?? '', wrong, all)
+  if (kind === 'polite') return tr('The polite ending, {0} of the last {1}', wrong, all)
+  if (kind === 'tone') return tr('You hear one for the other, {0} of the last {1}', wrong, all)
+  return tr('One word for the other, {0} of the last {1}', wrong, all)
 }
 
 export const tonesOf = (key: string): Tone[] => key.split(':')[1].split('|') as Tone[]
@@ -145,8 +146,8 @@ export { toneOf }
 
 /** A short name for a weak spot, like "huyền or sắc". */
 export function spotTitle(key: string, s: Spot): string {
-  if (key.startsWith('tone:')) return tonesOf(key).map((t) => TONE_WORD[t]).join(' or ')
-  if (key.startsWith('order:')) return 'Word order'
-  if (key.startsWith('polite:')) return 'The polite ạ'
-  return `${s.bad} or ${s.good}`
+  if (key.startsWith('tone:')) return tr('{0} or {1}', ...tonesOf(key).map((t) => TONE_WORD[t]))
+  if (key.startsWith('order:')) return tr('Word order')
+  if (key.startsWith('polite:')) return tr('The polite ạ')
+  return tr('{0} or {1}', s.bad, s.good)
 }

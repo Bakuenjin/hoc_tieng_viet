@@ -2,6 +2,7 @@
 import { createEmptyCard, fsrs, Rating, type Card } from 'ts-fsrs'
 import { ALL_WORDS, chapterWords, storyWords, WORDS } from '../content/index'
 import type { Chapter, Round } from '../content/types'
+import type { Lang } from './lang'
 import type { Spot } from './spots'
 import type { Tone } from './vi'
 
@@ -47,6 +48,8 @@ export interface Settings {
   theme: 'auto' | 'light' | 'dark'
   /** Pen and paper. The voices are always there. */
   sounds: boolean
+  /** The language the course explains in. */
+  lang: Lang
 }
 
 export interface Progress {
@@ -85,7 +88,7 @@ export const emptyProgress = (): Progress => ({
   times: {},
   since: 0,
   device: '',
-  settings: { speed: 0.85, typing: false, theme: 'auto', sounds: true },
+  settings: { speed: 0.85, typing: false, theme: 'auto', sounds: true, lang: 'en' },
 })
 
 // ---- Rules. Starting values, meant to be tuned after a week of use.

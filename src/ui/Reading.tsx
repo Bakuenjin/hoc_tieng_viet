@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { display, WORDS } from '../content/index'
 import type { Chapter, Word } from '../content/types'
+import { tr } from '../lib/lang'
 import type { StoryPart } from '../lib/progress'
 import { useProgress } from '../lib/store'
 import { Back, Button, Check, Icon, Listen, Note, Rich, Section, Tap, Title, wordsOf } from './kit'
@@ -8,10 +9,10 @@ import { linesOf, usePlayAll } from './run/story'
 
 /** Extras once the text is understood. */
 const PARTS: { id: Exclude<StoryPart, 'talk'>; name: (c: Chapter) => string }[] = [
-  { id: 'listen', name: () => 'Listen without the text' },
-  { id: 'questions', name: (c) => `The ${c.story.questions.length} questions again` },
-  { id: 'aloud', name: (c) => `Read aloud as ${c.story.part}` },
-  { id: 'swap', name: () => 'Change the story' },
+  { id: 'listen', name: () => tr('Listen without the text') },
+  { id: 'questions', name: (c) => tr('The {0} questions again', c.story.questions.length) },
+  { id: 'aloud', name: (c) => tr('Read aloud as {0}', c.story.part) },
+  { id: 'swap', name: () => tr('Change the story') },
 ]
 
 export function TextPage({ chapter }: { chapter: Chapter }) {
@@ -24,16 +25,16 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
   const find = (t: string) => WORDS.get(t) ?? story.gloss.find((g) => g.vi === t)
   const done = p.stories[chapter.id] ?? {}
   let n = -1
-  const back = <Back href={done.questions ? '#/look/texts' : '#/'}>{done.questions ? 'My texts' : 'Your path'}</Back>
+  const back = <Back href={done.questions ? '#/look/texts' : '#/'}>{tr(done.questions ? 'My texts' : 'Your path')}</Back>
   if (!done.listen && !done.questions)
     return (
       <>
         {back}
         <Title sub={story.intro}>{story.title}</Title>
-        <p className="text g1">First you only listen. The text comes right after.</p>
+        <p className="text g1">{tr('First you only listen. The text comes right after.')}</p>
         <div className="g1">
           <Button href={`#/run/story/${chapter.id}/listen`} icon="listen">
-            Listen
+            {tr('Listen')}
           </Button>
         </div>
       </>
@@ -44,14 +45,14 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
       <div className="between">
         <h1 className="title">{story.title}</h1>
         <span className="g1">
-          <Tap icon={player.at < 0 ? 'listen' : 'stop'} label={player.at < 0 ? 'Play everything' : 'Stop'} onClick={() => (player.at < 0 ? void player.start() : player.halt())} />
+          <Tap icon={player.at < 0 ? 'listen' : 'stop'} label={tr(player.at < 0 ? 'Play everything' : 'Stop')} onClick={() => (player.at < 0 ? void player.start() : player.halt())} />
         </span>
       </div>
       <p className="text g1">{story.intro}</p>
-      <p className="text g1">Tap a word to look it up.</p>
+      <p className="text g1">{tr('Tap a word to look it up.')}</p>
       <div className="g1">
         <Check on={english} onClick={() => setEnglish(!english)}>
-          English
+          {tr('English')}
         </Check>
       </div>
       {story.scenes.map((s, si) => (
@@ -107,7 +108,7 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
         </div>
       ))}
       {done.questions ? (
-        <Section title="More with this text" sub="Any order, as often as you like">
+        <Section title={tr('More with this text')} sub={tr('Any order, as often as you like')}>
           <ul>
             {PARTS.map((x) => (
               <li key={x.id} className="drill">
@@ -121,7 +122,7 @@ export function TextPage({ chapter }: { chapter: Chapter }) {
         </Section>
       ) : (
         <div className="g2">
-          <Button href={`#/run/story/${chapter.id}/questions`}>Answer {story.questions.length} questions</Button>
+          <Button href={`#/run/story/${chapter.id}/questions`}>{tr('Answer {0} questions', story.questions.length)}</Button>
         </div>
       )}
       {story.tip && (

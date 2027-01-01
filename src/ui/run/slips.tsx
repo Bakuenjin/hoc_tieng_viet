@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Down } from 'react'
 import { display } from '../../content/index'
 import { cap } from '../../content/people'
+import { tr } from '../../lib/lang'
 import { slotAt } from '../../lib/place'
 import { sound } from '../../lib/sounds'
 import { rem } from '../fit'
@@ -163,7 +164,7 @@ export function Slips({ tiles, chosen, onChange }: { tiles: string[]; chosen: nu
       <div className="g1">
         <div ref={line} className="laid online">
           {chosen.map((i, k) => (
-            <button key={i} type="button" className={`slip loose ${i % 2 ? 'right' : 'left'} ${held === i ? 'held' : ''}`} lang="vi" data-slip={i} aria-label={`Take ${tiles[i]} back`} onPointerDown={press(i)} onClick={tap(i)}>
+            <button key={i} type="button" className={`slip loose ${i % 2 ? 'right' : 'left'} ${held === i ? 'held' : ''}`} lang="vi" data-slip={i} aria-label={tr('Take {0} back', tiles[i])} onPointerDown={press(i)} onClick={tap(i)}>
               {k === 0 ? cap(display(tiles[i])) : display(tiles[i])}
             </button>
           ))}

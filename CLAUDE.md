@@ -1,6 +1,6 @@
 # Học tiếng Việt
 
-Freie Lern-App für nördliches Vietnamesisch, Kurssprache Englisch. Überblick und Startbefehle stehen in README.md.
+Freie Lern-App für nördliches Vietnamesisch, Kurssprache Englisch, dazu Deutsch (Oberfläche, Kapitel 1 und 2). Überblick und Startbefehle stehen in README.md.
 
 ## Gestaltung
 
@@ -14,6 +14,7 @@ Freie Lern-App für nördliches Vietnamesisch, Kurssprache Englisch. Überblick 
 ## Inhalte
 
 - `npm test` muss grün sein. Die Tests melden Sätze mit Wörtern, die noch nicht dran waren.
+- Jeder neue oder geänderte englische Text bekommt im selben Schritt sein Deutsch in `src/de/`, einfach genug für ein neunjähriges Kind. Seiten in beiden Sprachen messen.
 - Vietnamesische Sätze sind erst sicher, wenn eine Muttersprachlerin sie geprüft hat.
 
 ## Code

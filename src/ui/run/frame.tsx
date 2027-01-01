@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { settle } from '../../lib/keyboard'
+import { tr } from '../../lib/lang'
 import { boxesFor } from '../../lib/place'
 import { sound } from '../../lib/sounds'
 import { useCols } from '../fit'
@@ -51,8 +52,8 @@ export function Frame({ close, done, total, children, foot }: { close: string; d
   return (
     <>
       <div ref={head} className="runhead">
-        <Tap icon="close" label="Close. Your progress is saved." href={close} />
-        {total !== undefined && done !== undefined && <Boxes n={n} done={filled} from={from} wrong={boxes.map((b) => b === 'wrong')} label={`${count} of ${total}${wrong ? `, ${wrong} wrong` : ''}`} />}
+        <Tap icon="close" label={tr('Close. Your progress is saved.')} href={close} />
+        {total !== undefined && done !== undefined && <Boxes n={n} done={filled} from={from} wrong={boxes.map((b) => b === 'wrong')} label={tr(wrong ? '{0} of {1}, {2} wrong' : '{0} of {1}', count, total, wrong)} />}
       </div>
       {children}
       {foot && <div className="foot">{foot}</div>}
@@ -100,7 +101,7 @@ export function Next({ onClick }: { onClick: () => void }) {
   useEffect(() => box.current?.querySelector('button')?.focus({ preventScroll: true }), [])
   return (
     <div ref={box}>
-      <Button onClick={onClick}>Continue</Button>
+      <Button onClick={onClick}>{tr('Continue')}</Button>
     </div>
   )
 }

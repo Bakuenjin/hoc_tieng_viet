@@ -2,6 +2,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { CHAPTERS } from '../../content/index'
 import type { Chapter, Round } from '../../content/types'
+import { inside, locale, tr, type Text } from '../../lib/lang'
 import { mood, dueWords, finishDrill, finishTest, isSecure, RULES, topic, weakestWords, type Drill } from '../../lib/progress'
 import { finishedRounds, learned, lesson } from '../../lib/path'
 import { drillSession, DRILL_NAMES, drillsOf, mixSession, refreshSentences, reviewSession, setsForTones, spotSession, testSession, TONE_SETS, toneQuestions, wordQueue, type Exercise, type WordCard } from '../../lib/session'
@@ -13,15 +14,15 @@ import { Exercises } from './exercises'
 import { Frame, useEnter } from './frame'
 import { ToneQuiz } from './tones'
 
-const PATH = { label: 'Back to your path', href: '#/' }
-const PRACTISE = { label: 'Back to Practise', href: '#/practise' }
+const PATH = { label: 'Back to your path', href: '#/' } as const
+const PRACTISE = { label: 'Back to Practise', href: '#/practise' } as const
 
 const go = (hash: string) => {
   location.hash = hash
 }
 
 /** The end of every practice: a number, what it means, one way on, and the sentences. */
-function Result({ kicker, score, text, list, right, close, next, again, stamp, children }: { stamp?: string; kicker: string; score: string; text: string; list?: Exercise[]; right?: boolean[]; close: string; next: { label: string; href: string }; again?: () => void; children?: ReactNode }) {
+function Result({ kicker, score, text, list, right, close, next, again, stamp, children }: { stamp?: string; kicker: string; score: string; text: string; list?: Exercise[]; right?: boolean[]; close: string; next: { label: Text; href: string; /** Fills the label. */ with?: string }; again?: () => void; children?: ReactNode }) {
   useEnter(() => go(next.href))
   return (
     <Frame
@@ -29,11 +30,11 @@ function Result({ kicker, score, text, list, right, close, next, again, stamp, c
       foot={
         <div className="pair">
           <Button href={next.href} w={again ? 8 : undefined}>
-            {next.label}
+            {tr(next.label, next.with ?? '')}
           </Button>
           {again && (
             <Button kind="second" w={4} onClick={again}>
-              Again
+              {tr('Again')}
             </Button>
           )}
         </div>
@@ -94,8 +95,8 @@ export function WordRun({ round }: { round: Round }) {
   return (
     <Result
       kicker={round.title}
-      score={`${learned(p, round)} of ${round.words.length}`}
-      text={passed ? 'Each of them recalled without help.' : 'Each of them recalled twice without help. Now you can use them in sentences.'}
+      score={tr('{0} of {1}', learned(p, round), round.words.length)}
+      text={tr(passed ? 'Each of them recalled without help.' : 'Each of them recalled twice without help. Now you can use them in sentences.')}
       close={close}
       next={passed ? { label: 'Back to the words', href: close } : { label: 'Now the grammar', href: `#/grammar/${round.id}` }}
       again={again}
@@ -127,9 +128,9 @@ export function RefreshRun() {
   if (at === 1) return <Exercises key={n} list={sentences} close="#/practise" repeat onOver={() => to(2)} />
   return (
     <Result
-      kicker="Refresh"
+      kicker={tr('Refresh')}
       score={`${start.length}`}
-      text={start.length ? (left ? `words refreshed. ${left} more are waiting.` : 'words refreshed. Nothing else is due today.') : 'No words yet. Learn your first page, then they come back here.'}
+      text={tr(!start.length ? 'No words yet. Learn your first page, then they come back here.' : left ? 'words refreshed. {0} more are waiting.' : 'words refreshed. Nothing else is due today.', left)}
       close="#/practise"
       next={left ? PRACTISE : PATH}
       again={start.length ? again : undefined}
@@ -168,13 +169,13 @@ export function GrammarRun({ round, kind }: { round: Round; kind: Drill | 'mix' 
   const over = right.wasOpen && topic(p, round.id).passed
   return (
     <Result
-      kicker={`${round.pattern.title}: ${kind === 'mix' ? 'everything mixed' : DRILL_NAMES[kind].toLowerCase()}`}
-      score={`${good} of ${right.list.length}`}
-      text={over ? 'That was the last part. This lesson is done.' : `${good === right.list.length ? 'All right the first time.' : 'Right the first time.'}${right.wasOpen ? ` Part ${done} of ${parts.length} is done.` : ''}`}
+      kicker={`${round.pattern.title}: ${kind === 'mix' ? tr('everything mixed') : inside(tr(DRILL_NAMES[kind]))}`}
+      score={tr('{0} of {1}', good, right.list.length)}
+      text={over ? tr('That was the last part. This lesson is done.') : `${tr(good === right.list.length ? 'All right the first time.' : 'Right the first time.')}${right.wasOpen ? ` ${tr('Part {0} of {1} is done.', done, parts.length)}` : ''}`}
       list={list}
       right={right.list}
       close={close}
-      next={over ? PATH : right.wasOpen && next ? { label: `Next: ${DRILL_NAMES[next].toLowerCase()}`, href: `#/run/grammar/${round.id}/${next}` } : { label: 'Back to the topic', href: close }}
+      next={over ? PATH : right.wasOpen && next ? { label: 'Next: {0}', with: inside(tr(DRILL_NAMES[next])), href: `#/run/grammar/${round.id}/${next}` } : { label: 'Back to the topic', href: close }}
       again={right.wasOpen ? undefined : again}
     />
   )
@@ -187,7 +188,7 @@ export function MixedRun() {
   const list = useMemo(() => reviewSession(finishedRounds(current()), (id) => topic(current(), id).seen, (id) => mood(current(), id) === 'shaky'), [n])
   if (list.length && right?.n !== n) return <Exercises key={n} list={list} close="#/practise" repeat onOver={(r) => setRight({ n, list: r })} />
   const good = right?.list.filter(Boolean).length ?? 0
-  return <Result kicker="Mixed sentences" score={`${good} of ${list.length}`} text={list.length ? 'Right the first time.' : 'Finish your first lesson, then sentences from it show up here.'} list={list} right={right?.list} close="#/practise" next={list.length ? PRACTISE : PATH} again={list.length ? again : undefined} />
+  return <Result kicker={tr('Mixed sentences')} score={tr('{0} of {1}', good, list.length)} text={tr(list.length ? 'Right the first time.' : 'Finish your first lesson, then sentences from it show up here.')} list={list} right={right?.list} close="#/practise" next={list.length ? PRACTISE : PATH} again={list.length ? again : undefined} />
 }
 
 export function TestRun({ chapter }: { chapter: Chapter }) {
@@ -213,10 +214,10 @@ export function TestRun({ chapter }: { chapter: Chapter }) {
   const passed = good >= RULES.testPass
   return (
     <Result
-      kicker={`Test: ${chapter.title}`}
-      stamp={passed ? `CHAPTER ${CHAPTERS.indexOf(chapter) + 1} · ${new Date().toLocaleDateString('en-GB')}` : undefined}
-      score={`${good} of ${right.list.length}`}
-      text={passed ? 'It works in sentences you had never seen. This chapter is done.' : `${RULES.testPass} are a pass. The next try brings other sentences.`}
+      kicker={tr('Test: {0}', chapter.title)}
+      stamp={passed ? tr('CHAPTER {0} · {1}', CHAPTERS.indexOf(chapter) + 1, new Date().toLocaleDateString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric' })) : undefined}
+      score={tr('{0} of {1}', good, right.list.length)}
+      text={tr(passed ? 'It works in sentences you had never seen. This chapter is done.' : '{0} are a pass. The next try brings other sentences.', RULES.testPass)}
       list={list}
       right={right.list}
       close="#/"
@@ -225,10 +226,10 @@ export function TestRun({ chapter }: { chapter: Chapter }) {
     >
       {passed && (
         <div className="g1">
-          <p className="text strong">Now for real</p>
+          <p className="text strong">{tr('Now for real')}</p>
           <p className="text">{chapter.task}</p>
           <Check on={!!p.tasks[chapter.id]} onClick={() => update((q) => ({ ...q, tasks: { ...q.tasks, [chapter.id]: !q.tasks[chapter.id] } }))}>
-            Done
+            {tr('Done')}
           </Check>
         </div>
       )}
@@ -259,9 +260,9 @@ export function FixRun({ only }: { only: string }) {
   const left = openSpots(p).length
   return (
     <Result
-      kicker="Corrections"
-      score={total ? `${now.right} of ${total}` : '0'}
-      text={total ? (left ? `Right the first time. ${left} ${left === 1 ? 'line is' : 'lines are'} still open. Three good days clear a line.` : 'Right the first time. No open lines left.') : 'This line is gone already.'}
+      kicker={tr('Corrections')}
+      score={total ? tr('{0} of {1}', now.right, total) : '0'}
+      text={tr(!total ? 'This line is gone already.' : !left ? 'Right the first time. No open lines left.' : left === 1 ? 'Right the first time. {0} line is still open. Three good days clear a line.' : 'Right the first time. {0} lines are still open. Three good days clear a line.', left)}
       close={close}
       next={PRACTISE}
       again={total ? again : undefined}
@@ -276,6 +277,6 @@ export function ToneRun({ set }: { set: number | null }) {
   const [right, setRight] = useState<{ n: number; good: number } | null>(null)
   const close = chosen ? '#/tones/pairs' : '#/practise'
   if (right?.n !== n) return <ToneQuiz key={n} list={list} close={close} onOver={(good) => setRight({ n, good })} />
-  return <Result kicker={chosen ? chosen.map((w) => w.vi).join(' ') : 'All tones'} score={`${right.good} of ${list.length}`} text="There is no pass mark here. Ears need time, so come back whenever you like." close={close} next={chosen ? { label: 'Back to the pairs', href: close } : PRACTISE} again={again} />
+  return <Result kicker={chosen ? chosen.map((w) => w.vi).join(' ') : tr('All tones')} score={tr('{0} of {1}', right.good, list.length)} text={tr('There is no pass mark here. Ears need time, so come back whenever you like.')} close={close} next={chosen ? { label: 'Back to the pairs', href: close } : PRACTISE} again={again} />
 }
 

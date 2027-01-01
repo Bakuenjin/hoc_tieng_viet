@@ -130,7 +130,8 @@ input { font: inherit; color: inherit; }
 }
 
 .buttons { display: flex; flex-wrap: wrap; column-gap: calc(2 * var(--k)); }
-.iconbutton { display: grid; width: calc(2 * var(--k)); justify-items: center; }
+/* The word below may be a little wider than the button. It starts with it and runs into the free space. */
+.iconbutton { display: grid; grid-template-columns: 100%; width: calc(2 * var(--k)); }
 .iconbutton button { position: relative; display: grid; place-items: center; width: calc(2 * var(--k)); height: calc(2 * var(--k)); color: var(--ink); }
 .iconbutton button:active { transform: translateY(2px); }
 .iconbutton .small { justify-self: start; white-space: nowrap; }
@@ -346,6 +347,8 @@ button.slot:not(:disabled):active .hand { color: var(--ink-on-marker); }
 .branches { grid-column: 1 / -1; height: calc(2 * var(--k)); width: 100%; }
 .branches path { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .siblings { display: grid; grid-template-columns: repeat(3, calc(4 * var(--k))); }
+/* "große Schwester" needs one box more. */
+[lang='de'] .siblings { grid-template-columns: calc(4 * var(--k)) calc(5 * var(--k)) calc(3 * var(--k)); }
 .tree .small.side { text-align: center; }
 
 /* ---- Stuck in */
@@ -503,7 +506,6 @@ dialog.card .drop { border: 2px solid var(--ink-on-card); color: var(--ink-on-ca
 .stephead { display: grid; grid-template-columns: calc(3 * var(--k)) minmax(0, 1fr) auto; align-items: start; width: 100%; min-height: calc(2 * var(--k)); color: var(--text); }
 .stephead > .icon { stroke: var(--ink); }
 .stephead .head { text-wrap: balance; }
-.stephead .small { white-space: nowrap; }
 .step.later .head { font-weight: 500; color: var(--pencil); }
 .stepbody { margin-left: calc(3 * var(--k)); }
 .linkrow.shut { color: var(--pencil); }

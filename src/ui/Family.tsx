@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { WORDS, wordVoice } from '../content/index'
 import { TREE, type TreeNode } from '../content/people'
 import { play } from '../lib/audio'
-import { Back, Note, Title } from './kit'
+import { tr } from '../lib/lang'
+import { Back, Note, Rich, Title } from './kit'
 
 /** Without `onPick`, only the relations are shown: that is the exercise. */
 export function FamilyTree({ focus, onPick }: { focus?: TreeNode; onPick?: (n: TreeNode) => void }) {
@@ -13,7 +14,7 @@ export function FamilyTree({ focus, onPick }: { focus?: TreeNode; onPick?: (n: T
         <span className="head" lang="vi">
           {onPick ? n.vi : n === focus ? '?' : '\u00a0'}
         </span>
-        <span className="small">{n.label.replace('brother or sister', 'sibling')}</span>
+        <span className="small">{tr(n.label)}</span>
       </>
     )
     const key = `${n.side}${n.vi}`
@@ -35,16 +36,16 @@ export function FamilyTree({ focus, onPick }: { focus?: TreeNode; onPick?: (n: T
         <svg className="branches" viewBox="0 0 312 48" preserveAspectRatio="none" aria-hidden="true">
           <path d="M72 0V24H240V0M72 24V46M240 24V46" />
         </svg>
-        <span className="small pencil side">Father's side</span>
-        <span className="small pencil side">Mother's side</span>
+        <span className="small pencil side">{tr("Father's side")}</span>
+        <span className="small pencil side">{tr("Mother's side")}</span>
         <div>{group(1, 'father')}</div>
         <div>{group(1, 'mother')}</div>
       </div>
       <div className="siblings g1">
         {group(2, 'own')}
         <span className="person you">
-          <span className="head">You</span>
-          <span className="small">in between</span>
+          <span className="head">{tr('You')}</span>
+          <span className="small">{tr('in between')}</span>
         </span>
       </div>
     </div>
@@ -55,8 +56,8 @@ export function FamilyPage() {
   const [node, setNode] = useState<TreeNode>()
   return (
     <>
-      <Back href="#/look">Look up</Back>
-      <Title sub="Tap a person.">Family</Title>
+      <Back href="#/look">{tr('Look up')}</Back>
+      <Title sub={tr('Tap a person.')}>{tr('Family')}</Title>
       <FamilyTree
         focus={node}
         onPick={(n) => {
@@ -66,23 +67,15 @@ export function FamilyPage() {
       />
       {node ? (
         <Note turn={-1.2}>
-          You call this person{' '}
-          <b lang="vi" className="vi">
-            {node.vi}
-          </b>
-          .
+          <Rich>{tr('You call this person **{0}**.', node.vi)}</Rich>
           <br />
-          Talking to them, you are{' '}
-          <b lang="vi" className="vi">
-            {node.self}
-          </b>
-          .
+          <Rich>{tr('Talking to them, you are **{0}**.', node.self)}</Rich>
         </Note>
       ) : (
-        <p className="text g1">Your partner's family counts like your own: you take your partner's position.</p>
+        <p className="text g1">{tr("Your partner's family counts like your own: you take your partner's position.")}</p>
       )}
       <p className="text g1">
-        The wife of a <b lang="vi">chú</b> is <b lang="vi">thím</b>, the wife of a <b lang="vi">cậu</b> is <b lang="vi">mợ</b>.
+        <Rich>{tr('The wife of a **chú** is **thím**, the wife of a **cậu** is **mợ**.')}</Rich>
       </p>
     </>
   )

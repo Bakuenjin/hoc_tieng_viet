@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { display } from '../../content/index'
 import type { Chapter, Line } from '../../content/types'
 import { finishPart } from '../../lib/progress'
+import { tr } from '../../lib/lang'
 import { talkSession } from '../../lib/session'
 import { update } from '../../lib/store'
 import { Button, Listen, Rich, Title } from '../kit'
@@ -25,10 +26,10 @@ export function TalkRun({ chapter }: { chapter: Chapter }) {
   useEnter(on ? undefined : () => setOn(true))
   if (!on)
     return (
-      <Frame close="#/" foot={<Button onClick={() => setOn(true)}>Start</Button>}>
-        <p className="small pencil g1">Now you talk</p>
+      <Frame close="#/" foot={<Button onClick={() => setOn(true)}>{tr('Start')}</Button>}>
+        <p className="small pencil g1">{tr('Now you talk')}</p>
         <Title sub={<Rich>{talk.intro}</Rich>}>{talk.title}</Title>
-        <p className="text g1">They talk, you answer. {list.length} lines are yours.</p>
+        <p className="text g1">{tr('They talk, you answer. {0} lines are yours.', list.length)}</p>
       </Frame>
     )
   if (at < list.length)
@@ -65,22 +66,22 @@ function Whole({ chapter, right, of }: { chapter: Chapter; right: number; of: nu
       foot={
         <div className="pair">
           <Button w={7} icon="right" onClick={over}>
-            Done
+            {tr('Done')}
           </Button>
           <Button kind="second" w={5} icon={on ? 'stop' : 'listen'} onClick={() => (on ? player.halt() : void player.start())}>
-            {on ? 'Stop' : 'Listen'}
+            {tr(on ? 'Stop' : 'Listen')}
           </Button>
         </div>
       }
     >
       <p className="small pencil g1">{chapter.talk!.title}</p>
       <h1 className="ask">
-        {right === of ? 'You said everything right.' : `${right} of ${of} lines right`}
+        {right === of ? tr('You said everything right.') : tr('{0} of {1} lines right', right, of)}
       </h1>
       {lines.map((l, i) => (
         <div key={i} className={`line ${i === player.at ? 'playing' : ''}`}>
           <Listen text={l.vi} voice={l.voice} margin />
-          <p className="small pencil">{l.who === 'You' ? 'You' : display(l.who)}</p>
+          <p className="small pencil">{l.who === 'You' ? tr('You') : display(l.who)}</p>
           <p className="speech" lang="vi">
             {l.vi}
           </p>

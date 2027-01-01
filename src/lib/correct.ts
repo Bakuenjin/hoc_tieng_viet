@@ -2,6 +2,7 @@
 import { ROUNDS } from '../content/index'
 import { SELVES } from '../content/people'
 import type { Item } from '../content/types'
+import { small, tr } from './lang'
 import { TONE_HOW, TONE_WORD } from './spots'
 import { plain, syllables, tokens, toneOf, withoutTone } from './vi'
 
@@ -92,7 +93,7 @@ export function closest(given: string, all: string[]): string {
   return best
 }
 
-const list = (words: string[]) => words.map((w) => `**${w}**`).join(', ').replace(/, ([^,]*)$/, ' and $1')
+const list = (words: string[]) => words.map((w) => `**${w}**`).join(', ').replace(/, ([^,]*)$/, `${tr(' and ')}$1`)
 
 /** What the course says about a word at this place, taken from its gap exercises. */
 function ruleFor(words: string[], at: number): string | undefined {
@@ -117,26 +118,26 @@ export function reason(item: Item, given: string, target = item.vi, typed = fals
   // Exactly a mistake the course knows, or another word where it asks for one.
   if (known) return known.why
   if (swapped) return swapped.why
-  if (missing.length === 1 && !extra.length && missing[0] === want.length - 1 && want.at(-1) === 'ạ') return '**ạ** at the end makes it polite.'
+  if (missing.length === 1 && !extra.length && missing[0] === want.length - 1 && want.at(-1) === 'ạ') return tr('**ạ** at the end makes it polite.')
   const { move } = correct(given, target)
-  if (move) return `**${have[move.from]}** belongs somewhere else.`
-  if ([...want].sort().join() === [...have].sort().join()) return 'Right words, different order.'
+  if (move) return tr('**{0}** belongs somewhere else.', have[move.from])
+  if ([...want].sort().join() === [...have].sort().join()) return tr('Right words, different order.')
 
   // Before other words "có" is often dropped, so it needs saying that it stays here.
-  if (missing.length === 1 && !extra.length && want[missing[0]] === 'có' && want[missing[0] + 1] === 'phải') return `**có** stays here. ${ruleFor(want, missing[0] + 1) ?? ''}`.trim()
+  if (missing.length === 1 && !extra.length && want[missing[0]] === 'có' && want[missing[0] + 1] === 'phải') return `${tr('**có** stays here.')} ${ruleFor(want, missing[0] + 1) ?? ''}`.trim()
   if (missing.length && !extra.length) {
-    if (missing.length > 3) return 'Several words are missing.'
+    if (missing.length > 3) return tr('Several words are missing.')
     const rule = missing.length === 1 ? ruleFor(want, missing[0]) : undefined
-    return `${list(missing.map((i) => want[i]))} ${missing.length > 1 ? 'are' : 'is'} missing.${rule ? ` ${rule}` : ''}`
+    return `${tr(missing.length > 1 ? '{0} are missing.' : '{0} is missing.', list(missing.map((i) => want[i])))}${rule ? ` ${rule}` : ''}`
   }
-  if (extra.length && !missing.length) return extra.length > 3 ? 'Some words do not belong here.' : `${list(extra.map((i) => have[i]))} ${extra.length > 1 ? 'do' : 'does'} not belong here.`
+  if (extra.length && !missing.length) return extra.length > 3 ? tr('Some words do not belong here.') : tr(extra.length > 1 ? '{0} do not belong here.' : '{0} does not belong here.', list(extra.map((i) => have[i])))
   // Each wrong word has its right one directly behind it.
   const pairs = changes.flatMap((e, i) => {
     const after = changes[i + 1]
-    return e.kind === 'extra' && after?.kind === 'missing' ? [`**${want[after.to]}**, not **${have[e.at]}**`] : []
+    return e.kind === 'extra' && after?.kind === 'missing' ? [tr('**{0}**, not **{1}**', want[after.to], have[e.at])] : []
   })
-  if (pairs.length <= 2 && pairs.length === extra.length && pairs.length === missing.length) return `It is ${pairs.join(', and ')}.`
-  return 'Compare it with the right one.'
+  if (pairs.length <= 2 && pairs.length === extra.length && pairs.length === missing.length) return tr('It is {0}.', pairs.join(tr(', and ')))
+  return tr('Compare it with the right one.')
 }
 
 export interface AccentMistake {
@@ -173,15 +174,15 @@ export function marksCollide(a: string, b: string): boolean {
 /** Which tone the word has, and how it goes. Longer words only get the names. */
 export function toneLine(word: string): string {
   const all = syllables(word).map((s) => ({ s, t: toneOf(s) }))
-  if (all.length === 1) return `**${word}** has the tone **${TONE_WORD[all[0].t]}**: ${TONE_HOW[all[0].t].toLowerCase()}.`
-  return `${all.map(({ s, t }) => `**${s}** is ${TONE_WORD[t]}`).join(', ')}.`
+  if (all.length === 1) return tr('**{0}** has the tone **{1}**: {2}.', word, TONE_WORD[all[0].t], small(tr(TONE_HOW[all[0].t])))
+  return `${all.map(({ s, t }) => tr('**{0}** is {1}', s, TONE_WORD[t])).join(', ')}.`
 }
 
 export function accentReason(list: AccentMistake[]): string {
   const [first] = list
   if (list.length > 1) {
     const words = [...new Set(list.map((m) => `**${m.right}**`))]
-    return `Look at the accents of ${words.slice(0, -1).join(', ')}${words.length > 1 ? ' and ' : ''}${words.at(-1)}.`
+    return tr('Look at the accents of {0}.', `${words.slice(0, -1).join(', ')}${words.length > 1 ? tr(' and ') : ''}${words.at(-1)}`)
   }
-  return withoutTone(first.given) === withoutTone(first.right) ? toneLine(first.right) : `It is **${first.right}**, not **${first.given}**.`
+  return withoutTone(first.given) === withoutTone(first.right) ? toneLine(first.right) : tr('It is {0}.', tr('**{0}**, not **{1}**', first.right, first.given))
 }

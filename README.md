@@ -1,6 +1,6 @@
 # Học tiếng Việt
 
-A free course for northern Vietnamese, taught in English. It runs in the browser on phone and desktop, needs no account and works offline. Progress stays on the device, and can be kept in step with other devices if you want.
+A free course for northern Vietnamese, taught in English, and its first chapters in German too. It runs in the browser on phone and desktop, needs no account and works offline. Progress stays on the device, and can be kept in step with other devices if you want.
 
 ## Run it
 
@@ -60,6 +60,17 @@ The path is in `src/lib/path.ts`, all values are in `RULES` in `src/lib/progress
 - `src/ui/`: the pages. `kit.tsx` holds the building blocks of the exercise book, `run/` everything that is practised.
 - `design/`: the binding design rules, all screens as boards, and the kit that draws and measures them. Read `design/DESIGN.md` before touching the interface.
 - `tests/content.test.ts` fails if a sentence uses a word that has not been taught yet, or if a final check sentence appears earlier.
+
+## English and German
+
+Everything is written in English. The German for it lies in `src/de/` and is only loaded when German is chosen under Settings → Language. Recordings and progress are the same in both, so one can switch at any time.
+
+- `ui.ts`: the interface. Texts go through `tr()` from `src/lib/lang.ts`, and one without German does not compile.
+- `chapter1.ts`, `chapter2.ts`: a chapter. What a sentence means is looked up by the Vietnamese sentence, everything else by its English text. Reasons made of several sentences are put together from their parts.
+- `shared.ts`: what all chapters say about the family.
+- `later.ts`: names and tone words of the chapters that are still in English. To translate one, give it a file and add it to `GERMAN` in `course.ts`.
+
+`tests/german.test.ts` lists every text of a translated chapter that has no German, and makes sure that German prompts are as clear as English ones.
 
 ## Write a chapter
 

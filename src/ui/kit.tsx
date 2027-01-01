@@ -3,6 +3,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSS
 import icons from '../../design/icons.json'
 import type { Voice } from '../content/types'
 import { onVoice, play } from '../lib/audio'
+import { tr } from '../lib/lang'
 import { nfc, tokens, type Tone } from '../lib/vi'
 import { marksCollide, sharedLetter } from '../lib/correct'
 import { place } from '../lib/place'
@@ -122,7 +123,7 @@ export function Tap({ icon, label, onClick, href, margin }: { icon: IconName; la
 }
 
 export const Listen = ({ text, voice, slow, margin }: { text: string; voice: Voice; slow?: boolean; margin?: boolean }) => (
-  <Tap icon={slow ? 'slow' : 'listen'} label={slow ? 'Play slowly' : `Play: ${text}`} margin={margin} onClick={() => void play(text, voice, slow)} />
+  <Tap icon={slow ? 'slow' : 'listen'} label={slow ? tr('Play slowly') : tr('Play: {0}', text)} margin={margin} onClick={() => void play(text, voice, slow)} />
 )
 
 /** An icon and an underlined line of text. */
@@ -156,7 +157,7 @@ export const Check = ({ on, children, onClick, radio, w }: { on: boolean; childr
 // ---- Page parts
 
 export const Back = ({ href, children }: { href: string; children: string }) => (
-  <a className="back" href={href} aria-label={`Back to ${children}`}>
+  <a className="back" href={href} aria-label={tr('Back to {0}', children)}>
     <Icon name="back" />
     <span className="small pencil">{children}</span>
   </a>
@@ -181,7 +182,7 @@ export const Section = ({ title, children, sub }: { title: string; children?: Re
 )
 
 export const Sign = ({ ok, fresh }: { ok: boolean; /** Drawn just now, not long ago. */ fresh?: boolean }) => (
-  <span className={`margin sign ${ok ? '' : 'red'} ${fresh ? 'fresh' : ''}`} role="img" aria-label={ok ? 'Right' : 'Wrong'}>
+  <span className={`margin sign ${ok ? '' : 'red'} ${fresh ? 'fresh' : ''}`} role="img" aria-label={tr(ok ? 'Right' : 'Wrong')}>
     <Icon name={ok ? 'right' : 'wrong'} />
   </span>
 )
@@ -244,7 +245,7 @@ export function Stamp({ note }: { note: string }) {
   }, [turn])
   return (
     <div ref={ref} className="stamp" style={{ transform: `rotate(${turn}deg)` }}>
-      <svg viewBox="0 0 168 100" role="img" aria-label="Đạt: passed">
+      <svg viewBox="0 0 168 100" role="img" aria-label={tr('Đạt: passed')}>
         <defs>
           <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed={seed} result="fine" />

@@ -190,6 +190,8 @@ Höchstens zwei Zettel pro Seite. Wortzettel und Schild zählen nicht mit.
 
 **Sprache:** kurz, konkret, ohne Lob und ohne Ausrufe. „You swapped chưa and rồi 4 times this week.“ statt „Oh no! Keep going!“.
 
+**Deutsch** ist für ein Kind von neun Jahren geschrieben: durchgehend „du“, kurze Sätze, keine Fachwörter außer Verb und Nomen (Namenwort). Statt „Eigenschaft“ steht das Wort selbst da, zum Beispiel „Wörter wie **khỏe**“.
+
 ## 12. Dunkelmodus (Blatt 10)
 
 Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist gleichwertig zum hellen Heft: Jedes Element wird immer in beiden gezeichnet und geprüft.
@@ -203,7 +205,8 @@ Nachts wird das Heft zu einem Heft mit schwarzem Papier und Gelstiften. Er ist g
 ## 13. Bildschirmgrößen und Bewegung (Blatt 11)
 
 - Inhaltsbreite = Seitenbreite minus Ränder, abgerundet auf ganze Kästchen. Am Handy sind das 4 Kästchen, ab 800 px 6, unter 384 px 3. Eine Seite ist höchstens 26 Kästchen breit, der Inhalt also 20.
-- Titel im Pfad dürfen umbrechen, dann wird der Schritt ein Kästchen höher.
+- Titel im Pfad und die kleine Zeile darunter dürfen umbrechen, dann wird der Schritt ein Kästchen höher.
+- **Zwei Sprachen:** Alles, was die App sagt, gibt es auf Englisch und Deutsch, und Deutsch ist meist länger. Jede Seite wird in beiden Sprachen gemessen. Ein kleines Wort unter einem Icon-Knopf beginnt mit dem Knopf und darf rechts darüber hinausragen, aber nie das nächste berühren.
 - Titel brechen um und brauchen dann 4 Reihen. Sätze brechen nur zwischen Wörtern um.
 - Zwei Knöpfe nebeneinander brauchen 12 Kästchen, sonst stehen sie untereinander.
 - **Knopf einer Übung:** Er bleibt beim Scrollen im Bild. Unter ihm ist dabei immer ein ganzes Kästchen frei, am Ende der Seite sind es zwei.
@@ -263,6 +266,7 @@ Fragen, die jedes Element besteht:
 | Settings als vierte Lasche am Handy, Papier unter den Laschen, Pfeil zurück mit Text (Blatt 5) | gebaut | 30.12.2026 |
 | Übungen mit offener Tastatur | gebaut | 30.12.2026 |
 | Sync: Code in Kästchen (Blatt 4), Tafeln „Sync“ bis „SyncDelete“ | gebaut | 30.12.2026 |
+| Sprachwahl in den Settings (Kästchen zum Ankreuzen, wie beim Papier), Deutsch für Oberfläche, Kapitel 1 und 2 | gebaut | 01.01.2027 |
 | App-Symbol: Etikett mit Tonlinie auf dem Umschlag | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Hauptknopf bleibt in Übungen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
 | Lange Bedeutungen in der Wortliste brechen um | Vorschlag, schon eingesetzt | 29.12.2026 |
@@ -311,7 +315,7 @@ python3 design/kit/build.py
 
 Das zeichnet alle Tafeln neu, schreibt `src/tokens.css` und `icons.json` und prüft die Kontraste. Danach bei laufendem `npm run dev` diese Seite öffnen, um das Raster zu messen: `http://localhost:5173/design/kit/check.html`. Eine Meldung ist gewollt: der gedrückte Knopf auf Blatt 4.
 
-Die echte App misst `http://localhost:5173/design/kit/app.html`: alle Seiten in vier Breiten, mit dem Lernstand, der gerade im Browser gespeichert ist. Dort darf nichts gemeldet werden.
+Die echte App misst `http://localhost:5173/design/kit/app.html`: alle Seiten in fünf Breiten, mit dem Lernstand und der Sprache, die gerade im Browser gespeichert sind. Dort darf nichts gemeldet werden, weder auf Englisch noch auf Deutsch. Auch Wörter, die nicht in ihren Knopf oder ihre Lasche passen, werden gemeldet.
 
 Screens stehen in `kit/screens.py`, Regelblätter in `kit/sheets.py`, Farben, Schriften und Bausteine in `kit/heft.py`.
 
