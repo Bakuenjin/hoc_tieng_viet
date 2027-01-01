@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { CHAPTERS, roundById, WORDS } from '../content/index'
 import type { Round } from '../content/types'
 import { stop } from '../lib/audio'
@@ -127,7 +127,8 @@ export function App() {
       m.content = theme === 'auto' ? m.dataset.auto : paper
     })
   }, [theme])
-  useEffect(() => {
+  // Before the effects of the new page, or it would silence what that page just began to say. In development this goes unnoticed: there every effect runs twice.
+  useLayoutEffect(() => {
     stop()
     scrollTo(0, 0)
   }, [hash])

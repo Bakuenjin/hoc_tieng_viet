@@ -84,7 +84,8 @@ export async function emit(samples: Float32Array, sampleRate: number, still: () 
   if (!out) return null
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   await Promise.race([aloud()?.play().catch(() => {}), sleep(200)])
-  for (let i = 0; i < 20 && out.state !== 'running'; i++) await sleep(30)
+  // A phone that was asleep needs a moment. Whoever has moved on by then is not waiting any more.
+  for (let i = 0; i < 80 && out.state !== 'running' && still(); i++) await sleep(30)
   if (out.state !== 'running' || !still()) {
     if (!playing) hush?.pause()
     return null
