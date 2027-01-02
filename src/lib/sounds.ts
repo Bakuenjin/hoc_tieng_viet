@@ -3,7 +3,7 @@ import { pens } from './pens'
 import { speaker } from './speaker'
 import { current } from './store'
 
-let made: ReturnType<typeof pens> | null = null
+let made: { out: AudioContext; pens: ReturnType<typeof pens> } | null = null
 let until = 0
 
 /** How long the pen is still busy, in ms. */
@@ -17,8 +17,8 @@ function pen(ms: number): ReturnType<typeof pens> | null {
   if (moves()) until = Math.max(until, performance.now() + ms)
   const out = current().settings.sounds ? speaker() : null
   if (!out) return null
-  made ??= pens(out, out.destination)
-  return made
+  if (made?.out !== out) made = { out, pens: pens(out, out.destination) }
+  return made.pens
 }
 
 /** Two lines under a right sentence. The same numbers are in styles.css. */
