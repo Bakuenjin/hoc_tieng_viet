@@ -329,6 +329,7 @@ Alles, was sich bewegt oder klingt, ist ein Stift, Papier oder die Hand der Lehr
 | Kapiteltest bestanden | Ein Stempel landet neben dem Ergebnis. Der einzige große Moment | 210 ms |
 
 - **Keine Tonhöhe.** Die Geräusche bestehen aus Rauschen. Das Nächste, was man hört, ist ein vietnamesischer Ton, und den darf nichts verfälschen.
+- **Leise im Hintergrund.** Die Stimme ist die Hauptsache. Haken, Striche und Ausmalen liegen 16 dB oder mehr unter ihr. Eingestellt wird das für alle Geräusche zusammen mit `SOFTER` in `src/lib/sounds.ts`. Einen Regler gibt es nicht, nur an oder aus.
 - **Erst der Stift, dann die Stimme.** Die Stimme wartet, bis der Stift fertig ist.
 - **Ein Zug, ein Tempo.** Eine Bewegung wird unterwegs nur langsamer, nie wieder schneller, und dreht nicht hin und her. Sonst wackelt sie.
 - **Niemand wartet.** Continue geht sofort, auch mitten in einer Bewegung.

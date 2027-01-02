@@ -6,6 +6,9 @@ import { current } from './store'
 let made: { out: AudioContext; pens: ReturnType<typeof pens> } | null = null
 let until = 0
 
+/** Pen and paper stay well behind the voices: 10 dB less than they were made, which the ear takes for half as loud. */
+export const SOFTER = 0.32
+
 /** How long the pen is still busy, in ms. */
 export const busy = () => Math.max(0, until - performance.now())
 
@@ -17,7 +20,12 @@ function pen(ms: number): ReturnType<typeof pens> | null {
   if (moves()) until = Math.max(until, performance.now() + ms)
   const out = current().settings.sounds ? speaker() : null
   if (!out) return null
-  if (made?.out !== out) made = { out, pens: pens(out, out.destination) }
+  if (made?.out !== out) {
+    const volume = out.createGain()
+    volume.gain.value = SOFTER
+    volume.connect(out.destination)
+    made = { out, pens: pens(out, volume) }
+  }
   return made.pens
 }
 
