@@ -460,7 +460,7 @@ export function RedAccents({ given, right }: { given: string; right: string }) {
       {mine.map(
         (c, i) =>
           c.toLowerCase() !== (want[i] ?? c).toLowerCase() && (
-            <span key={i} className={`accent ${marksCollide(c, want[i]) ? 'over' : ''}`} style={{ left: left[i] }} aria-hidden="true">
+            <span key={i} className={`accent ${marksCollide(c, want[i]) ? 'collide' : ''}`} style={{ left: left[i] }} aria-hidden="true">
               <i className="was">{c}</i>
               <i className="is">{c === c.toLowerCase() ? want[i] : want[i].toUpperCase()}</i>
               <i className="clear">{shared[i]}</i>

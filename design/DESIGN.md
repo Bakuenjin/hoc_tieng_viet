@@ -190,7 +190,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Verglichen wird immer mit der richtigen Lösung, die dem eigenen Satz am nächsten ist. Was richtig geschrieben ist, wird nie durchgestrichen. Ein vergessenes letztes Wort steht vor dem Satzzeichen.
 - Der Grund nennt das Wort: „**phải** is missing“, nie „Something is missing“.
 - **Akzente** zählen in Sätzen nicht, nur beim Wörterschreiben. Wer sie versucht, darf nie schlechter dastehen als jemand, der sie weglässt. Stimmen die Wörter, ist der Satz richtig und doppelt unterstrichen, und der Rotstift korrigiert die Akzente darin. Der Hinweis dazu steht ohne Haken.
-- Falsche Akzente werden direkt im Satz gezeigt, nie nur mit Worten. Gehören beide Akzente über den Buchstaben, rückt der richtige 7 px höher.
+- Falsche Akzente werden direkt im Satz gezeigt, nie nur mit Worten. Gehören beide Akzente über den Buchstaben, rückt der richtige 7 px höher, und der Kringel wird höher, damit er keinen der beiden schneidet.
 - Nichts springt von selbst weiter, auch nicht bei Wörtern und Tönen.
 - **Falsch:** Die eigene Antwort bleibt stehen, das Kreuz steht daneben im Rand. Ein Wort an der falschen Stelle wird durchgestrichen und wandert im Bogen über den Platz, an den es gehört. Der Bogen bleibt stehen, wenn beide in derselben Zeile sind. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch. Er steht im Satz wie ein Wort, mit derselben Lücke davor und danach. Spart das eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
