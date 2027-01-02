@@ -6,7 +6,7 @@ import { onVoice, play } from '../lib/audio'
 import { tr } from '../lib/lang'
 import type { Span } from '../lib/scene'
 import { nfc, tokens, type Tone } from '../lib/vi'
-import { marksCollide, sharedLetter } from '../lib/correct'
+import { accentLayers } from '../lib/correct'
 import { place } from '../lib/place'
 import { redPen, type Marked } from '../lib/redpen'
 import { moves, sound } from '../lib/sounds'
@@ -434,21 +434,26 @@ export function wordsOf(sentence: string): { shown: string; token: string }[] {
 /** `right` is the same word with the right accents, set with the red pen. */
 export type HandWord = Marked
 
-/** The letters stay as they were written. The right accent is set in red, the wrong one turns pale behind it. */
+/** Which letters have a wrong accent, and how they are drawn. */
+const wrongAccents = (given: string, right: string) => {
+  const want = [...nfc(right)]
+  return [...nfc(given)].map((c, i) => (c.toLowerCase() === (want[i] ?? c).toLowerCase() ? null : accentLayers(c, want[i])))
+}
+
+/** The letters stay as they were written. The right accent is set in red, the wrong one turns pale. */
 export function RedAccents({ given, right }: { given: string; right: string }) {
   const base = useRef<HTMLSpanElement>(null)
   const ready = useFonts()
-  const mine = [...nfc(given)]
-  const want = [...nfc(right)]
-  const shared = mine.map((c, i) => sharedLetter(c, want[i] ?? c))
-  const text = shared.join('')
+  const wrong = wrongAccents(given, right)
+  const letters = [...nfc(given)].map((c, i) => wrong[i]?.body ?? c)
+  const text = letters.join('')
   const [left, setLeft] = useState<number[]>([])
   useLayoutEffect(() => {
     const node = base.current!.firstChild!
     const start = base.current!.getBoundingClientRect().left
     const spot = document.createRange()
     setLeft(
-      shared.map((_, i) => {
+      letters.map((_, i) => {
         spot.setStart(node, i)
         spot.setEnd(node, i + 1)
         return spot.getBoundingClientRect().left - start
@@ -457,13 +462,15 @@ export function RedAccents({ given, right }: { given: string; right: string }) {
   }, [text, ready])
   return (
     <span className="accents">
-      {mine.map(
-        (c, i) =>
-          c.toLowerCase() !== (want[i] ?? c).toLowerCase() && (
-            <span key={i} className={`accent ${marksCollide(c, want[i]) ? 'collide' : ''}`} style={{ left: left[i] }} aria-hidden="true">
-              <i className="was">{c}</i>
-              <i className="is">{c === c.toLowerCase() ? want[i] : want[i].toUpperCase()}</i>
-              <i className="clear">{shared[i]}</i>
+      {wrong.map(
+        (w, i) =>
+          w && (
+            <span key={i} className={`accent ${w.body === w.body.toLowerCase() ? '' : 'capital'}`} style={{ left: left[i] }} aria-hidden="true">
+              {w.layers.map((l, n) => (
+                <i key={n} className={l.as} data-part={l.part} style={l.lift ? { top: `${-l.lift}em` } : undefined}>
+                  {l.text}
+                </i>
+              ))}
             </span>
           ),
       )}
@@ -474,14 +481,21 @@ export function RedAccents({ given, right }: { given: string; right: string }) {
   )
 }
 
+/** The ring grows with what stands above the letters, and a little for a dot below or a horn at the end, so it never runs through an accent. Measured over all words of the course. */
+const ringSize = ({ text, right = text }: HandWord) =>
+  ({
+    '--up': `${Math.max(0, ...wrongAccents(text, right).map((w) => (w ? w.peak - 0.9 : 0))) * 2.2}rem`,
+    '--roomy': [text, right].some((w) => /\u0323|\u031b[\u0300-\u0309]?$/.test(w.normalize('NFD'))) ? 1 : 0,
+  }) as CSSProperties
+
 /** What the red pen does to one written word. */
-export const PenMark = ({ mark }: { mark?: Marked['mark'] }) =>
+export const PenMark = ({ word, word: { mark } }: { word: HandWord }) =>
   mark === 'struck' ? (
     <svg className="pen" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
       <path pathLength={1} d="M0 6C30 1 60 9 100 3" />
     </svg>
   ) : mark === 'ring' ? (
-    <svg className="pen ringed" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="pen ringed" viewBox="0 0 100 60" preserveAspectRatio="none" style={ringSize(word)} aria-hidden="true">
       <path pathLength={1} d="M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12" />
     </svg>
   ) : null
@@ -512,7 +526,7 @@ export function Hand({ words, double, pencil, fresh, late }: { words: HandWord[]
         const body = (
           <>
             {w.right ? <RedAccents given={w.text} right={w.right} /> : <span>{w.text}</span>}
-            <PenMark mark={w.mark} />
+            <PenMark word={w} />
           </>
         )
         return (

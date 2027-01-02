@@ -164,22 +164,81 @@ export function accentMistakes(given: string, right: string): AccentMistake[] {
   return g.flatMap((s, at) => (r[at] && s !== r[at] && plain(s) === plain(r[at]) ? [{ at, given: s, right: r[at] }] : []))
 }
 
-/** What two spellings of a letter have in common: "ố" and "ổ" share the "ô". Keeps the case of the first one. */
-export function sharedLetter(a: string, b: string): string {
-  if (a.toLowerCase() === b.toLowerCase()) return a
-  const parts = (c: string) => [...c.toLowerCase().replace('đ', 'd').normalize('NFD')]
-  const [[base, ...mine], [, ...theirs]] = [parts(a), parts(b)]
-  const letter = (base + mine.filter((m) => theirs.includes(m)).join('')).normalize('NFC')
-  return a === a.toLowerCase() ? letter : letter.toUpperCase()
+/** One layer of a letter with a wrong accent. `own`: as it was written, `was`: written but wrong, `is`: set by the red pen, `clear`: a thin edge of paper around what comes next. */
+export interface AccentLayer {
+  text: string
+  as: 'own' | 'was' | 'is' | 'clear'
+  /** Only what stands above the letter, or only the letter and what hangs below it. */
+  part?: 'marks' | 'letter'
+  /** So much higher than in the typeface, in em. */
+  lift?: number
 }
 
-const ABOVE = /[\u0300\u0301\u0302\u0303\u0306\u0309]/g
-/** Both spellings carry a different mark above a small letter, so the two would lie on each other. */
-export function marksCollide(a: string, b: string): boolean {
-  if (a !== a.toLowerCase()) return false
-  const above = (c: string) => [...(c.toLowerCase().normalize('NFD').match(ABOVE) ?? [])]
-  const [mine, theirs] = [above(a), above(b)]
-  return mine.some((m) => !theirs.includes(m)) && theirs.some((m) => !mine.includes(m))
+const [HORN, BAR, DOT] = ['\u031b', 'bar', '\u0323']
+const HATS = ['\u0302', '\u0306']
+const TONES = ['\u0300', '\u0301', '\u0303', '\u0309']
+/** How high small letters reach with a horn, one mark and two, in em above the line. Measured in Playwrite, capitals are 0.35 higher. */
+const [HORNED, ONE, TWO, CAPITAL] = [0.78, 0.86, 1.07, 0.35]
+/** From the foot of a mark to the head of the one below it, with a little paper between. */
+const CLEAR_ONE = 0.3
+const CLEAR_TWO = 0.5
+const CLEAR_DOT = 0.22
+
+function partsOf(c: string) {
+  const [base, ...marks] = [...c.toLowerCase().replace('đ', 'd').normalize('NFD')]
+  const of = (list: string[]) => marks.find((m) => list.includes(m)) ?? ''
+  return { base, hat: of(HATS), tone: of(TONES), body: [...(marks.includes(HORN) ? [HORN] : []), ...(c.toLowerCase() === 'đ' ? [BAR] : []), ...(marks.includes(DOT) ? [DOT] : [])] }
+}
+
+/**
+ * How a letter is drawn whose accent was wrong. What was right stays in ink, what was wrong turns pale, what belongs there is red.
+ * Every mark is drawn once. With a hat the typeface moves the tone aside, so the marks above a letter are always taken from one spelling.
+ * `body` is the letter without the marks above it, `peak` how high the whole reaches, in em.
+ */
+export function accentLayers(given: string, right: string): { body: string; layers: AccentLayer[]; peak: number } {
+  const [mine, want] = [partsOf(given), partsOf(right)]
+  const capital = given !== given.toLowerCase()
+  const spell = (base: string, ...marks: string[]) => {
+    const letter = marks.includes(BAR) ? 'đ' : (base + marks.join('')).normalize('NFC')
+    return capital ? letter.toUpperCase() : letter
+  }
+  const layers: AccentLayer[] = []
+  // An "i" loses its dot when it carries a tone.
+  const dotless = mine.base === 'i' && !capital && !!want.tone
+  const body = spell(dotless ? 'ı' : mine.base, ...mine.body.filter((m) => want.body.includes(m)))
+
+  // Horn, bar and the dot below lie under the letter.
+  const under = (marks: string[], others: string[], as: 'was' | 'is') => {
+    if (marks.some((m) => !others.includes(m))) layers.push({ text: spell(mine.base, ...marks), as, part: mine.base === 'i' ? 'letter' : undefined })
+  }
+  under(mine.body, want.body, 'was')
+  under(want.body, mine.body, 'is')
+
+  const above = (hat: string, tone: string, hatAs: 'own' | 'was' | 'is', toneAs: 'own' | 'was' | 'is', lift?: number) => {
+    const add = (text: string, as: AccentLayer['as']) => layers.push({ text, as, part: 'marks', lift })
+    if (hat || tone) add(spell(mine.base, hat, tone), tone ? toneAs : hatAs)
+    if (hat && tone && hatAs !== toneAs) for (const as of ['clear', hatAs] as const) add(spell(mine.base, hat), as)
+  }
+  const [hat, tone] = [mine.hat === want.hat ? '' : want.hat, mine.tone === want.tone ? '' : want.tone]
+  const [lostHat, lostTone] = [mine.hat !== want.hat && !!mine.hat, mine.tone !== want.tone && !!mine.tone]
+  const reach = (h: string, t: string) => (h && t ? TWO : h || t ? ONE : 0)
+  let peak: number
+  if (mine.base === 'i' && !capital && !want.tone) {
+    // The dot is part of the letter, so here the wrong tone makes room.
+    above('', mine.tone, 'was', 'was', CLEAR_DOT)
+    peak = ONE + CLEAR_DOT
+  } else if (!lostHat && !lostTone) {
+    above(want.hat, want.tone, hat ? 'is' : 'own', tone ? 'is' : 'own')
+    peak = reach(want.hat, want.tone)
+  } else {
+    // What was written stays where it is. What belongs there goes above it.
+    const lift = mine.hat && mine.tone ? CLEAR_TWO : CLEAR_ONE
+    above(mine.hat, mine.tone, lostHat ? 'was' : 'own', lostTone ? 'was' : 'own')
+    above(hat, tone, 'is', 'is', lift)
+    peak = Math.max(reach(mine.hat, mine.tone), hat || tone ? reach(hat, tone) + lift : 0)
+  }
+  if ([...mine.body, ...want.body].includes(HORN)) peak = Math.max(peak, HORNED)
+  return { body, layers: [...layers, { text: body, as: 'clear' }], peak: peak + (capital ? CAPITAL : 0) }
 }
 
 /** Which tone the word has, and how it goes. Longer words only get the names. */

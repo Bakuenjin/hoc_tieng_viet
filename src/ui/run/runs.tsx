@@ -43,7 +43,7 @@ function Result({ kicker, score, text, list, right, close, next, again, stamp, c
       <div className={stamp ? 'stamped' : undefined}>
         <p className="small pencil g1">{kicker}</p>
         <h1 className="display score">
-          <span>{score}</span>
+          <span>{score.split(/( \D+ )/).map((part, i) => (i % 2 ? <small key={i}>{part}</small> : part))}</span>
         </h1>
         {stamp && <Stamp note={stamp} />}
       </div>

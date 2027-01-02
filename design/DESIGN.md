@@ -57,7 +57,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 
 | Stufe | Schrift | Größe | Höhe |
 |---|---|---|---|
-| Zahl | Lexend 600 | 68 px | 3 |
+| Zahl | Lexend 600 | 68 px, das Wort dazwischen 34 px | 3 |
 | Titel | Lexend 600 | 34 px, Großbuchstabe = 1 Kästchen | 2 |
 | Aufgabe | Lexend 600 | 24 px | 2 |
 | Abschnitt | Lexend 600, unterstrichen | 18 px | 1 |
@@ -66,6 +66,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | Schreibschrift | Playwrite DE Grund 300 | 23 px, kleine Buchstaben = ½ Kästchen | 2, in Kästen 3 |
 | Schreibschrift groß | Playwrite DE Grund 300 | 46 px, kleine Buchstaben = 1 Kästchen | 4 |
 
+- Im Ergebnis sind nur die Zahlen groß, „von“ steht in der Größe des Titels dazwischen. So passt auch „10 von 10“ auf ein Handy mit 360 px.
 - Andere Größen gibt es auf der Seite nicht. Laschen haben 12 px, Zettel 15 px.
 - Lexend erklärt. Schreibschrift gibt es nur für Vietnamesisch, und nur wenn das Wort die Hauptsache ist. Lesetexte stehen in Lexend.
 - Im Fließtext steht Vietnamesisch in Lexend 600 und in Tinte.
@@ -94,7 +95,7 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 | Doppelt unterstrichen | Fertig und richtig. Ein halbes Kästchen unter der Zeile, damit die Punkte frei bleiben |
 | Rot durchgestrichen | Falsch, bleibt lesbar |
 | Rotes Wort über der Zeile | In Druckschrift, in der freien Reihe darüber. Mit Häkchen nach unten fehlt es an dieser Stelle, über einem durchgestrichenen Wort ist es das richtige |
-| Roter Akzent am Buchstaben | Nur der Akzent stimmt nicht. Der richtige steht rot an seinem Platz, der geschriebene wird blass. Bis zu 3 solche Wörter sind eingekreist |
+| Roter Akzent am Buchstaben | Nur der Akzent stimmt nicht. Was fehlt, steht rot an seinem Platz, was falsch war, wird so blass wie die Schreiblinie, was richtig war, bleibt in Tinte. Bleistift wäre für so kleine Striche zu kräftig. Bis zu 3 solche Wörter sind eingekreist |
 | Rote Wellenlinie | Unsicher, kommt bald wieder |
 | Rot eingekreist | Genau hier war der Fehler |
 | Gestrichelter Kasten | Hier fehlt etwas |
@@ -190,7 +191,9 @@ Jedes Element gehört zu genau einer Ebene. Daraus folgt, wo es liegen darf.
 - Verglichen wird immer mit der richtigen Lösung, die dem eigenen Satz am nächsten ist. Was richtig geschrieben ist, wird nie durchgestrichen. Ein vergessenes letztes Wort steht vor dem Satzzeichen.
 - Der Grund nennt das Wort: „**phải** is missing“, nie „Something is missing“.
 - **Akzente** zählen in Sätzen nicht, nur beim Wörterschreiben. Wer sie versucht, darf nie schlechter dastehen als jemand, der sie weglässt. Stimmen die Wörter, ist der Satz richtig und doppelt unterstrichen, und der Rotstift korrigiert die Akzente darin. Der Hinweis dazu steht ohne Haken.
-- Falsche Akzente werden direkt im Satz gezeigt, nie nur mit Worten. Gehören beide Akzente über den Buchstaben, rückt der richtige 7 px höher, und der Kringel wird höher, damit er keinen der beiden schneidet.
+- Falsche Akzente werden direkt im Satz gezeigt, nie nur mit Worten. Jedes Zeichen eines Buchstabens steht genau einmal da: „bó“ statt „bố“ bekommt nur ein rotes ^, das ´ bleibt in Tinte.
+- Stehen ein falsches und ein fehlendes Zeichen über demselben Buchstaben, bleibt das geschriebene, wo es ist, und das richtige steht rot darüber: 7 px höher, über zwei Zeichen 12 px. Ein „i“ verliert seinen Punkt, sobald es einen Ton trägt. War der Ton falsch, kommt der Punkt zurück, und der blasse Ton steht darüber.
+- Der Kringel wächst mit, nach oben mit den Akzenten, nach rechts und unten für einen Punkt unter dem Buchstaben oder ein „ư“ am Ende. Er läuft nie durch einen Akzent.
 - Nichts springt von selbst weiter, auch nicht bei Wörtern und Tönen.
 - **Falsch:** Die eigene Antwort bleibt stehen, das Kreuz steht daneben im Rand. Ein Wort an der falschen Stelle wird durchgestrichen und wandert im Bogen über den Platz, an den es gehört. Der Bogen bleibt stehen, wenn beide in derselben Zeile sind. Weiter geht es erst mit Continue.
 - **Lücke:** Kasten 3 breit und 3 hoch. Er steht im Satz wie ein Wort, mit derselben Lücke davor und danach. Spart das eine Zeile, ist er 2 breit. In der zweiten Zeile hält er ein Kästchen Abstand nach oben.
@@ -295,6 +298,7 @@ Fragen, die jedes Element besteht:
 | Übungen mit Schreiblinie: feste Plätze, Hilfen neben dem Knopf, Situation markiert, Rotstift über der Zeile (Blatt 8), Tafeln „Type“ bis „Talk“ und „DesktopType“ | gebaut | 01.01.2027 |
 | Unverbundene Schreibschrift mit schlichtem „r“ (Blatt 2) | gebaut | 01.01.2027 |
 | Lösung wird erst nach dem Prüfen vorgelesen, zweiter Knopf mit Rahmen, Doppelstrich so lang wie das Ergebnis | gebaut | 01.01.2027 |
+| Falsche Akzente: jedes Zeichen einmal, der Kringel wächst mit. Im Ergebnis nur die Zahlen groß | gebaut | 02.01.2027 |
 | Schalter für Telex in den Settings, Tafeln „Settings“ und „SettingsMore“ | gebaut | 01.01.2027 |
 | App-Icon: ê mit Nón lá auf dem bedruckten Umschlag (Blatt 14) | gebaut | 01.01.2027 |
 | Hauptknopf bleibt in Übungen zum Antippen am unteren Rand stehen | Vorschlag, schon eingesetzt | 29.12.2026 |
@@ -329,7 +333,7 @@ Alles, was sich bewegt oder klingt, ist ein Stift, Papier oder die Hand der Lehr
 | Kapiteltest bestanden | Ein Stempel landet neben dem Ergebnis. Der einzige große Moment | 210 ms |
 
 - **Keine Tonhöhe.** Die Geräusche bestehen aus Rauschen. Das Nächste, was man hört, ist ein vietnamesischer Ton, und den darf nichts verfälschen.
-- **Leise im Hintergrund.** Die Stimme ist die Hauptsache. Haken, Striche und Ausmalen liegen 16 dB oder mehr unter ihr. Eingestellt wird das für alle Geräusche zusammen mit `SOFTER` in `src/lib/sounds.ts`. Einen Regler gibt es nicht, nur an oder aus.
+- **Leise im Hintergrund.** Die Stimme ist die Hauptsache. Haken, Striche und Ausmalen liegen 21 dB oder mehr unter ihr. Eingestellt wird das für alle Geräusche zusammen mit `SOFTER` in `src/lib/sounds.ts`. Einen Regler gibt es nicht, nur an oder aus.
 - **Erst der Stift, dann die Stimme.** Die Stimme wartet, bis der Stift fertig ist.
 - **Ein Zug, ein Tempo.** Eine Bewegung wird unterwegs nur langsamer, nie wieder schneller, und dreht nicht hin und her. Sonst wackelt sie.
 - **Niemand wartet.** Continue geht sofort, auch mitten in einer Bewegung.

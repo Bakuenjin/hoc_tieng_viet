@@ -4,7 +4,7 @@ import { CHAPTERS, ROUNDS } from '../src/content/index'
 import type { Item } from '../src/content/types'
 import { judge } from '../src/lib/answer'
 import { acceptedBy } from '../src/lib/session'
-import { accentMistakes, accentReason, closest, correct, edits, explain, reason, sharedLetter } from '../src/lib/correct'
+import { accentLayers, accentMistakes, accentReason, closest, correct, edits, explain, reason } from '../src/lib/correct'
 import { tokens } from '../src/lib/vi'
 
 test('one word in the wrong place gets an arrow', () => {
@@ -50,9 +50,30 @@ test('wrong accents are found where they are', () => {
   assert.deepEqual(accentMistakes('me co khoe', 'mẹ có khỏe').map((m) => m.at), [0, 1, 2])
 })
 
-test('two spellings of a letter keep what they share', () => {
-  const cases: [string, string, string][] = [['a', 'à', 'a'], ['ố', 'ổ', 'ô'], ['â', 'ă', 'a'], ['é', 'ẹ', 'e'], ['đ', 'd', 'd'], ['D', 'đ', 'D'], ['ữ', 'ư', 'ư'], ['Ơ', 'ờ', 'Ơ'], ['m', 'm', 'm']]
-  for (const [a, b, want] of cases) assert.equal(sharedLetter(a, b), want, a + b)
+test('a letter with a wrong accent is drawn with every mark once', () => {
+  const drawn = (given: string, right: string) => {
+    const { body, layers } = accentLayers(given, right)
+    return [body, ...layers.filter((l) => l.as !== 'clear').map((l) => `${l.as} ${l.text}${l.lift ? ' higher' : ''}`)].join(', ')
+  }
+  const cases: [string, string, string][] = [
+    ['a', 'à', 'a, is à'],
+    // Only the hat was missing. The tone was right and stays in ink, where the typeface puts it beside a hat.
+    ['ó', 'ố', 'o, own ố, is ô'],
+    ['ố', 'ó', 'o, own ố, was ô'],
+    ['ồ', 'ố', 'o, was ồ, own ô, is ó higher'],
+    ['ò', 'ố', 'o, was ò, is ố higher'],
+    ['ờ', 'ớ', 'ơ, was ò, is ó higher'],
+    ['ớ', 'ố', 'o, was ơ, own ố, is ô'],
+    ['é', 'ẹ', 'e, is ẹ, was é'],
+    ['đ', 'd', 'd, was đ'],
+    ['D', 'đ', 'D, is Đ'],
+    ['ắ', 'ấ', 'a, was ă, own ắ, is â higher'],
+    // No dot where a tone stands, and the dot comes back when the tone was wrong.
+    ['i', 'í', 'ı, is í'],
+    ['ì', 'í', 'ı, was ì, is í higher'],
+    ['í', 'i', 'i, was í higher'],
+  ]
+  for (const [given, right, want] of cases) assert.deepEqual(drawn(given, right).split(', ').sort(), want.split(', ').sort(), `${given} → ${right}`)
 })
 
 test('the reason names the word', () => {

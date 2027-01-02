@@ -85,6 +85,9 @@ def t(r, col, w, text, style="text", rows=None, color="text", tag="p", extra="",
     size, lines, wt, fam = STYLES[style]
     la = 'lang="vi" ' if lang == "vi" or fam is HANDF else ""
     return at(r, col, rows or lines, w, text, f"margin:0;position:relative;top:{sit(style):.2f}px;{fam};font-weight:{weight or wt};font-size:{size}px;line-height:{lines*K}px;color:{c(color)};{extra}", tag, f'{la}data-ink="{style}" ')
+def score(good, of):
+    """Only the numbers are big, so "10 von 10" fits on the smallest phone."""
+    return f'{good}<small style="font-size:34px;line-height:0"> of </small>{of}'
 def hand(r, col, w, text, color="ink", big=False, extra=""): return t(r, col, w, text, "handL" if big else "hand", None, color, "p", "white-space:nowrap;" + extra)
 def vi(text, color="ink"): return f'<b lang="vi" style="font-weight:600;color:{c(color)}">{text}</b>'
 def hl(text, color="yellow", lang=""):

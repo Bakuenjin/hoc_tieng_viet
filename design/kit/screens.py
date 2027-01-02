@@ -22,7 +22,7 @@ def word(x):
     if mark == "accents":
         layer = lambda s, col, edge="": f'<span aria-hidden="true" style="position:absolute;left:0;top:0;color:{c(col)};{f"-webkit-text-stroke:{edge} {c(col)}" if edge else ""}">{s}</span>'
         right, base = more
-        inner = layer(text, "pencil") + layer(right, "red", ".7px") + layer(base, "paper", "1.8px") + f'<span style="position:relative">{base}</span>'
+        inner = layer(text, "staff") + layer(right, "red", ".7px") + layer(base, "paper", "1.8px") + f'<span style="position:relative">{base}</span>'
     if mark in ("ring", "accents"): inner += pen("M44 6C12 2-4 30 10 48S86 62 96 34S66 2 26 12", "left:-7px;top:1.6px", "0 0 100 60", "calc(100% + 14px)", "44px")
     return f'<span style="position:relative;display:inline-block;vertical-align:bottom;height:48px;{"width:72px;" if mark == "gap" else ""}color:{c(colr)}">{inner}</span>'
 def flowing(r, *words, col=2, w=13, color="ink"):
@@ -225,7 +225,7 @@ def stamp(r, note):
     """The one big moment. Only for a passed test."""
     return at(r, 8, 4, 7, f'<svg viewBox="0 0 168 100" width="168" height="100" role="img" aria-label="Đạt" style="display:block;overflow:visible;transform:rotate(-8deg);color:{c("ink")}"><g fill="none" stroke="currentColor"><rect x="4" y="4" width="160" height="92" rx="12" stroke-width="5"/><rect x="12" y="12" width="144" height="76" rx="7" stroke-width="1.6"/></g><g fill="currentColor" text-anchor="middle" style="{LEX};font-weight:600"><text x="86" y="54" font-size="38" letter-spacing="4">ĐẠT</text><text x="84" y="80" font-size="8.5" letter-spacing="1">{note}</text></g></svg>', "pointer-events:none")
 def resrow(r, ok, text, en): return icon(r, 0, "right" if ok else "wrong", "ink" if ok else "red") + t(r, 2, 11, text, weight=500, lang="vi", extra="white-space:nowrap;") + t(r+1, 2, 11, en, "small", color="pencil") + tap(r, 14, "listen", "Listen", "H-Result")
-screen("H-Result", "Test result", "today", lambda: t(1, 2, 13, "Test: Meeting the family", "small", color="pencil") + t(2, 2, 10, "6 of 7", "display", tag="h1", extra="white-space:nowrap;") + rule(5, 2, 9, "ink", True) + stamp(5, "CHAPTER 1 · 29/12/2026").replace("grid-area:6/9/","margin-top:6px;grid-area:6/9/") + t(10, 2, 13, "It works in sentences you had never seen.")
+screen("H-Result", "Test result", "today", lambda: t(1, 2, 13, "Test: Meeting the family", "small", color="pencil") + t(2, 2, 10, score(6, 7), "display", tag="h1", extra="white-space:nowrap;") + rule(5, 2, 6, "ink", True) + stamp(5, "CHAPTER 1 · 29/12/2026").replace("grid-area:6/9/","margin-top:6px;grid-area:6/9/") + t(10, 2, 13, "It works in sentences you had never seen.")
     + "".join(resrow(13 + 2*i, k, a, b) for i, (k, a, b) in enumerate([(1, "Cháu chào dì ạ.", "Hello."), (1, "Em tên là gì?", "What is your name?"), (0, "Cháu khỏe ạ, còn cô?", "I'm well, and you?"), (1, "Đây là mẹ cháu ạ.", "This is my mother."), (1, "Con không khỏe ạ.", "I'm not well."), (1, "Anh có khỏe không ạ?", "How are you?"), (1, "Dì có khỏe không ạ?", "How are you?")]))
     + button(29, 2, 8, "Back to your path", "H-Start") + button(29, 11, 4, "Again", "H-Exercise", "", "second"))
 def check(r, col, w, text, on, name=""):

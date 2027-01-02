@@ -70,7 +70,7 @@ export function Written({ words, lines, right }: { words: HandWord[]; lines: num
               {breaks?.includes(ownAt(words, i)) ? <br /> : ownAt(words, i) > 0 && ' '}
               <span className={`w ${w.mark ?? ''}`}>
                 {w.right ? <RedAccents given={w.text} right={w.right} /> : <span>{w.text}</span>}
-                <PenMark mark={w.mark} />
+                <PenMark word={w} />
               </span>
             </Fragment>
           ),
